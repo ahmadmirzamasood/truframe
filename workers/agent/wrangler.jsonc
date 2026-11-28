@@ -32,6 +32,9 @@
       "migrations_dir": "../../packages/db/migrations"
     }
   ],
+  "browser": {
+    "binding": "BROWSER"
+  },
   "r2_buckets": [
     {
       "binding": "FILES",
@@ -64,6 +67,9 @@
           "migrations_dir": "../../packages/db/migrations"
         }
       ],
+      "browser": {
+        "binding": "BROWSER"
+      },
       "r2_buckets": [
         {
           "binding": "FILES",
@@ -96,6 +102,9 @@
           "migrations_dir": "../../packages/db/migrations"
         }
       ],
+      "browser": {
+        "binding": "BROWSER"
+      },
       "r2_buckets": [
         {
           "binding": "FILES",

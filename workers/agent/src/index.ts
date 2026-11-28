@@ -14,6 +14,21 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/" || url.pathname === "/health")
       return Response.json({ worker: workerName, ok: true });
+    if (
+      url.pathname === "/dev/screenshot" &&
+      env.TRUFRAME_ENV === "local" &&
+      request.method === "POST"
+    ) {
+      // Local only (tests): photograph posted HTML with the screenshot tool's Browser Rendering path.
+      const { html, width, nodeId } = (await request.json()) as {
+        html: string;
+        width: number;
+        nodeId?: string;
+      };
+      const { browserShooter } = await import("./browser.ts");
+      const png = await browserShooter(env.BROWSER)(html, { width, nodeId });
+      return new Response(png, { headers: { "content-type": "image/png" } });
+    }
     const match = /^\/sessions\/([A-Za-z0-9-]{1,64})$/.exec(url.pathname);
     if (!match) return new Response("Not found", { status: 404 });
     if (request.method !== "GET" || request.headers.get("Upgrade") !== "websocket")

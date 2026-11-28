@@ -173,6 +173,7 @@ export class AgentSession extends DurableObject<Env> {
           modelCalls: DEFAULT_MODEL_CALL_BUDGET,
         },
         meter,
+        context: (await import("./tools-context.ts")).toolContext(this.env, claims),
         signal: abort.signal,
         emit: (m) => {
           if (m.t === "text") assistantText += m.delta;
