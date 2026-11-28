@@ -165,6 +165,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/parity.ts --dir "$RUNNER_TEMP/generated" --sites "$RUNNER_TEMP/sites" --report parity-report
+      # P7-3: the agent's screenshot tool (local Browser Rendering in the agent worker) matches
+      # the canvas frame. Miniflare downloads its own Chrome on first use.
+      - run: pnpm exec vitest run workers/agent/src/screenshot.browser.test.ts
+        env:
+          TRUFRAME_BROWSER_TESTS: "1"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
