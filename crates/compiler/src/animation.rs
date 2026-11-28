@@ -205,7 +205,7 @@ pub fn animations_css() -> String {
         "      .tf-anim.tf-view {\n",
         "        animation-delay: 0s;\n",
         "        animation-duration: auto;\n",
-        "        animation-range: entry 0% cover 35%;\n",
+        "        animation-range: entry 0% entry 100%;\n",
         "        animation-timeline: view();\n",
         "      }\n",
         "    }\n",

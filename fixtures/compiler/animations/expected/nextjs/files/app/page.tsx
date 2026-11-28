@@ -36,6 +36,7 @@ export default function HomePage() {
       >
         Blur in
       </h2>
+      <div className="spacer flex-none h-350" />
       <p
         className="every-time tf-anim tf-view [--tf-opacity:0] [--tf-y:40px] [--tf-ease:ease-in-out]"
       >

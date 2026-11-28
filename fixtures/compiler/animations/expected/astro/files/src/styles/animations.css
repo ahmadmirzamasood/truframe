@@ -53,7 +53,7 @@
       .tf-anim.tf-view {
         animation-delay: 0s;
         animation-duration: auto;
-        animation-range: entry 0% cover 35%;
+        animation-range: entry 0% entry 100%;
         animation-timeline: view();
       }
     }

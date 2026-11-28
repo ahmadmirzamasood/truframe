@@ -60,8 +60,9 @@
         "n9",
         "n10",
         "n11",
-        "n15",
-        "n18"
+        "n12",
+        "n16",
+        "n19"
       ]
     },
     "n1": {
@@ -232,6 +233,21 @@
       }
     },
     "n7": {
+      "type": "frame",
+      "name": "Spacer",
+      "tag": "div",
+      "style": {
+        "desktop": {
+          "height": {
+            "type": "fixed",
+            "value": 1400
+          }
+        }
+      },
+      "children": [],
+      "id": "n7"
+    },
+    "n8": {
       "type": "text",
       "name": "Every time",
       "tag": "p",
@@ -243,7 +259,7 @@
           "text": "Every time"
         }
       ],
-      "id": "n7",
+      "id": "n8",
       "animation": {
         "trigger": "inView",
         "from": {
@@ -257,7 +273,7 @@
         "disabledOn": []
       }
     },
-    "n8": {
+    "n9": {
       "type": "text",
       "name": "Loop",
       "tag": "p",
@@ -269,7 +285,7 @@
           "text": "Loop"
         }
       ],
-      "id": "n8",
+      "id": "n9",
       "animation": {
         "trigger": "loop",
         "from": {
@@ -282,7 +298,7 @@
         "disabledOn": []
       }
     },
-    "n9": {
+    "n10": {
       "type": "text",
       "name": "Custom",
       "tag": "p",
@@ -294,7 +310,7 @@
           "text": "Custom"
         }
       ],
-      "id": "n9",
+      "id": "n10",
       "animation": {
         "trigger": "load",
         "from": {
@@ -312,7 +328,7 @@
         "disabledOn": []
       }
     },
-    "n10": {
+    "n11": {
       "type": "text",
       "name": "Off on mobile",
       "tag": "p",
@@ -324,7 +340,7 @@
           "text": "Off on mobile"
         }
       ],
-      "id": "n10",
+      "id": "n11",
       "animation": {
         "trigger": "load",
         "from": {
@@ -339,7 +355,7 @@
         ]
       }
     },
-    "n11": {
+    "n12": {
       "type": "text",
       "name": "Off on tablet",
       "tag": "p",
@@ -351,7 +367,7 @@
           "text": "Off on tablet"
         }
       ],
-      "id": "n11",
+      "id": "n12",
       "animation": {
         "trigger": "load",
         "from": {
@@ -366,26 +382,9 @@
         ]
       }
     },
-    "n12": {
-      "type": "frame",
-      "name": "One",
-      "tag": "div",
-      "style": {
-        "desktop": {
-          "padding": {
-            "top": 16,
-            "right": 16,
-            "bottom": 16,
-            "left": 16
-          }
-        }
-      },
-      "children": [],
-      "id": "n12"
-    },
     "n13": {
       "type": "frame",
-      "name": "Two",
+      "name": "One",
       "tag": "div",
       "style": {
         "desktop": {
@@ -402,7 +401,7 @@
     },
     "n14": {
       "type": "frame",
-      "name": "Three",
+      "name": "Two",
       "tag": "div",
       "style": {
         "desktop": {
@@ -419,6 +418,23 @@
     },
     "n15": {
       "type": "frame",
+      "name": "Three",
+      "tag": "div",
+      "style": {
+        "desktop": {
+          "padding": {
+            "top": 16,
+            "right": 16,
+            "bottom": 16,
+            "left": 16
+          }
+        }
+      },
+      "children": [],
+      "id": "n15"
+    },
+    "n16": {
+      "type": "frame",
       "name": "Cards",
       "tag": "div",
       "style": {
@@ -429,11 +445,11 @@
         }
       },
       "children": [
-        "n12",
         "n13",
-        "n14"
+        "n14",
+        "n15"
       ],
-      "id": "n15",
+      "id": "n16",
       "animation": {
         "trigger": "inView",
         "from": {
@@ -448,7 +464,7 @@
         "staggerChildren": 100
       }
     },
-    "n16": {
+    "n17": {
       "type": "text",
       "name": "Badge text",
       "tag": "span",
@@ -460,7 +476,7 @@
           "text": "New"
         }
       ],
-      "id": "n16",
+      "id": "n17",
       "animation": {
         "trigger": "load",
         "from": {
@@ -473,7 +489,7 @@
         "disabledOn": []
       }
     },
-    "n17": {
+    "n18": {
       "type": "frame",
       "name": "Badge",
       "tag": "div",
@@ -489,11 +505,11 @@
         }
       },
       "children": [
-        "n16"
+        "n17"
       ],
-      "id": "n17"
+      "id": "n18"
     },
-    "n18": {
+    "n19": {
       "type": "instance",
       "name": "Badge",
       "tag": "div",
@@ -506,7 +522,7 @@
         "props": {},
         "nodes": {}
       },
-      "id": "n18",
+      "id": "n19",
       "animation": {
         "trigger": "inView",
         "from": {
@@ -525,7 +541,7 @@
     "badge": {
       "id": "badge",
       "name": "Badge",
-      "root": "n17",
+      "root": "n18",
       "props": [],
       "variantProps": [],
       "variants": {}

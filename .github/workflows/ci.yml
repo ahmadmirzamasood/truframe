@@ -172,6 +172,32 @@ jobs:
           path: parity-report
           retention-days: 7
 
+  animations:
+    name: Animations (Chromium, Firefox, WebKit, reduced motion, Lighthouse)
+    # P6A-5: the animated golden projects, built for Next.js and Astro, must animate in all
+    # three engines, do nothing under reduced motion, and score >= 90 in Lighthouse.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: node scripts/animation-check.ts --out animation-report --work "$RUNNER_TEMP/animation"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: animation-report
+          path: |
+            animation-report/results.json
+            animation-report/lighthouse-*.json
+            animation-report/videos
+          retention-days: 7
+
   e2e:
     name: E2E (Playwright against pnpm dev + Miniflare)
     runs-on: ubuntu-latest
