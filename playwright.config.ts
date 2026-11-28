@@ -12,7 +12,9 @@ const realtimeURL = process.env.TRUFRAME_E2E_REALTIME_URL ?? "http://127.0.0.1:8
 const usercontentURL = process.env.TRUFRAME_E2E_USERCONTENT_URL ?? "http://127.0.0.1:8791";
 // The agent worker (8788, P7-4). The web app's TRUFRAME_AGENT_URL must point at the same place.
 const agentURL = process.env.TRUFRAME_E2E_AGENT_URL ?? "http://127.0.0.1:8788";
-// Realtime and agent share a dev registry: the agent calls ProjectRoom over a DO binding.
+// The MCP worker (8789, P7-6). The web app's TRUFRAME_MCP_URL must point at the same place.
+const mcpURL = process.env.TRUFRAME_E2E_MCP_URL ?? "http://127.0.0.1:8789";
+// Realtime, agent and MCP share a dev registry: the agent calls ProjectRoom over a DO binding.
 const roomsRegistry = join(tmpdir(), "truframe-e2e-wrangler-registry");
 
 export default defineConfig({
@@ -58,6 +60,15 @@ export default defineConfig({
           command: "pnpm --filter @truframe/worker-agent dev",
           env: { WRANGLER_REGISTRY_PATH: roomsRegistry },
           url: `${agentURL}/health`,
+          reuseExistingServer: !process.env.CI,
+          stdout: "pipe",
+          timeout: 180_000,
+        },
+        {
+          // The MCP worker (OAuth + MCP); it calls the agent's AgentTools over a service binding.
+          command: "pnpm --filter @truframe/worker-mcp dev",
+          env: { WRANGLER_REGISTRY_PATH: roomsRegistry },
+          url: `${mcpURL}/health`,
           reuseExistingServer: !process.env.CI,
           stdout: "pipe",
           timeout: 180_000,

@@ -38,14 +38,14 @@ export type AgentTool = {
   name: string;
   description: string;
   kind: ToolKind;
-  input: z.ZodType;
+  input: z.ZodObject;
   run: (ctx: ToolContext, raw: unknown) => Promise<ToolResult>;
 };
 
 /** Thrown by tools for expected failures; becomes an error result the model can act on. */
 export class ToolError extends Error {}
 
-export function defineTool<S extends z.ZodType>(def: {
+export function defineTool<S extends z.ZodObject>(def: {
   name: string;
   description: string;
   kind: ToolKind;

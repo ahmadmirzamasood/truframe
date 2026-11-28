@@ -28,6 +28,8 @@ export type PlanLimits = {
   mcpCallsPerMonth: number;
   mcpCallsPerMinute: number;
   mcpClients: number;
+  /** MCP calls a screenshot counts as (BILLING §3: screenshots are expensive). */
+  mcpScreenshotCost: number;
   customSkills: number;
   historyDays: number;
   namedVersions: number;
@@ -66,6 +68,7 @@ export const PLANS: Readonly<Record<PlanId, Plan>> = {
       mcpCallsPerMonth: 500,
       mcpCallsPerMinute: 20,
       mcpClients: 1,
+      mcpScreenshotCost: 5,
       customSkills: 0,
       historyDays: 7,
       namedVersions: 3,
@@ -99,6 +102,7 @@ export const PLANS: Readonly<Record<PlanId, Plan>> = {
       mcpCallsPerMonth: 20_000,
       mcpCallsPerMinute: 120,
       mcpClients: 10,
+      mcpScreenshotCost: 2,
       customSkills: 50,
       historyDays: 365,
       namedVersions: UNLIMITED,

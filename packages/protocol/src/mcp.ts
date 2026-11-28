@@ -1,0 +1,149 @@
+/**
+ * MCP consent hand-off (P7-6, SECURITY: MCP row). The MCP worker is the OAuth authorization
+ * server, but the user signs in on the app. So `/authorize` on the MCP worker sends the browser
+ * to the app's consent page with a signed **consent request**, and the app sends it back with a
+ * signed **consent grant** naming the workspace, projects and scopes the user chose. Both are
+ * HMAC-SHA256 with ROOM_TOKEN_SECRET (held by the web app and the MCP worker), domain-separated
+ * by a label so neither can pass as the other or as a room token, and valid for 10 minutes.
+ */
+import { z } from "zod";
+
+export const MCP_SCOPES = ["read", "write"] as const;
+export type McpScope = (typeof MCP_SCOPES)[number];
+export const MCP_CONSENT_TTL_SECONDS = 10 * 60;
+/** Projects one connection may reach. */
+export const MCP_MAX_PROJECTS = 50;
+
+const handle = z.string().min(8).max(512);
+
+export const mcpConsentRequestSchema = z.strictObject({
+  v: z.literal(1),
+  /** The provider's consent handle; binds the grant to one authorization in one browser. */
+  rid: handle,
+  client: z.string().max(200),
+  /** Hostname the client redirects to, shown so users can spot a look-alike client. */
+  redirectHost: z.string().max(253),
+  scopes: z.array(z.enum(MCP_SCOPES)).max(2),
+  exp: z.number().int(),
+});
+export type McpConsentRequest = z.infer<typeof mcpConsentRequestSchema>;
+
+export const mcpConsentGrantSchema = z.discriminatedUnion("allow", [
+  z.strictObject({
+    v: z.literal(1),
+    allow: z.literal(true),
+    rid: handle,
+    sub: z.string().min(1),
+    ws: z.string().min(1),
+    projects: z.array(z.string().min(1).max(64)).min(1).max(MCP_MAX_PROJECTS),
+    scopes: z.array(z.enum(MCP_SCOPES)).min(1).max(2),
+    exp: z.number().int(),
+  }),
+  z.strictObject({ v: z.literal(1), allow: z.literal(false), rid: handle, exp: z.number().int() }),
+]);
+export type McpConsentGrant = z.infer<typeof mcpConsentGrantSchema>;
+
+/** What a connection may do, stored encrypted with the grant (`props`). */
+export type McpGrantProps = {
+  userId: string;
+  workspaceId: string;
+  projectIds: string[];
+  scopes: McpScope[];
+};
+
+const enc = new TextEncoder();
+const b64u = (bytes: Uint8Array) => {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+};
+const fromB64u = (s: string): Uint8Array<ArrayBuffer> | null => {
+  if (!/^[A-Za-z0-9_-]*$/.test(s)) return null;
+  try {
+    return Uint8Array.from(atob(s.replaceAll("-", "+").replaceAll("_", "/")), (c) =>
+      c.charCodeAt(0),
+    );
+  } catch {
+    return null;
+  }
+};
+
+async function key(secret: string, usage: "sign" | "verify") {
+  if (secret.length < 32) throw new Error("ROOM_TOKEN_SECRET must be at least 32 characters");
+  return crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    [usage],
+  );
+}
+
+type Label = "mcp-consent-request" | "mcp-consent-grant";
+
+async function sign(label: Label, payload: object, secret: string): Promise<string> {
+  const body = b64u(enc.encode(JSON.stringify(payload)));
+  const sig = await crypto.subtle.sign(
+    "HMAC",
+    await key(secret, "sign"),
+    enc.encode(`${label}.${body}`),
+  );
+  return `${body}.${b64u(new Uint8Array(sig))}`;
+}
+
+async function verify<T>(
+  label: Label,
+  token: string,
+  secret: string,
+  schema: z.ZodType<T>,
+  now: number,
+) {
+  const [body, sig, extra] = token.split(".");
+  if (!body || !sig || extra !== undefined || token.length > 8192) return null;
+  const sigBytes = fromB64u(sig);
+  const bodyBytes = fromB64u(body);
+  if (!sigBytes || !bodyBytes) return null;
+  const ok = await crypto.subtle.verify(
+    "HMAC",
+    await key(secret, "verify"),
+    sigBytes,
+    enc.encode(`${label}.${body}`),
+  );
+  if (!ok) return null;
+  let json: unknown;
+  try {
+    json = JSON.parse(new TextDecoder().decode(bodyBytes));
+  } catch {
+    return null;
+  }
+  const parsed = schema.safeParse(json);
+  if (!parsed.success) return null;
+  const exp = (parsed.data as { exp: number }).exp;
+  return exp * 1000 > now ? parsed.data : null;
+}
+
+const expiry = (now: number) => Math.floor(now / 1000) + MCP_CONSENT_TTL_SECONDS;
+
+export function signMcpConsentRequest(
+  input: Omit<McpConsentRequest, "v" | "exp">,
+  secret: string,
+  now = Date.now(),
+) {
+  return sign("mcp-consent-request", { v: 1, ...input, exp: expiry(now) }, secret);
+}
+
+export function verifyMcpConsentRequest(token: string, secret: string, now = Date.now()) {
+  return verify("mcp-consent-request", token, secret, mcpConsentRequestSchema, now);
+}
+
+type GrantInput =
+  | Omit<Extract<McpConsentGrant, { allow: true }>, "v" | "exp">
+  | Omit<Extract<McpConsentGrant, { allow: false }>, "v" | "exp">;
+
+export function signMcpConsentGrant(input: GrantInput, secret: string, now = Date.now()) {
+  return sign("mcp-consent-grant", { v: 1, ...input, exp: expiry(now) }, secret);
+}
+
+export function verifyMcpConsentGrant(token: string, secret: string, now = Date.now()) {
+  return verify("mcp-consent-grant", token, secret, mcpConsentGrantSchema, now);
+}

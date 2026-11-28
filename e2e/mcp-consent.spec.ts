@@ -1,0 +1,114 @@
+/**
+ * P7-6: connecting an MCP client in a real browser. The client sends the user to the MCP
+ * worker's /authorize; the user consents on the app (workspace, projects, read/write); the MCP
+ * worker completes the authorization and the client gets a code it can exchange for a token,
+ * then calls tools on exactly the projects the user picked.
+ */
+import { createHash, randomBytes } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import { openNewProject } from "./helpers";
+
+const MCP = process.env.TRUFRAME_E2E_MCP_URL ?? "http://127.0.0.1:8789";
+const REDIRECT = "http://127.0.0.1:9/mcp-callback";
+const b64u = (b: Buffer) => b.toString("base64url");
+
+test("an MCP client connects through consent and edits only the chosen project", async ({
+  page,
+  context,
+  request,
+}) => {
+  const projectId = await openNewProject(page, context, {
+    name: "Shared with MCP",
+    templateId: "landing",
+  });
+
+  const reg = await request.post(`${MCP}/oauth/register`, {
+    data: {
+      client_name: "E2E MCP client",
+      redirect_uris: [REDIRECT],
+      token_endpoint_auth_method: "none",
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+    },
+  });
+  expect(reg.status()).toBe(201);
+  const { client_id } = (await reg.json()) as { client_id: string };
+  const verifier = b64u(randomBytes(32));
+  const challenge = b64u(createHash("sha256").update(verifier).digest());
+  const auth = new URL(`${MCP}/authorize`);
+  for (const [k, v] of Object.entries({
+    response_type: "code",
+    client_id,
+    redirect_uri: REDIRECT,
+    scope: "read write",
+    state: "e2e",
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    resource: `${MCP}/mcp`,
+  }))
+    auth.searchParams.set(k, v);
+
+  await page.goto(auth.toString());
+  await expect(page.getByRole("heading", { name: "Connect E2E MCP client" })).toBeVisible();
+  await page.getByRole("checkbox", { name: /Shared with MCP/ }).check();
+  await page.screenshot({ path: "test-results/mcp/consent.png" });
+  // The client's redirect target isn't running: read the code from the redirect request.
+  const [redirected] = await Promise.all([
+    page.waitForRequest((r) => r.url().startsWith(REDIRECT)),
+    page.getByRole("button", { name: "Allow" }).click(),
+  ]);
+  const back = new URL(redirected.url());
+  expect(back.searchParams.get("state")).toBe("e2e");
+  const code = back.searchParams.get("code") ?? "";
+
+  const token = await request.post(`${MCP}/oauth/token`, {
+    form: {
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: REDIRECT,
+      client_id,
+      code_verifier: verifier,
+      resource: `${MCP}/mcp`,
+    },
+  });
+  expect(token.status()).toBe(200);
+  const { access_token } = (await token.json()) as { access_token: string };
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const res = await request.post(`${MCP}/mcp`, {
+      headers: {
+        authorization: `Bearer ${access_token}`,
+        accept: "application/json, text/event-stream",
+        "mcp-protocol-version": "2025-06-18",
+      },
+      data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } },
+    });
+    const text = await res.text();
+    const json = text.startsWith("{")
+      ? text
+      : (text
+          .split("\n")
+          .find((l) => l.startsWith("data: "))
+          ?.slice(6) ?? "{}");
+    return (JSON.parse(json) as { result: { content: { text?: string }[]; isError?: boolean } })
+      .result;
+  };
+  const listed = await call("list_projects", {});
+  expect(listed.content[0]?.text).toContain(projectId);
+  const project = await call("get_page_tree", { projectId, depth: 1, styles: false });
+  const body = /<Frame id="([^"]+)"/.exec(project.content[0]?.text ?? "")?.[1] ?? "";
+  const write = await call("insert_nodes", {
+    projectId,
+    parentId: body,
+    index: 0,
+    jsx: '<Stack tag="section" padding={48}><Text tag="h2">Written over MCP</Text></Stack>',
+  });
+  expect(write.isError ?? false).toBe(false);
+
+  // The editor, still open in another tab of the same user, shows the change live.
+  const editor = await context.newPage();
+  await editor.goto(`/p/${projectId}`);
+  await expect(
+    editor.locator('[data-tf-frame="desktop"]').getByText("Written over MCP"),
+  ).toBeVisible();
+  await editor.screenshot({ path: "test-results/mcp/editor-after-mcp-write.png" });
+});

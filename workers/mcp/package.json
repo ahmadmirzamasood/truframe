@@ -6,11 +6,21 @@
   "type": "module",
   "scripts": {
     "build": "wrangler deploy --dry-run --outdir dist",
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --persist-to ../../apps/web/.wrangler/state",
     "typecheck": "wrangler types && tsc --noEmit",
     "cf-typegen": "wrangler types"
   },
   "devDependencies": {
+    "@truframe/model": "workspace:*",
     "wrangler": "4.166.0"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@truframe/agent-tools": "workspace:*",
+    "@truframe/billing": "workspace:*",
+    "@truframe/db": "workspace:*",
+    "@truframe/protocol": "workspace:*",
+    "zod": "4.6.7"
   }
 }

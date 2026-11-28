@@ -3,12 +3,16 @@
 // Resource IDs are omitted: `wrangler dev` simulates everything locally, and the first deploy of
 // each env provisions/links resources (see docs/runbooks/cloudflare-setup.md). Commit the IDs
 // wrangler writes back. scripts/lib/wrangler-config.test.ts checks that envs stay consistent.
+//
+// P7-6: the MCP server is its own OAuth 2.1 authorization server (workers-oauth-provider, grants
+// and tokens in OAUTH_KV). Tool calls go to the agent worker's `AgentTools` entrypoint.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "truframe-mcp-dev",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // global_fetch_strictly_public: Client ID Metadata Documents are fetched from public URLs only.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": {
     "enabled": true
   },
@@ -17,7 +21,9 @@
     "inspector_port": 9232
   },
   "vars": {
-    "TRUFRAME_ENV": "local"
+    "TRUFRAME_ENV": "local",
+    "TRUFRAME_APP_URL": "http://localhost:3000",
+    "TRUFRAME_MCP_URL": "http://127.0.0.1:8789"
   },
   "d1_databases": [
     {
@@ -28,28 +34,23 @@
   ],
   "kv_namespaces": [
     {
-      "binding": "CONFIG"
+      "binding": "OAUTH_KV"
     }
   ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "name": "PROJECT_ROOM",
-        "class_name": "ProjectRoom",
-        "script_name": "truframe-realtime-dev"
-      },
-      {
-        "name": "AGENT_SESSION",
-        "class_name": "AgentSession",
-        "script_name": "truframe-agent-dev"
-      }
-    ]
-  },
+  "services": [
+    {
+      "binding": "AGENT",
+      "service": "truframe-agent-dev",
+      "entrypoint": "AgentTools"
+    }
+  ],
   "env": {
     "staging": {
       "name": "truframe-mcp-staging",
       "vars": {
-        "TRUFRAME_ENV": "staging"
+        "TRUFRAME_ENV": "staging",
+        "TRUFRAME_APP_URL": "https://staging.truframe.com",
+        "TRUFRAME_MCP_URL": "https://mcp.staging.truframe.com"
       },
       "d1_databases": [
         {
@@ -60,28 +61,23 @@
       ],
       "kv_namespaces": [
         {
-          "binding": "CONFIG"
+          "binding": "OAUTH_KV"
         }
       ],
-      "durable_objects": {
-        "bindings": [
-          {
-            "name": "PROJECT_ROOM",
-            "class_name": "ProjectRoom",
-            "script_name": "truframe-realtime-staging"
-          },
-          {
-            "name": "AGENT_SESSION",
-            "class_name": "AgentSession",
-            "script_name": "truframe-agent-staging"
-          }
-        ]
-      }
+      "services": [
+        {
+          "binding": "AGENT",
+          "service": "truframe-agent-staging",
+          "entrypoint": "AgentTools"
+        }
+      ]
     },
     "production": {
       "name": "truframe-mcp-production",
       "vars": {
-        "TRUFRAME_ENV": "production"
+        "TRUFRAME_ENV": "production",
+        "TRUFRAME_APP_URL": "https://app.truframe.com",
+        "TRUFRAME_MCP_URL": "https://mcp.truframe.com"
       },
       "d1_databases": [
         {
@@ -92,23 +88,16 @@
       ],
       "kv_namespaces": [
         {
-          "binding": "CONFIG"
+          "binding": "OAUTH_KV"
         }
       ],
-      "durable_objects": {
-        "bindings": [
-          {
-            "name": "PROJECT_ROOM",
-            "class_name": "ProjectRoom",
-            "script_name": "truframe-realtime-production"
-          },
-          {
-            "name": "AGENT_SESSION",
-            "class_name": "AgentSession",
-            "script_name": "truframe-agent-production"
-          }
-        ]
-      }
+      "services": [
+        {
+          "binding": "AGENT",
+          "service": "truframe-agent-production",
+          "entrypoint": "AgentTools"
+        }
+      ]
     }
   }
 }
