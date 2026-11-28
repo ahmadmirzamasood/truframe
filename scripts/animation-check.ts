@@ -413,8 +413,9 @@ try {
         const lh = JSON.parse(readFileSync(report, "utf8")) as {
           categories: Record<string, { score: number | null }>;
         };
-        for (const [id, c] of Object.entries(lh.categories))
-          (scores[id] ??= []).push(Math.round((c.score ?? 0) * 100));
+        for (const [id, c] of Object.entries(lh.categories)) {
+          scores[id] = [...(scores[id] ?? []), Math.round((c.score ?? 0) * 100)];
+        }
       }
       for (const [id, list] of Object.entries(scores)) {
         const median = [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
