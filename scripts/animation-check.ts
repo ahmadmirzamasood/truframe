@@ -383,35 +383,42 @@ try {
     await browser.close();
   }
 
-  // 4. Lighthouse on the animated landing template. Async: the static servers live in this
+  // 4. Lighthouse on the animated landing template, three runs, median score per category
+  // (scores vary between runs on shared CI machines). Async: the static servers live in this
   // process, and a synchronous child would block them from answering.
   if (!values["no-lighthouse"]) {
+    const RUNS = 3;
     for (const fw of frameworks) {
       current = { browser: "lighthouse", framework: fw };
-      const report = join(out, `lighthouse-${fw}.json`);
-      rmSync(report, { force: true });
-      await promisify(execFile)(
-        "npx",
-        [
-          "--yes",
-          LIGHTHOUSE,
-          (sites[fw] as Record<string, string>)["template-landing-animated"] as string,
-          "--quiet",
-          "--output=json",
-          `--output-path=${report}`,
-          "--chrome-flags=--headless=new",
-          "--only-categories=performance,accessibility,best-practices,seo",
-        ],
-        // Lighthouse finds the installed Chrome (GitHub's ubuntu runners have one), or
-        // CHROME_PATH. Playwright's Chromium build crashed on navigation under Lighthouse.
-        { shell: process.platform === "win32", maxBuffer: 64 * 1024 * 1024 },
-      );
-      const lh = JSON.parse(readFileSync(report, "utf8")) as {
-        categories: Record<string, { score: number | null }>;
-      };
-      for (const [id, c] of Object.entries(lh.categories)) {
-        const score = Math.round((c.score ?? 0) * 100);
-        record(`lighthouse ${id} ≥ 90`, score >= 90, String(score));
+      const scores: Record<string, number[]> = {};
+      for (let run = 1; run <= RUNS; run++) {
+        const report = join(out, `lighthouse-${fw}-${run}.json`);
+        rmSync(report, { force: true });
+        await promisify(execFile)(
+          "npx",
+          [
+            "--yes",
+            LIGHTHOUSE,
+            (sites[fw] as Record<string, string>)["template-landing-animated"] as string,
+            "--quiet",
+            "--output=json",
+            `--output-path=${report}`,
+            "--chrome-flags=--headless=new",
+            "--only-categories=performance,accessibility,best-practices,seo",
+          ],
+          // Lighthouse finds the installed Chrome (GitHub's ubuntu runners have one), or
+          // CHROME_PATH.
+          { shell: process.platform === "win32", maxBuffer: 64 * 1024 * 1024 },
+        );
+        const lh = JSON.parse(readFileSync(report, "utf8")) as {
+          categories: Record<string, { score: number | null }>;
+        };
+        for (const [id, c] of Object.entries(lh.categories))
+          (scores[id] ??= []).push(Math.round((c.score ?? 0) * 100));
+      }
+      for (const [id, list] of Object.entries(scores)) {
+        const median = [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
+        record(`lighthouse ${id} ≥ 90 (median of ${RUNS})`, median >= 90, list.join("/"));
       }
     }
   }
