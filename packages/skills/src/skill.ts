@@ -57,7 +57,7 @@ export function parseSkillMarkdown(
 export function sanitizeSkillText(input: string): { text: string; removed: string[] } {
   const removed = new Set<string>();
   let text = input.replace(/\r\n?/g, "\n");
-  const invisible = /[​-‏‪-‮⁠-⁤⁦-⁩﻿]/g;
+  const invisible = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
   if (invisible.test(text)) removed.add("invisible or text-direction characters");
   text = text.replace(invisible, "");
   // biome-ignore lint/suspicious/noControlCharactersInRegex: removing them is the point
