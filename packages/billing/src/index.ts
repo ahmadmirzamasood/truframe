@@ -1,18 +1,22 @@
 /** Plans, limits, usage counters. Payments (Polar) arrive in P10. */
 export {
   assertWithinLimit,
+  CREDIT_INPUT_TOKENS,
+  CREDIT_OUTPUT_TOKENS,
   codeAccess,
   type FeatureKey,
   featureFor,
   LimitError,
   type LimitKey,
   limitFor,
+  METRICS,
   PLANS,
   type Plan,
   type PlanFeatures,
   type PlanId,
   type PlanLimits,
   planForWorkspace,
+  turnCredits,
   UNLIMITED,
   usagePeriod,
 } from "./plans.ts";

@@ -153,3 +153,24 @@ export const assets = sqliteTable(
     index("assets_workspace_key_idx").on(t.workspaceId, t.r2Key),
   ],
 );
+
+/**
+ * Third-party credentials per workspace (ARCHITECTURE §11): the BYO Anthropic key (P7-2), later
+ * GitHub and Vercel. `encryptedToken` is sealed by `@truframe/integrations` (AES-GCM) before it
+ * reaches the database; this package never sees plaintext.
+ */
+export const integrations = sqliteTable(
+  "integrations",
+  {
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    encryptedToken: text("encrypted_token").notNull(),
+    scopes: text("scopes").notNull().default(""),
+    /** Non-secret display data, e.g. the key's last four characters. */
+    meta: text("meta", { mode: "json" }).$type<Record<string, unknown>>(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.provider] })],
+);

@@ -12,9 +12,9 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import { PLANS } from "@truframe/billing";
-import { applyTransactionToLoro, documentToLoro } from "@truframe/crdt";
+import { applyTransactionToLoro, documentToLoro, loroToDocument } from "@truframe/crdt";
 import { createDb, forWorkspace } from "@truframe/db";
-import { templateDocument } from "@truframe/model";
+import { type ProjectDocument, templateDocument } from "@truframe/model";
 import {
   fromBase64,
   ROOM_MAX_MESSAGE_BYTES,
@@ -96,7 +96,6 @@ export class ProjectRoom extends DurableObject<Env> {
       return this.send(ws, { t: "error", code: "BAD_MESSAGE", message: "Unknown message." });
     }
     const msg = parsed.data;
-    const loro = this.load(claims);
 
     if (msg.t === "sync") {
       let from: VersionVector | undefined;
@@ -105,6 +104,7 @@ export class ProjectRoom extends DurableObject<Env> {
       } catch {
         return this.send(ws, { t: "error", code: "BAD_MESSAGE", message: "Invalid version." });
       }
+      const loro = this.load(claims);
       return this.send(ws, { t: "update", data: toBase64(loro.export({ mode: "update", from })) });
     }
 
@@ -115,30 +115,76 @@ export class ProjectRoom extends DurableObject<Env> {
         error: { code: "FORBIDDEN", message: "You can view this project but not edit it." },
       });
     }
-    if (this.sql.exec("SELECT 1 FROM txs WHERE id = ?", msg.id).toArray().length) {
-      return this.send(ws, { t: "ack", id: msg.id });
+    const result = await this.applyTx(claims, msg.id, msg.ops, claims.sub);
+    if (!result.ok) return this.send(ws, { t: "reject", id: msg.id, error: result.error });
+    if (result.duplicate) return this.send(ws, { t: "ack", id: msg.id });
+  }
+
+  /**
+   * Agent access (P7-2). AgentSession calls these over RPC after verifying the user's room
+   * token; only Truframe workers hold the binding. The agent gets the same rights as the
+   * user, on this project only.
+   */
+  async agentDocument(claims: RoomClaims): Promise<ProjectDocument> {
+    this.assertProject(claims);
+    return loroToDocument(this.load(claims));
+  }
+
+  async agentTransaction(
+    claims: RoomClaims,
+    txId: string,
+    ops: unknown[],
+  ): Promise<{ ok: true } | { ok: false; error: { code: string; message: string } }> {
+    this.assertProject(claims);
+    if (claims.role === "viewer") {
+      return {
+        ok: false,
+        error: { code: "FORBIDDEN", message: "Viewers can't edit this project." },
+      };
+    }
+    const result = await this.applyTx(claims, txId, ops, `agent:${claims.sub}`);
+    return result.ok ? { ok: true } : { ok: false, error: result.error };
+  }
+
+  private assertProject(claims: RoomClaims) {
+    const meta = this.meta();
+    if (meta && (meta.projectId !== claims.pid || meta.workspaceId !== claims.ws)) {
+      throw new Error("These claims are for another project");
+    }
+  }
+
+  /** Validates and applies one transaction, persists it and broadcasts the update. */
+  private async applyTx(
+    claims: RoomClaims,
+    id: string,
+    ops: unknown[],
+    author: string,
+  ): Promise<
+    { ok: true; duplicate: boolean } | { ok: false; error: { code: string; message: string } }
+  > {
+    const loro = this.load(claims);
+    if (this.sql.exec("SELECT 1 FROM txs WHERE id = ?", id).toArray().length) {
+      return { ok: true, duplicate: true };
     }
     const before = loro.oplogVersion();
-    const result = applyTransactionToLoro(loro, msg.ops, PLANS[claims.plan].limits, {
-      origin: claims.sub,
-      message: msg.id,
+    const result = applyTransactionToLoro(loro, ops, PLANS[claims.plan].limits, {
+      origin: author,
+      message: id,
     });
-    if (!result.ok) {
-      return this.send(ws, { t: "reject", id: msg.id, error: result.error });
-    }
+    if (!result.ok) return { ok: false, error: result.error };
     const update = loro.export({ mode: "update", from: before });
     this.sql.exec("INSERT INTO updates (data) VALUES (?)", update.buffer as ArrayBuffer);
-    this.sql.exec("INSERT INTO txs (id, at) VALUES (?, ?)", msg.id, Date.now());
+    this.sql.exec("INSERT INTO txs (id, at) VALUES (?, ?)", id, Date.now());
     const meta = this.meta() as Meta;
     this.setMeta({
       ...meta,
       pendingChanges: meta.pendingChanges + 1,
-      pendingAuthors: [...new Set([...meta.pendingAuthors, claims.sub])],
+      pendingAuthors: [...new Set([...meta.pendingAuthors, author])],
     });
     const out: RoomServerMessage = {
       t: "update",
       data: toBase64(update),
-      txId: msg.id,
+      txId: id,
       by: claims.sub,
     };
     for (const peer of this.ctx.getWebSockets()) this.send(peer, out);
@@ -147,6 +193,7 @@ export class ProjectRoom extends DurableObject<Env> {
     else if ((await this.ctx.storage.getAlarm()) === null) {
       await this.ctx.storage.setAlarm(Date.now() + COMPACT_AFTER_MS);
     }
+    return { ok: true, duplicate: false };
   }
 
   override async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
