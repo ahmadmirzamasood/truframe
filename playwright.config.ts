@@ -10,6 +10,10 @@ const realtimeURL = process.env.TRUFRAME_E2E_REALTIME_URL ?? "http://127.0.0.1:8
 // The sites worker (8791): the usercontent origin Preview frames. The web app's
 // TRUFRAME_USERCONTENT_URL must point at the same place.
 const usercontentURL = process.env.TRUFRAME_E2E_USERCONTENT_URL ?? "http://127.0.0.1:8791";
+// The agent worker (8788, P7-4). The web app's TRUFRAME_AGENT_URL must point at the same place.
+const agentURL = process.env.TRUFRAME_E2E_AGENT_URL ?? "http://127.0.0.1:8788";
+// Realtime and agent share a dev registry: the agent calls ProjectRoom over a DO binding.
+const roomsRegistry = join(tmpdir(), "truframe-e2e-wrangler-registry");
 
 export default defineConfig({
   testDir: "e2e",
@@ -43,8 +47,17 @@ export default defineConfig({
           // the web app never calls the DO itself (browsers connect to the worker), and on
           // Windows a shared registry made next dev full-reload much more often.
           command: "pnpm --filter @truframe/worker-realtime dev",
-          env: { WRANGLER_REGISTRY_PATH: join(tmpdir(), "truframe-e2e-wrangler-registry") },
+          env: { WRANGLER_REGISTRY_PATH: roomsRegistry },
           url: `${realtimeURL}/health`,
+          reuseExistingServer: !process.env.CI,
+          stdout: "pipe",
+          timeout: 180_000,
+        },
+        {
+          // The agent worker (AgentSession) with the local mock model (TRUFRAME_AGENT_MOCK=1).
+          command: "pnpm --filter @truframe/worker-agent dev",
+          env: { WRANGLER_REGISTRY_PATH: roomsRegistry },
+          url: `${agentURL}/health`,
           reuseExistingServer: !process.env.CI,
           stdout: "pipe",
           timeout: 180_000,
