@@ -1,5 +1,6 @@
 /** zod schemas for HTTP, WS and ops on the wire. */
 
+export * from "./agent.ts";
 export * from "./exports.ts";
 export * from "./pickers.ts";
 export * from "./preview.ts";

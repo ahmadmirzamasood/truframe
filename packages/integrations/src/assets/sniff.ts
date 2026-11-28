@@ -36,7 +36,7 @@ export function detectMime(b: Uint8Array): UploadMime | null {
   return null;
 }
 
-const decoder = new TextDecoder("utf-8", { fatal: false });
+const decoder = new TextDecoder("utf-8", { fatal: false, ignoreBOM: false });
 
 /** Text that starts (after a BOM, whitespace, an XML declaration and comments) with `<svg`. */
 function looksLikeSvg(b: Uint8Array): boolean {

@@ -17,7 +17,7 @@ const fromB64u = (s: string) => {
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 };
 
-async function keyFrom(secret: string): Promise<CryptoKey> {
+async function keyFrom(secret: string) {
   if (secret.length < 32) throw new Error("INTEGRATIONS_KEY must be at least 32 characters");
   const base = await crypto.subtle.importKey("raw", enc.encode(secret), "HKDF", false, [
     "deriveKey",

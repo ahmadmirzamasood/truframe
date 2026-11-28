@@ -6,11 +6,22 @@
   "type": "module",
   "scripts": {
     "build": "wrangler deploy --dry-run --outdir dist",
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --persist-to ../../apps/web/.wrangler/state",
     "typecheck": "wrangler types && tsc --noEmit",
     "cf-typegen": "wrangler types"
   },
   "devDependencies": {
     "wrangler": "4.166.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "@truframe/agent-tools": "workspace:*",
+    "@truframe/billing": "workspace:*",
+    "@truframe/db": "workspace:*",
+    "@truframe/integrations": "workspace:*",
+    "@truframe/model": "workspace:*",
+    "@truframe/ops": "workspace:*",
+    "@truframe/protocol": "workspace:*",
+    "zod": "4.6.7"
   }
 }
