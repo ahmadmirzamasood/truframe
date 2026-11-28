@@ -21,7 +21,8 @@
     "deploy:staging": "node scripts/deploy.ts staging",
     "deploy:production": "node scripts/deploy.ts production",
     "db:generate": "pnpm --filter @truframe/db db:generate",
-    "db:migrate": "pnpm --filter @truframe/web db:migrate"
+    "db:migrate": "pnpm --filter @truframe/web db:migrate",
+    "eval": "node --experimental-transform-types --no-warnings scripts/eval.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
