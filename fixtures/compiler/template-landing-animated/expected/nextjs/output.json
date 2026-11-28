@@ -1,0 +1,164 @@
+{
+  "animations": {
+    "home-10": {
+      "classes": "tf-anim tf-loop",
+      "mobile": false,
+      "tablet": true,
+      "vars": "--tf-scale: 1.04; --tf-duration: 1500ms; --tf-ease: ease-in-out;"
+    },
+    "home-2": {
+      "classes": "tf-anim tf-load",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-y: 24px;"
+    },
+    "home-3": {
+      "classes": "tf-anim tf-load",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-y: 24px; --tf-delay: 120ms;"
+    },
+    "home-4": {
+      "classes": "tf-anim tf-load",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-scale: 0.9; --tf-delay: 240ms;"
+    },
+    "home-7": {
+      "classes": "tf-anim tf-view-once",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-y: 24px;"
+    },
+    "home-8": {
+      "classes": "tf-anim tf-view-once",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-y: 24px; --tf-delay: 100ms;"
+    },
+    "home-9": {
+      "classes": "tf-anim tf-view tf-blur",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-blur: 8px;"
+    }
+  },
+  "assets": [],
+  "css": {
+    "home-1": {
+      "desktop": "display: flex; flex-direction: column; align-items: center; gap: 24px; padding-inline: 32px; padding-block: 96px; flex: none; align-self: stretch; height: fit-content;",
+      "mobile": "gap: 16px; padding-inline: 20px; padding-block: 56px;"
+    },
+    "home-10": {
+      "desktop": "display: flex; padding-inline: 24px; padding-block: 12px; background-color: var(--brand-accent); border-radius: 8px;"
+    },
+    "home-11": {
+      "desktop": "font-weight: 600; color: #ffffff;"
+    },
+    "home-2": {
+      "desktop": "font-size: 56px; font-weight: 700; text-align: center; color: var(--neutral-ink);",
+      "mobile": "font-size: 2.25rem; line-height: calc(2.5 / 2.25);"
+    },
+    "home-3": {
+      "desktop": "font-size: 1.125rem; line-height: calc(1.75 / 1.125); text-align: center; color: var(--neutral-ink);"
+    },
+    "home-4": {
+      "desktop": "display: flex; padding-inline: 24px; padding-block: 12px; background-color: var(--brand-accent); border-radius: 8px;"
+    },
+    "home-5": {
+      "desktop": "font-weight: 600; color: #ffffff;"
+    },
+    "home-6": {
+      "desktop": "display: flex; flex-direction: column; align-items: center; gap: 24px; padding-inline: 32px; padding-block: 96px; flex: none; align-self: stretch; height: fit-content;",
+      "mobile": "gap: 16px; padding-inline: 20px; padding-block: 56px;"
+    },
+    "home-7": {
+      "desktop": "font-size: 2.25rem; line-height: calc(2.5 / 2.25); font-weight: 700; text-align: center; color: var(--neutral-ink);",
+      "mobile": "font-size: 28px;"
+    },
+    "home-8": {
+      "desktop": "font-size: 1.125rem; line-height: calc(1.75 / 1.125); text-align: center; color: var(--neutral-ink);"
+    },
+    "home-9": {
+      "desktop": "display: flex; flex-direction: column; align-items: center; gap: 24px; padding-inline: 32px; padding-block: 96px; flex: none; align-self: stretch; height: fit-content;",
+      "mobile": "gap: 16px; padding-inline: 20px; padding-block: 56px;"
+    },
+    "home-body": {
+      "desktop": "display: flex; flex-direction: column; width: 100%; height: fit-content;"
+    }
+  },
+  "spans": [
+    {
+      "end": 2384,
+      "node": "home-body",
+      "path": "app/page.tsx",
+      "start": 148
+    },
+    {
+      "end": 1145,
+      "node": "home-1",
+      "path": "app/page.tsx",
+      "start": 205
+    },
+    {
+      "end": 583,
+      "node": "home-2",
+      "path": "app/page.tsx",
+      "start": 366
+    },
+    {
+      "end": 819,
+      "node": "home-3",
+      "path": "app/page.tsx",
+      "start": 592
+    },
+    {
+      "end": 1128,
+      "node": "home-4",
+      "path": "app/page.tsx",
+      "start": 828
+    },
+    {
+      "end": 1115,
+      "node": "home-5",
+      "path": "app/page.tsx",
+      "start": 1020
+    },
+    {
+      "end": 1781,
+      "node": "home-6",
+      "path": "app/page.tsx",
+      "start": 1152
+    },
+    {
+      "end": 1528,
+      "node": "home-7",
+      "path": "app/page.tsx",
+      "start": 1317
+    },
+    {
+      "end": 1764,
+      "node": "home-8",
+      "path": "app/page.tsx",
+      "start": 1537
+    },
+    {
+      "end": 2372,
+      "node": "home-9",
+      "path": "app/page.tsx",
+      "start": 1788
+    },
+    {
+      "end": 2355,
+      "node": "home-10",
+      "path": "app/page.tsx",
+      "start": 2016
+    },
+    {
+      "end": 2342,
+      "node": "home-11",
+      "path": "app/page.tsx",
+      "start": 2246
+    }
+  ]
+}

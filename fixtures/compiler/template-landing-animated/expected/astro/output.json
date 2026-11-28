@@ -1,0 +1,164 @@
+{
+  "animations": {
+    "home-10": {
+      "classes": "tf-anim tf-loop",
+      "mobile": false,
+      "tablet": true,
+      "vars": "--tf-scale: 1.04; --tf-duration: 1500ms; --tf-ease: ease-in-out;"
+    },
+    "home-2": {
+      "classes": "tf-anim tf-load",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-y: 24px;"
+    },
+    "home-3": {
+      "classes": "tf-anim tf-load",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-y: 24px; --tf-delay: 120ms;"
+    },
+    "home-4": {
+      "classes": "tf-anim tf-load",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-scale: 0.9; --tf-delay: 240ms;"
+    },
+    "home-7": {
+      "classes": "tf-anim tf-view-once",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-y: 24px;"
+    },
+    "home-8": {
+      "classes": "tf-anim tf-view-once",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-y: 24px; --tf-delay: 100ms;"
+    },
+    "home-9": {
+      "classes": "tf-anim tf-view tf-blur",
+      "mobile": true,
+      "tablet": true,
+      "vars": "--tf-opacity: 0; --tf-blur: 8px;"
+    }
+  },
+  "assets": [],
+  "css": {
+    "home-1": {
+      "desktop": "display: flex; flex-direction: column; align-items: center; gap: 24px; padding-inline: 32px; padding-block: 96px; flex: none; align-self: stretch; height: fit-content;",
+      "mobile": "gap: 16px; padding-inline: 20px; padding-block: 56px;"
+    },
+    "home-10": {
+      "desktop": "display: flex; padding-inline: 24px; padding-block: 12px; background-color: var(--brand-accent); border-radius: 8px;"
+    },
+    "home-11": {
+      "desktop": "font-weight: 600; color: #ffffff;"
+    },
+    "home-2": {
+      "desktop": "font-size: 56px; font-weight: 700; text-align: center; color: var(--neutral-ink);",
+      "mobile": "font-size: 2.25rem; line-height: calc(2.5 / 2.25);"
+    },
+    "home-3": {
+      "desktop": "font-size: 1.125rem; line-height: calc(1.75 / 1.125); text-align: center; color: var(--neutral-ink);"
+    },
+    "home-4": {
+      "desktop": "display: flex; padding-inline: 24px; padding-block: 12px; background-color: var(--brand-accent); border-radius: 8px;"
+    },
+    "home-5": {
+      "desktop": "font-weight: 600; color: #ffffff;"
+    },
+    "home-6": {
+      "desktop": "display: flex; flex-direction: column; align-items: center; gap: 24px; padding-inline: 32px; padding-block: 96px; flex: none; align-self: stretch; height: fit-content;",
+      "mobile": "gap: 16px; padding-inline: 20px; padding-block: 56px;"
+    },
+    "home-7": {
+      "desktop": "font-size: 2.25rem; line-height: calc(2.5 / 2.25); font-weight: 700; text-align: center; color: var(--neutral-ink);",
+      "mobile": "font-size: 28px;"
+    },
+    "home-8": {
+      "desktop": "font-size: 1.125rem; line-height: calc(1.75 / 1.125); text-align: center; color: var(--neutral-ink);"
+    },
+    "home-9": {
+      "desktop": "display: flex; flex-direction: column; align-items: center; gap: 24px; padding-inline: 32px; padding-block: 96px; flex: none; align-self: stretch; height: fit-content;",
+      "mobile": "gap: 16px; padding-inline: 20px; padding-block: 56px;"
+    },
+    "home-body": {
+      "desktop": "display: flex; flex-direction: column; width: 100%; height: fit-content;"
+    }
+  },
+  "spans": [
+    {
+      "end": 2123,
+      "node": "home-body",
+      "path": "src/pages/index.astro",
+      "start": 73
+    },
+    {
+      "end": 982,
+      "node": "home-1",
+      "path": "src/pages/index.astro",
+      "start": 124
+    },
+    {
+      "end": 480,
+      "node": "home-2",
+      "path": "src/pages/index.astro",
+      "start": 275
+    },
+    {
+      "end": 702,
+      "node": "home-3",
+      "path": "src/pages/index.astro",
+      "start": 487
+    },
+    {
+      "end": 967,
+      "node": "home-4",
+      "path": "src/pages/index.astro",
+      "start": 709
+    },
+    {
+      "end": 956,
+      "node": "home-5",
+      "path": "src/pages/index.astro",
+      "start": 889
+    },
+    {
+      "end": 1578,
+      "node": "home-6",
+      "path": "src/pages/index.astro",
+      "start": 987
+    },
+    {
+      "end": 1341,
+      "node": "home-7",
+      "path": "src/pages/index.astro",
+      "start": 1142
+    },
+    {
+      "end": 1563,
+      "node": "home-8",
+      "path": "src/pages/index.astro",
+      "start": 1348
+    },
+    {
+      "end": 2113,
+      "node": "home-9",
+      "path": "src/pages/index.astro",
+      "start": 1583
+    },
+    {
+      "end": 2098,
+      "node": "home-10",
+      "path": "src/pages/index.astro",
+      "start": 1801
+    },
+    {
+      "end": 2087,
+      "node": "home-11",
+      "path": "src/pages/index.astro",
+      "start": 2019
+    }
+  ]
+}

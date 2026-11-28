@@ -108,6 +108,36 @@ export function compilerFixtures(): Record<string, ProjectDocument> {
     "template-landing": tpl("landing"),
     "template-portfolio": tpl("portfolio"),
     "template-saas": tpl("saas"),
+    // P6A-5: the landing template with entrance and scroll-in animations, for the browser
+    // checks and Lighthouse (`scripts/animation-check.ts`).
+    "template-landing-animated": (() => {
+      const doc = tpl("landing");
+      const set = (id: string, a: Partial<Animation> & Pick<Animation, "trigger" | "from">) => {
+        const n = doc.nodes[id];
+        if (n)
+          n.animation = {
+            duration: 600,
+            delay: 0,
+            easing: "ease-out",
+            once: true,
+            disabledOn: [],
+            ...a,
+          };
+      };
+      set("home-2", { trigger: "load", from: { opacity: 0, y: 24 } });
+      set("home-3", { trigger: "load", from: { opacity: 0, y: 24 }, delay: 120 });
+      set("home-4", { trigger: "load", from: { opacity: 0, scale: 0.9 }, delay: 240 });
+      set("home-6", { trigger: "inView", from: { opacity: 0, y: 24 }, staggerChildren: 100 });
+      set("home-9", { trigger: "inView", from: { opacity: 0, blur: 8 }, once: false });
+      set("home-10", {
+        trigger: "loop",
+        from: { scale: 1.04 },
+        duration: 1500,
+        easing: "ease-in-out",
+        disabledOn: ["mobile"],
+      });
+      return doc;
+    })(),
     "model-kitchen-sink": kitchenSink(),
     "model-rich": richDoc(),
     "model-desktop-only": desktopOnly(),
@@ -737,6 +767,8 @@ export function compilerFixtures(): Record<string, ProjectDocument> {
         if (node) node.animation = anim(i % 2 ? "load" : "inView", p.from);
         return id;
       });
+      // Pushes the rest below the fold, so In view layers start out of view.
+      const spacer = b.frame("Spacer", { height: fixed(1400) }, []);
       const every = b.text("Every time", "Every time");
       const loop = b.text("Loop", "Loop");
       const custom = b.text("Custom", "Custom");
@@ -781,7 +813,7 @@ export function compilerFixtures(): Record<string, ProjectDocument> {
       set(grid, anim("inView", { opacity: 0, y: 24 }, { staggerChildren: 100, delay: 50 }));
       set(badgeText, anim("load", { opacity: 0 }, { easing: "ease-in" }));
       set(instance, anim("inView", { opacity: 0, scale: 0.9 }));
-      return [...presets, every, loop, custom, off, offTablet, grid, instance];
+      return [...presets, spacer, every, loop, custom, off, offTablet, grid, instance];
     }),
 
     "special-characters": build((b) => {
