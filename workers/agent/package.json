@@ -27,6 +27,7 @@
     "@truframe/ops": "workspace:*",
     "@truframe/protocol": "workspace:*",
     "@truframe/renderer": "workspace:*",
+    "@truframe/skills": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"

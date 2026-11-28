@@ -1,0 +1,6 @@
+[
+  { "name": "Accent", "type": "color", "group": "colors", "value": "#4f46e5" },
+  { "name": "Ink", "type": "color", "group": "colors", "value": "#111827" },
+  { "name": "Muted", "type": "color", "group": "colors", "value": "#6b7280" },
+  { "name": "Section", "type": "spacing", "group": "space", "value": 96, "mobile": 56 }
+]

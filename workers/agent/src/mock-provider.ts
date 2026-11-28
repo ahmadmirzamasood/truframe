@@ -20,6 +20,9 @@ export class MockProvider implements ModelProvider {
     let res: ModelResponse;
     if (text === null) {
       res = reply("Done. I've made the change; you can undo the whole turn from here.");
+    } else if (/which skills/i.test(text)) {
+      const names = [...req.system[0].matchAll(/<skill name="([^"]+)"/g)].map((m) => m[1]);
+      res = reply(names.length ? `Active skills: ${names.join(", ")}.` : "No skills are active.");
     } else if (/slow/i.test(text)) {
       opts.onText("Working on it…");
       await new Promise<void>((resolve, reject) => {

@@ -174,3 +174,21 @@ export const integrations = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.workspaceId, t.provider] })],
 );
+
+/** User skills (Pro, P7-5). `body` is stored already sanitized (`@truframe/skills`). */
+export const skills = sqliteTable(
+  "skills",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    body: text("body").notNull(),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("skills_workspace_id_idx").on(t.workspaceId)],
+);
