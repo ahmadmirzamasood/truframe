@@ -9,6 +9,7 @@ import type {
   CommentMember,
   CommentThreadView,
   CommentView,
+  RevisionView,
 } from "@truframe/protocol";
 
 export type SyncSummary = {
@@ -85,8 +86,11 @@ export type EditorHost = {
   projectName: string;
   doc: ProjectDocument | null;
   sync: SyncSummary;
-  /** Applies one transaction (one undo step). Returns the error if it doesn't apply. */
-  apply: (ops: Op[]) => { message: string } | null;
+  /**
+   * Applies one transaction (one undo step). Returns the error if it doesn't apply. A `label`
+   * makes it its own History revision with that summary (restores).
+   */
+  apply: (ops: Op[], options?: { label?: string }) => { message: string } | null;
   undo: () => void;
   redo: () => void;
   /** Absent where uploads aren't available (tests, previews). */
@@ -106,6 +110,17 @@ export type EditorHost = {
   agent?: AgentHost;
   /** Absent where comments aren't available (tests, previews). */
   comments?: CommentsHost;
+  /** Absent where History isn't available (tests, previews). */
+  history?: HistoryHost;
+};
+
+/** History (P8-2): revisions recorded by the project room, each with a stored snapshot. */
+export type HistoryHost = {
+  list: () => Promise<Result<{ revisions: RevisionView[] }>>;
+  /** The document as it was at a revision. */
+  document: (revisionId: string) => Promise<Result<{ doc: ProjectDocument }>>;
+  /** A new revision was recorded (or the connection came back): refetch. */
+  subscribe: (onChange: () => void) => () => void;
 };
 
 export type CommentDraft = { body: string; mentions: string[] };

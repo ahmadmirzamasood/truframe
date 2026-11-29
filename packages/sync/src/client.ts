@@ -25,7 +25,8 @@ import {
 } from "@truframe/protocol";
 import { LoroDoc } from "loro-crdt";
 
-export type PendingTx = { id: string; ops: Op[] };
+/** `label` makes the transaction its own History revision (restores, P8-2). */
+export type PendingTx = { id: string; ops: Op[]; label?: string };
 
 export type CachedState = { snapshot: Uint8Array | null; pending: PendingTx[] };
 
@@ -150,8 +151,8 @@ export class DocClient {
   }
 
   /** Applies a transaction locally and sends it. Returns the error if it doesn't apply. */
-  apply(ops: Op[]): OpError | null {
-    const error = this.commit(ops);
+  apply(ops: Op[], options: { label?: string } = {}): OpError | null {
+    const error = this.commit(ops, options.label);
     if (!error) this.redoStack = [];
     return error;
   }
@@ -179,14 +180,14 @@ export class DocClient {
     return false;
   }
 
-  private commit(ops: Op[]): OpError | null {
+  private commit(ops: Op[], label?: string): OpError | null {
     const result = this.validate(ops);
     if (!result.ok) {
       this.lastError = result.error;
       this.publish();
       return result.error;
     }
-    this.enqueue(result.ops);
+    this.enqueue(result.ops, label);
     this.undoStack.push(result.inverse);
     this.publish();
     return null;
@@ -202,13 +203,13 @@ export class DocClient {
     return applyTransaction(this.view, ops, this.limits());
   }
 
-  private enqueue(ops: Op[]) {
-    const tx = { id: this.newTxId(), ops };
+  private enqueue(ops: Op[], label?: string) {
+    const tx: PendingTx = label ? { id: this.newTxId(), ops, label } : { id: this.newTxId(), ops };
     this.pending.push(tx);
     this.lastError = null;
     this.recompute();
     this.persist();
-    if (this.status === "online") this.send({ t: "tx", id: tx.id, ops: tx.ops });
+    if (this.status === "online") this.send({ t: "tx", id: tx.id, ops: tx.ops, label: tx.label });
   }
 
   private async connect(): Promise<void> {
@@ -262,7 +263,8 @@ export class DocClient {
           // The reply to `sync`: now caught up, resend everything not yet confirmed.
           this.attempt = 0;
           this.setStatus("online");
-          for (const p of this.pending) this.send({ t: "tx", id: p.id, ops: p.ops });
+          for (const p of this.pending)
+            this.send({ t: "tx", id: p.id, ops: p.ops, label: p.label });
           for (const l of this.notifyListeners) l(null);
         }
         this.recompute();

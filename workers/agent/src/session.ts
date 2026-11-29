@@ -41,6 +41,7 @@ type RoomRpc = {
     claims: RoomClaims,
     txId: string,
     ops: unknown[],
+    summary?: string,
   ): Promise<{ ok: true } | { ok: false; error: { code: string; message: string } }>;
 };
 
@@ -199,7 +200,7 @@ export class AgentSession extends DurableObject<Env> {
         const current = await room.agentDocument(claims);
         const applied = applyTransaction(current, result.ops, plan.limits);
         const committed = applied.ok
-          ? await room.agentTransaction(claims, turnId, result.ops)
+          ? await room.agentTransaction(claims, turnId, result.ops, msg.text)
           : { ok: false as const, error: applied.error };
         if (committed.ok && applied.ok) {
           changes = result.ops.length;
@@ -261,6 +262,7 @@ export class AgentSession extends DurableObject<Env> {
       claims,
       `undo-${last.txId}`.slice(0, 64),
       last.inverse,
+      "Undid the agent's last turn",
     );
     if (result.ok) await this.ctx.storage.put("undo", undo);
     this.broadcast({

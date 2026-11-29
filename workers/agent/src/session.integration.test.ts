@@ -142,6 +142,17 @@ describe("AgentSession", () => {
     agent.send({ t: "undo" });
     expect(await agent.next((m) => m.t === "undone")).toMatchObject({ ok: true, canUndo: false });
     expect(Object.keys((await roomDoc()).nodes).length).toBe(before);
+
+    // History (P8-2): the turn and its undo are each one revision, authored by the agent.
+    const revisions = await forWorkspace(
+      createDb(env.DB as unknown as D1Binding),
+      workspaceId,
+    ).revisions.list(projectId, 2);
+    expect(revisions.map((r) => [r.authorKind, r.summary, r.changeCount])).toEqual([
+      ["agent", "Undid the agent's last turn", 1],
+      ["agent", "Add a hero section", 1],
+    ]);
+    expect(revisions[0]?.authorIds).toEqual([revisions[1]?.authorIds[0]]);
     agent.ws.close();
   });
 

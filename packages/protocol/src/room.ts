@@ -131,6 +131,8 @@ export const roomClientMessageSchema = z.discriminatedUnion("t", [
     t: z.literal("tx"),
     id: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
     ops: z.array(z.unknown()).min(1).max(10_000),
+    /** Makes this transaction its own History revision with this summary (restores, P8-2). */
+    label: z.string().min(1).max(200).optional(),
   }),
   /**
    * "Comments changed, refetch" (P8-1). Comments are written over HTTP; the writer then asks

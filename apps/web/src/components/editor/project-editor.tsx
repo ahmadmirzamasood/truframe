@@ -12,6 +12,7 @@ import {
   DesignEditor,
   type EditorHost,
   type ExportHost,
+  type HistoryHost,
   type PickerHost,
   type SkillOption,
 } from "@truframe/editor";
@@ -185,6 +186,29 @@ function commentsHost(
   };
 }
 
+/** History (P8-2): revision list, and snapshots opened with Loro (already loaded for sync). */
+function historyHost(projectId: string, changed: Set<() => void>): HistoryHost {
+  const base = `/api/projects/${projectId}/revisions`;
+  return {
+    list: () => call(base),
+    async document(revisionId) {
+      const res = await fetch(`${base}/${revisionId}/snapshot`);
+      if (!res.ok) return { ok: false, message: "That version couldn't be opened. Try again." };
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      try {
+        const { snapshotToDocument } = await import("@truframe/sync");
+        return { ok: true, doc: snapshotToDocument(bytes) };
+      } catch {
+        return { ok: false, message: "That version couldn't be read." };
+      }
+    },
+    subscribe(onChange) {
+      changed.add(onChange);
+      return () => changed.delete(onChange);
+    },
+  };
+}
+
 export function ProjectEditor({
   projectId,
   projectName,
@@ -212,6 +236,7 @@ export function ProjectEditor({
   const client = useRef<DocClient | null>(null);
   const [state, setState] = useState<DocState | null>(null);
   const commentListeners = useRef(new Set<() => void>()).current;
+  const historyListeners = useRef(new Set<() => void>()).current;
 
   useEffect(() => {
     let stopped = false;
@@ -244,6 +269,7 @@ export function ProjectEditor({
       const offState = c.subscribe(setState);
       const offNotify = c.onNotify((topic) => {
         if (topic === "comments" || topic === null) for (const l of commentListeners) l();
+        if (topic === "history" || topic === null) for (const l of historyListeners) l();
       });
       unsubscribe = () => {
         offState();
@@ -261,7 +287,7 @@ export function ProjectEditor({
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
-  }, [projectId, commentListeners]);
+  }, [projectId, commentListeners, historyListeners]);
 
   const assets = useMemo(() => assetHost(projectId), [projectId]);
   const exports = useMemo(() => exportHost(projectId), [projectId]);
@@ -283,6 +309,10 @@ export function ProjectEditor({
       ),
     [projectId, meId, meName, initialThreadId, commentListeners],
   );
+  const history = useMemo(
+    () => historyHost(projectId, historyListeners),
+    [projectId, historyListeners],
+  );
   const preview = useMemo(
     () => (previewOrigin ? { origin: previewOrigin } : undefined),
     [previewOrigin],
@@ -301,8 +331,10 @@ export function ProjectEditor({
           }
         : { status: "loading", pending: 0, canUndo: false, canRedo: false, lastError: null },
       // DocClient.apply returns null on success, so don't coalesce it.
-      apply: (ops) =>
-        client.current ? client.current.apply(ops) : { message: "The editor is still loading." },
+      apply: (ops, options) =>
+        client.current
+          ? client.current.apply(ops, options)
+          : { message: "The editor is still loading." },
       undo: () => client.current?.undo(),
       redo: () => client.current?.redo(),
       assets,
@@ -312,8 +344,9 @@ export function ProjectEditor({
       code: codeAccess,
       agent,
       comments,
+      history,
     }),
-    [projectName, state, assets, exports, pickers, preview, codeAccess, agent, comments],
+    [projectName, state, assets, exports, pickers, preview, codeAccess, agent, comments, history],
   );
 
   return <DesignEditor host={host} backHref="/dashboard" Link={Link} />;

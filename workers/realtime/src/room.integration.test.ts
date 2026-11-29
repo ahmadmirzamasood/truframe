@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { loroToDocument } from "@truframe/crdt";
 import { createDb, type D1Binding, forWorkspace, workspacesRepo } from "@truframe/db";
 import { insertTestUser } from "@truframe/db/testing";
+import { diffOps } from "@truframe/ops";
 import { canonical } from "@truframe/ops/testing";
 import {
   fromBase64,
@@ -323,6 +324,72 @@ describe("persistence", () => {
     expect(revisions[0]).toMatchObject({ authorKind: "user", projectId });
     expect(revisions[0]?.authorIds).toContain("owner");
     expect(revisions[0]?.frontiers.length).toBeGreaterThan(0);
+    a.close();
+  });
+});
+
+describe("history (P8-2)", () => {
+  it("restores an old version as a new revision without touching history", async () => {
+    const repos = forWorkspace(createDb(env.DB as unknown as D1Binding), workspaceId);
+    const a = await Client.connect(await token());
+    // Force a revision for the state we will come back to.
+    a.send({
+      t: "tx",
+      id: "tx-hist-v0-1",
+      ops: [{ op: "setSettings", settings: { lang: "nl" } }],
+      label: "Version zero",
+    });
+    await a.next((m) => m.t === "update" && m.txId === "tx-hist-v0-1");
+    await a.next((m) => m.t === "notify" && m.topic === "history");
+    const v0 = a.doc();
+    const [v0Row] = await repos.revisions.list(projectId, 1);
+    expect(v0Row).toMatchObject({ summary: "Version zero", authorKind: "user", changeCount: 1 });
+
+    // Later edits: a heading removed, more settings.
+    const h1 = Object.values(v0.nodes).find((n) => n.tag === "h1")?.id as string;
+    a.send({ t: "tx", id: "tx-hist-later1", ops: [{ op: "deleteNode", nodeId: h1 }] });
+    await a.next((m) => m.t === "update" && m.txId === "tx-hist-later1");
+    a.send({
+      t: "tx",
+      id: "tx-hist-later2",
+      ops: [{ op: "setSettings", settings: { lang: "sv" } }],
+    });
+    await a.next((m) => m.t === "update" && m.txId === "tx-hist-later2");
+    const beforeRestore = await repos.revisions.list(projectId, 500);
+
+    // Restore = an ordinary, labelled transaction of ops computed from the two documents.
+    a.send({
+      t: "tx",
+      id: "tx-hist-restore",
+      ops: diffOps(a.doc(), v0),
+      label: "Restored “Version zero”",
+    });
+    await a.next((m) => m.t === "update" && m.txId === "tx-hist-restore");
+    expect(canonical(a.doc())).toBe(canonical(v0));
+
+    const after = await repos.revisions.list(projectId, 500);
+    // The pending later edits got their own revision, then the restore its own.
+    expect(after.length).toBe(beforeRestore.length + 2);
+    expect(after[0]).toMatchObject({ summary: "Restored “Version zero”", authorKind: "user" });
+    expect(after[1]?.summary).toBe("Deleted 1 layer, changed 1 setting");
+    // Nothing older was removed or changed.
+    for (const old of beforeRestore) expect(after).toContainEqual(old);
+    // The old revision's snapshot is still there and still opens as it was.
+    const obj = (await env.FILES.get(`ws/${workspaceId}/${v0Row?.snapshotKey}`)) as R2ObjectBody;
+    const old = new LoroDoc();
+    old.import(new Uint8Array(await obj.arrayBuffer()));
+    expect(canonical(loroToDocument(old))).toBe(canonical(v0));
+    // The version with the deleted heading is in history too.
+    const deleted = after[1];
+    const del = new LoroDoc();
+    del.import(
+      new Uint8Array(
+        await (
+          (await env.FILES.get(`ws/${workspaceId}/${deleted?.snapshotKey}`)) as R2ObjectBody
+        ).arrayBuffer(),
+      ),
+    );
+    expect(loroToDocument(del).nodes[h1]).toBeUndefined();
     a.close();
   });
 });
