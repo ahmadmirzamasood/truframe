@@ -298,3 +298,66 @@ describe("assetsRepo", () => {
     expect(await forWorkspace(t.db, a.id).assets.get(pa.id, mine.id)).not.toBeNull();
   });
 });
+
+describe("named versions and retention (P8-3)", () => {
+  it("names within the plan's limit atomically and finds what retention may delete", async () => {
+    const ws = await workspacesRepo(t.db).ensurePersonal({ userId: "user-a", name: "A" });
+    const repos = forWorkspace(t.db, ws.id);
+    const p = project(
+      await repos.projects.create({
+        name: "Named",
+        framework: "nextjs",
+        templateId: "blank",
+        createdBy: "user-a",
+      }),
+    );
+    const day = 86_400_000;
+    const now = 100 * day;
+    const rec = (age: number) =>
+      repos.revisions.record({
+        projectId: p.id,
+        frontiers: [],
+        snapshotKey: `projects/${p.id}/snapshots/${now - age}.loro`,
+        authorKind: "user",
+        authorIds: ["user-a"],
+        changeCount: 1,
+        summary: null,
+        now: new Date(now - age),
+      });
+    const ids: string[] = [];
+    for (const age of [30, 20, 10, 9, 8, 1].map((d) => d * day))
+      ids.push((await rec(age))?.id ?? "");
+
+    // Four concurrent names against a limit of 3: exactly three succeed.
+    const results = await Promise.all(
+      ids
+        .slice(0, 4)
+        .map((id, i) => repos.revisions.name(p.id, id, `v${i}`, "user-a", 3, new Date(now + i))),
+    );
+    expect(results.filter((r) => r && "limitReached" in r)).toHaveLength(1);
+    expect(await repos.revisions.countNamed(p.id)).toBe(3);
+    // Renaming an already named version doesn't count again.
+    const named = results.find((r) => r && !("limitReached" in r)) as { id: string };
+    expect(await repos.revisions.name(p.id, named.id, "renamed", "user-a", 3)).toMatchObject({
+      name: "renamed",
+    });
+    expect(await repos.revisions.name(p.id, "nope", "x", "user-a", 3)).toBeNull();
+
+    // Retention, 7 days, keep 3 named: everything older than a week except the named three.
+    const expired = await repos.revisions.expired(new Date(now - 7 * day), 3);
+    const namedIds = new Set(
+      (await repos.revisions.list(p.id)).filter((r) => r.name).map((r) => r.id),
+    );
+    expect(expired.every((r) => !namedIds.has(r.id))).toBe(true);
+    expect(expired.length).toBe(5 - 3 + 0);
+    // A plan that keeps fewer named versions (downgrade) lets the oldest-named expire too.
+    expect((await repos.revisions.expired(new Date(now - 7 * day), 1)).length).toBe(4);
+    // Another workspace finds nothing and deletes nothing here.
+    const other = await workspacesRepo(t.db).ensurePersonal({ userId: "user-b", name: "B" });
+    expect(await forWorkspace(t.db, other.id).revisions.expired(new Date(now), 0)).toEqual([]);
+    expect(await forWorkspace(t.db, other.id).revisions.remove(ids)).toBe(0);
+    expect(await repos.revisions.remove(expired.map((r) => r.id))).toBe(expired.length);
+    expect((await repos.revisions.list(p.id)).length).toBe(6 - expired.length);
+    expect((await workspacesRepo(t.db).page(null)).map((w) => w.id)).toContain(ws.id);
+  });
+});

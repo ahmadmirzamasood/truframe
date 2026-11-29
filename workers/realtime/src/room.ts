@@ -123,6 +123,13 @@ export class ProjectRoom extends DurableObject<Env> {
       return;
     }
 
+    if (msg.t === "checkpoint") {
+      this.load(claims);
+      const revisionId =
+        claims.role === "viewer" ? null : await this.compact(undefined, { by: claims.sub });
+      return this.send(ws, { t: "checkpoint", id: msg.id, revisionId });
+    }
+
     if (claims.role === "viewer") {
       return this.send(ws, {
         t: "reject",
@@ -283,15 +290,39 @@ export class ProjectRoom extends DurableObject<Env> {
   }
 
   /** Folds pending updates into a snapshot, copies it to R2 and records a revision in D1. */
-  private async compact(own?: OwnRevision): Promise<void> {
+  /**
+   * Returns the id of the revision that now holds the current state, or null. `force` (a
+   * checkpoint) returns the latest revision when nothing is pending, and records one for an
+   * untouched project that has none yet.
+   */
+  private async compact(own?: OwnRevision, force?: { by: string }): Promise<string | null> {
     const loro = this.loro;
     const meta = this.meta();
-    if (!loro || !meta || meta.pendingChanges === 0) return;
-    const agentOnly = meta.pendingAuthors.every((a) => a.startsWith("agent:"));
+    if (!loro || !meta) return null;
+    const repos = forWorkspace(createDb(this.env.DB), meta.workspaceId);
+    if (meta.pendingChanges === 0) {
+      if (!force) return null;
+      try {
+        const [latest] = await repos.revisions.list(meta.projectId, 1);
+        if (latest) return latest.id;
+      } catch {
+        return null;
+      }
+    }
+    const pendingAuthors = meta.pendingAuthors.length
+      ? meta.pendingAuthors
+      : force
+        ? [force.by]
+        : [];
+    const agentOnly =
+      pendingAuthors.length > 0 && pendingAuthors.every((a) => a.startsWith("agent:"));
     const kind = own?.kind ?? (agentOnly ? "agent" : "user");
-    const summary = own?.summary ?? describeCounts(meta.pendingCounts ?? {});
+    const summary =
+      own?.summary ??
+      describeCounts(meta.pendingCounts ?? {}) ??
+      (meta.pendingChanges === 0 ? "Starting point" : null);
     // Revisions list the people; an agent acts for its user.
-    const authorIds = [...new Set(meta.pendingAuthors.map((a) => a.replace(/^agent:/, "")))];
+    const authorIds = [...new Set(pendingAuthors.map((a) => a.replace(/^agent:/, "")))];
     const now = Date.now();
     // Local state first: if R2 or D1 fail, nothing is lost and the next compaction retries.
     const snapshot = this.writeSnapshot(loro);
@@ -302,7 +333,7 @@ export class ProjectRoom extends DurableObject<Env> {
     const key = `projects/${meta.projectId}/snapshots/${now}.loro`;
     try {
       await this.env.FILES.put(`ws/${meta.workspaceId}/${key}`, snapshot);
-      await forWorkspace(createDb(this.env.DB), meta.workspaceId).revisions.record({
+      const row = await repos.revisions.record({
         projectId: meta.projectId,
         frontiers: loro.frontiers().map((f) => ({ peer: String(f.peer), counter: f.counter })),
         snapshotKey: key,
@@ -314,11 +345,13 @@ export class ProjectRoom extends DurableObject<Env> {
       });
       const out: RoomServerMessage = { t: "notify", topic: "history" };
       for (const peer of this.ctx.getWebSockets()) this.send(peer, out);
+      return row?.id ?? null;
     } catch (e) {
       console.error("ProjectRoom compaction: saving the snapshot or revision failed", {
         projectId: meta.projectId,
         error: e instanceof Error ? e.message : String(e),
       });
+      return null;
     }
   }
 

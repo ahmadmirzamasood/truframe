@@ -16,7 +16,7 @@ vi.mock("./api", () => {
   return { ApiFailure, notFound: () => new ApiFailure("NOT_FOUND", "not found", 404) };
 });
 
-const { listRevisions, revisionSnapshotKey } = await import("./history.ts");
+const { listRevisions, nameRevision, revisionSnapshotKey } = await import("./history.ts");
 
 let t: TestDb;
 beforeAll(async () => {
@@ -60,7 +60,7 @@ describe("history", () => {
       summary: "Add a hero",
       now: new Date(2000),
     });
-    const { revisions } = await listRevisions(ann, p.id);
+    const { revisions } = await listRevisions(ann, "free", p.id);
     expect(revisions.map((r) => [r.authorKind, r.summary, r.authors[0]?.name])).toEqual([
       ["agent", "Add a hero", "Ann"],
       ["user", null, "Ann"],
@@ -68,10 +68,52 @@ describe("history", () => {
     expect(await revisionSnapshotKey(ann, p.id, agent?.id ?? "")).toBe(
       `ws/${annWs.id}/projects/${p.id}/snapshots/2.loro`,
     );
-    await expect(listRevisions(eve, p.id)).rejects.toMatchObject({ status: 404 });
+    await expect(listRevisions(eve, "free", p.id)).rejects.toMatchObject({ status: 404 });
     await expect(revisionSnapshotKey(eve, p.id, agent?.id ?? "")).rejects.toMatchObject({
       status: 404,
     });
     await expect(revisionSnapshotKey(ann, p.id, "nope")).rejects.toMatchObject({ status: 404 });
+
+    // Named versions (P8-3): Free keeps 3 per project; the 4th is refused with a clear message.
+    expect((await listRevisions(ann, "free", p.id)).limits).toEqual({
+      historyDays: 7,
+      namedVersions: 3,
+    });
+    expect((await listRevisions(ann, "pro", p.id)).limits).toEqual({
+      historyDays: 365,
+      namedVersions: null,
+    });
+    const ids: string[] = [];
+    for (let i = 0; i < 4; i++)
+      ids.push(
+        (
+          await ann.revisions.record({
+            ...base,
+            snapshotKey: `projects/${p.id}/snapshots/n${i}.loro`,
+            authorKind: "user",
+            summary: null,
+            now: new Date(3000 + i),
+          })
+        )?.id ?? "",
+      );
+    for (const id of ids.slice(0, 3))
+      expect(await nameRevision(ann, "free", "ann", p.id, id, "Sent to client")).toEqual({
+        name: "Sent to client",
+      });
+    await expect(
+      nameRevision(ann, "free", "ann", p.id, ids[3] ?? "", "One more"),
+    ).rejects.toMatchObject({
+      status: 403,
+      code: "LIMIT_REACHED",
+    });
+    expect(await nameRevision(ann, "free", "ann", p.id, ids[0] ?? "", null)).toEqual({
+      name: null,
+    });
+    expect(await nameRevision(ann, "free", "ann", p.id, ids[3] ?? "", "Now fits")).toEqual({
+      name: "Now fits",
+    });
+    await expect(nameRevision(eve, "free", "eve", p.id, ids[3] ?? "", "x")).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });

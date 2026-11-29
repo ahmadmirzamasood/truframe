@@ -736,6 +736,8 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
                     setCompare((c) => (c ? null : { picks: [], changes: null, error: null }))
                   }
                   onComparePick={(ref) => void pickCompare(ref)}
+                  limits={history.limits}
+                  onName={history.name}
                 />
               ) : (
                 <ComingSoon title="History">History isn't set up on this server yet.</ComingSoon>

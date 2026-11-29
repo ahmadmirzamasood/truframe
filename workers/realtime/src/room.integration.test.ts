@@ -392,4 +392,58 @@ describe("history (P8-2)", () => {
     expect(loroToDocument(del).nodes[h1]).toBeUndefined();
     a.close();
   });
+
+  it("checkpoints the current state for naming (P8-3)", async () => {
+    const repos = forWorkspace(createDb(env.DB as unknown as D1Binding), workspaceId);
+    const a = await Client.connect(await token());
+    a.send({
+      t: "tx",
+      id: "tx-ckpt-00001",
+      ops: [{ op: "setSettings", settings: { lang: "pl" } }],
+    });
+    await a.next((m) => m.t === "update" && m.txId === "tx-ckpt-00001");
+    a.send({ t: "checkpoint", id: "ckpt-0000001" });
+    const first = await a.next((m) => m.t === "checkpoint");
+    const [latest] = await repos.revisions.list(projectId, 1);
+    expect(first).toEqual({ t: "checkpoint", id: "ckpt-0000001", revisionId: latest?.id });
+    expect(latest?.summary).toBe("Changed 1 setting");
+    // Nothing changed since: the same revision, no new row.
+    a.send({ t: "checkpoint", id: "ckpt-0000002" });
+    expect(await a.next((m) => m.t === "checkpoint")).toMatchObject({ revisionId: latest?.id });
+    expect((await repos.revisions.list(projectId, 1))[0]?.id).toBe(latest?.id);
+    const viewer = await Client.connect(await token({ sub: "viewer", role: "viewer" }));
+    viewer.send({ t: "checkpoint", id: "ckpt-0000003" });
+    expect(await viewer.next((m) => m.t === "checkpoint")).toMatchObject({ revisionId: null });
+    a.close();
+    viewer.close();
+  });
+
+  it("a checkpoint on an untouched project records a starting point by that person", async () => {
+    const db = createDb(env.DB as unknown as D1Binding);
+    const fresh = await forWorkspace(db, workspaceId).projects.create({
+      name: "Fresh",
+      framework: "nextjs",
+      templateId: "landing",
+      createdBy: "owner",
+    });
+    const url = new URL(`/rooms/${fresh.id}`, baseUrl);
+    url.protocol = "ws:";
+    const ws = new WebSocket(url.toString(), [ROOM_PROTOCOL, await token({ pid: fresh.id })]);
+    const inbox: RoomServerMessage[] = [];
+    ws.addEventListener("message", (e) => inbox.push(JSON.parse(String(e.data))));
+    await new Promise<void>((resolve) => ws.addEventListener("open", () => resolve()));
+    ws.send(JSON.stringify({ t: "checkpoint", id: "ckpt-fresh-01" }));
+    for (let i = 0; i < 100 && !inbox.some((m) => m.t === "checkpoint"); i++)
+      await new Promise((r) => setTimeout(r, 50));
+    const reply = inbox.find((m) => m.t === "checkpoint");
+    const [row] = await forWorkspace(db, workspaceId).revisions.list(fresh.id, 5);
+    expect(reply).toMatchObject({ revisionId: row?.id });
+    expect(row).toMatchObject({
+      authorKind: "user",
+      authorIds: ["owner"],
+      summary: "Starting point",
+      changeCount: 0,
+    });
+    ws.close();
+  });
 });

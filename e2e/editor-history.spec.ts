@@ -114,3 +114,51 @@ test("agent revisions, preview, compare, non-destructive restore and undo", asyn
   ).toBe(404);
   await other.close();
 });
+
+test("named versions: name the current version, rename, and Free's limit of 3", async ({
+  page,
+  context,
+}) => {
+  await openNewProject(page, context, { name: "Named site", templateId: "landing" });
+  await page.getByRole("tab", { name: "History" }).click();
+  await expect(page.getByTestId("history-retention")).toContainText(
+    "Your plan keeps 7 days of history and 3 named versions per project (0 used).",
+  );
+  const versions = page.getByTestId("history-version");
+  const nameCurrent = async (name: string) => {
+    await page
+      .getByRole("listitem")
+      .filter({ has: page.getByText("Current version") })
+      .hover();
+    await page.getByRole("button", { name: "Name this version" }).click();
+    await page.getByRole("textbox", { name: "Version name" }).fill(name);
+    await page.getByRole("button", { name: "Save name" }).click();
+  };
+  for (const [i, name] of ["v1 sent to client", "v2", "v3"].entries()) {
+    if (i > 0)
+      await applyOps(page, [{ op: "setSettings", settings: { lang: ["de", "fr"][i - 1] } }]);
+    await nameCurrent(name);
+    await expect(versions.filter({ hasText: name })).toHaveCount(1);
+  }
+  await expect(page.getByLabel("Named version")).toHaveCount(3);
+  await expect(page.getByTestId("history-retention")).toContainText("(3 used)");
+  await page.screenshot({ path: "test-results/history/named.png" });
+
+  // A fourth is refused by the plan, with what to do.
+  await applyOps(page, [{ op: "setSettings", settings: { lang: "it" } }]);
+  await nameCurrent("v4");
+  await expect(
+    page.getByRole("alert").filter({ hasText: "keeps 3 named versions per project" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  // Unnaming one frees a slot; renaming doesn't use one.
+  const v2 = page.getByRole("listitem").filter({ has: page.getByText("v2", { exact: true }) });
+  await v2.hover();
+  await v2.getByRole("button", { name: "Rename" }).click();
+  await page.getByRole("button", { name: "Unname" }).click();
+  await expect(page.getByLabel("Named version")).toHaveCount(2);
+  await nameCurrent("v4");
+  await expect(versions.filter({ hasText: "v4" })).toHaveCount(1);
+  await expect(page.getByTestId("history-retention")).toContainText("(3 used)");
+});

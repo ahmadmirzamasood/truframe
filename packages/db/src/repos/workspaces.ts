@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, gt } from "drizzle-orm";
 import type { Db } from "../client.ts";
 import { uuidv7 } from "../ids.ts";
 import { type MemberRole, workspaceMembers, workspaces } from "../schema/index.ts";
@@ -12,6 +12,19 @@ export type Membership = { workspace: Workspace; role: MemberRole };
  */
 export function workspacesRepo(db: Db) {
   return {
+    /**
+     * Every workspace, a page at a time in id order (`after` = the last id seen). Only for
+     * platform jobs like history retention, which then use `forWorkspace` per workspace.
+     */
+    async page(after: string | null, limit = 100): Promise<Workspace[]> {
+      return db
+        .select()
+        .from(workspaces)
+        .where(after ? gt(workspaces.id, after) : undefined)
+        .orderBy(asc(workspaces.id))
+        .limit(limit);
+    },
+
     /** Idempotent: returns the existing personal workspace if the user already has one. */
     async ensurePersonal(input: { userId: string; name: string; now?: Date }): Promise<Workspace> {
       const existing = await db

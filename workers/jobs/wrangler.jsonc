@@ -19,6 +19,9 @@
   "vars": {
     "TRUFRAME_ENV": "local"
   },
+  "triggers": {
+    "crons": ["17 3 * * *"]
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -60,6 +63,9 @@
       "vars": {
         "TRUFRAME_ENV": "staging"
       },
+      "triggers": {
+        "crons": ["17 3 * * *"]
+      },
       "d1_databases": [
         {
           "binding": "DB",
@@ -100,6 +106,9 @@
       "name": "truframe-jobs-production",
       "vars": {
         "TRUFRAME_ENV": "production"
+      },
+      "triggers": {
+        "crons": ["17 3 * * *"]
       },
       "d1_databases": [
         {

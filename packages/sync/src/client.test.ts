@@ -61,6 +61,13 @@ class FakeRoom {
         data: toBase64(this.loro.export({ mode: "update", from: vv })),
       });
     }
+    if (msg.t === "checkpoint") {
+      return from.deliver({
+        t: "checkpoint",
+        id: msg.id as string,
+        revisionId: `rev-${this.seen.size}`,
+      });
+    }
     if (msg.t === "notify") {
       for (const s of this.sockets) if (s !== from) s.deliver({ t: "notify", topic: "comments" });
       return;
@@ -303,6 +310,19 @@ describe("DocClient", () => {
     expect(heard[2]).toBeNull();
     a.stop();
     b.stop();
+  });
+
+  it("checkpoints after local edits reach the room, and gives up offline", async () => {
+    const room = new FakeRoom();
+    const a = client(room);
+    await a.start();
+    await until(() => a.state().status === "online", "online");
+    insertText(a, "ck", "Checkpoint");
+    expect(await a.checkpoint()).toBe("rev-1");
+    room.cut();
+    await until(() => a.state().status === "offline", "offline");
+    expect(await a.checkpoint(200)).toBeNull();
+    a.stop();
   });
 
   it("refuses invalid local edits without sending them", async () => {

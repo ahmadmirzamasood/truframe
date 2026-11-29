@@ -187,10 +187,29 @@ function commentsHost(
 }
 
 /** History (P8-2): revision list, and snapshots opened with Loro (already loaded for sync). */
-function historyHost(projectId: string, changed: Set<() => void>): HistoryHost {
+function historyHost(
+  projectId: string,
+  changed: Set<() => void>,
+  checkpoint: () => Promise<string | null>,
+): HistoryHost {
   const base = `/api/projects/${projectId}/revisions`;
   return {
     list: () => call(base),
+    name: (revisionId, name) =>
+      call(`${base}/${revisionId}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name }),
+      }),
+    async checkpoint() {
+      const revisionId = await checkpoint();
+      return revisionId
+        ? { ok: true, revisionId }
+        : {
+            ok: false,
+            message: "Couldn't save this version. Check that you're online and try again.",
+          };
+    },
     async document(revisionId) {
       const res = await fetch(`${base}/${revisionId}/snapshot`);
       if (!res.ok) return { ok: false, message: "That version couldn't be opened. Try again." };
@@ -310,7 +329,10 @@ export function ProjectEditor({
     [projectId, meId, meName, initialThreadId, commentListeners],
   );
   const history = useMemo(
-    () => historyHost(projectId, historyListeners),
+    () =>
+      historyHost(projectId, historyListeners, async () =>
+        client.current ? client.current.checkpoint() : null,
+      ),
     [projectId, historyListeners],
   );
   const preview = useMemo(

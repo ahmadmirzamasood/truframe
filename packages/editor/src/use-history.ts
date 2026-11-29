@@ -3,13 +3,16 @@
  * and revision documents, kept once loaded (a revision never changes).
  */
 import type { ProjectDocument } from "@truframe/model";
-import type { RevisionView } from "@truframe/protocol";
+import type { HistoryLimits, RevisionView } from "@truframe/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HistoryHost } from "./host.ts";
 
 export type HistoryState = {
   revisions: RevisionView[];
+  limits: HistoryLimits | null;
   loading: boolean;
+  /** Names a revision ("current": the current state first becomes a revision). */
+  name: (ref: string, name: string | null) => Promise<string | null>;
   error: string | null;
   open: (
     revisionId: string,
@@ -18,6 +21,7 @@ export type HistoryState = {
 
 export function useHistory(host: HistoryHost | undefined, active: boolean): HistoryState {
   const [revisions, setRevisions] = useState<RevisionView[]>([]);
+  const [limits, setLimits] = useState<HistoryLimits | null>(null);
   const [loading, setLoading] = useState(Boolean(host));
   const [error, setError] = useState<string | null>(null);
   const docs = useRef(new Map<string, ProjectDocument>());
@@ -32,6 +36,7 @@ export function useHistory(host: HistoryHost | undefined, active: boolean): Hist
     if (!r.ok) return setError(r.message);
     setError(null);
     setRevisions(r.revisions);
+    setLimits(r.limits);
   }, [host]);
 
   // Only while the tab is open: History isn't needed otherwise.
@@ -54,5 +59,21 @@ export function useHistory(host: HistoryHost | undefined, active: boolean): Hist
     [host],
   );
 
-  return { revisions, loading, error, open };
+  const name = useCallback(
+    async (ref: string, value: string | null) => {
+      if (!host) return "History isn't available here.";
+      let id = ref;
+      if (ref === "current") {
+        const c = await host.checkpoint();
+        if (!c.ok) return c.message;
+        id = c.revisionId;
+      }
+      const r = await host.name(id, value);
+      await refresh();
+      return r.ok ? null : r.message;
+    },
+    [host, refresh],
+  );
+
+  return { revisions, limits, loading, error, open, name };
 }

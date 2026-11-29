@@ -82,6 +82,7 @@ export class DocClient {
   private status: ConnectionStatus = "offline";
   private lastError: OpError | null = null;
   private readonly listeners = new Set<(state: DocState) => void>();
+  private readonly checkpoints = new Map<string, (revisionId: string | null) => void>();
   private readonly notifyListeners = new Set<(topic: RoomNotifyTopic | null) => void>();
   private stopped = false;
   private attempt = 0;
@@ -137,6 +138,32 @@ export class DocClient {
   /** Tells the other people in the project that comments changed (after an HTTP write). */
   notify(topic: "comments"): void {
     this.send({ t: "notify", topic });
+  }
+
+  /**
+   * Saves the current state as a revision (P8-3) once every local change has reached the
+   * room, and returns its id; null when offline, refused (viewers) or timed out.
+   */
+  async checkpoint(timeoutMs = 10_000): Promise<string | null> {
+    const deadline = Date.now() + timeoutMs;
+    while (this.pending.length && Date.now() < deadline)
+      await new Promise((r) => setTimeout(r, 50));
+    if (this.pending.length || this.status !== "online") return null;
+    const id = this.newTxId();
+    return new Promise((resolve) => {
+      const timer = setTimeout(
+        () => {
+          this.checkpoints.delete(id);
+          resolve(null);
+        },
+        Math.max(0, deadline - Date.now()),
+      );
+      this.checkpoints.set(id, (revisionId) => {
+        clearTimeout(timer);
+        resolve(revisionId);
+      });
+      this.send({ t: "checkpoint", id });
+    });
   }
 
   state(): DocState {
@@ -272,6 +299,10 @@ export class DocClient {
         this.publish();
         return;
       }
+      case "checkpoint":
+        this.checkpoints.get(msg.id)?.(msg.revisionId);
+        this.checkpoints.delete(msg.id);
+        return;
       case "notify":
         for (const l of this.notifyListeners) l(msg.topic);
         return;
