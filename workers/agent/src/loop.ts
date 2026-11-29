@@ -26,13 +26,24 @@ import type { ContentBlock, Message, ModelProvider, ToolSpec } from "./provider.
 export type TurnBudget = {
   /** Tool calls in one turn (plan `agentToolCallsPerTurn`). */
   toolCalls: number;
-  /** Ops in one turn's transaction. */
+  /**
+   * Changes in one turn's transaction (SECURITY: per-turn budget): each op counts 1, except that
+   * ops carrying layers count one per layer, so one big `insert_nodes` can't slip past.
+   */
   ops: number;
   /** Model calls in one turn. */
   modelCalls: number;
 };
 
 export const DEFAULT_OP_BUDGET = 2_000;
+
+/** How much an op counts against the turn's change budget. */
+export function opWeight(op: Op): number {
+  return op.op === "insertNodes" || op.op === "addPage" || op.op === "addComponent"
+    ? op.nodes.length
+    : 1;
+}
+const weigh = (ops: readonly Op[]) => ops.reduce((n, op) => n + opWeight(op), 0);
 export const DEFAULT_MODEL_CALL_BUDGET = 40;
 
 export type Usage = { inputTokens: number; outputTokens: number };
@@ -177,7 +188,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       let text = out.text;
       let isError = out.isError === true;
       if (!isError && out.ops?.length) {
-        if (ops.length + out.ops.length > input.budget.ops) {
+        if (weigh(ops) + weigh(out.ops) > input.budget.ops) {
           isError = true;
           text = `Not applied: this turn may change at most ${input.budget.ops} things.`;
           paused = "This turn reached its change limit. Ask me to continue.";

@@ -1,9 +1,10 @@
 import { roomTokenFromProtocols, verifyRoomToken } from "@truframe/protocol";
 import { type AgentSecrets, AgentSession, CLAIMS_HEADER } from "./session.ts";
+import { AgentTools } from "./tools-entry.ts";
 
 const workerName = "truframe-agent" as const;
 
-export { AgentSession };
+export { AgentSession, AgentTools };
 
 /**
  * Routes `GET /sessions/<projectId>` WebSocket upgrades to the AgentSession of that project and

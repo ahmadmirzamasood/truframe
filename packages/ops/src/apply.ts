@@ -33,11 +33,11 @@ export type ApplyResult =
   | { ok: false; error: OpError };
 
 class OpFailure extends Error {
-  constructor(
-    readonly code: OpErrorCode,
-    message: string,
-  ) {
+  // A plain field, not a parameter property: scripts load this file with Node's type stripping.
+  readonly code: OpErrorCode;
+  constructor(code: OpErrorCode, message: string) {
     super(message);
+    this.code = code;
   }
 }
 

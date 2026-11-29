@@ -1,0 +1,340 @@
+/**
+ * SECURITY T9 and P7-6, end to end in a local workerd: the MCP worker, the agent worker
+ * (AgentTools) and the realtime worker (ProjectRoom) together, real D1 and KV. The test plays
+ * the MCP client (dynamic registration, PKCE, token exchange) and the app's consent page (it
+ * signs the grant the way /api/mcp/consent does).
+ *
+ * T9: a token for project X can't touch project Y or another user's project; read-only tokens
+ * can't write; the per-minute rate limit and the monthly quota hold; every write is audited.
+ */
+import { join } from "node:path";
+import { createDb, type D1Binding, forWorkspace, workspacesRepo } from "@truframe/db";
+import { insertTestUser } from "@truframe/db/testing";
+import type { ProjectDocument } from "@truframe/model";
+import { signMcpConsentGrant, verifyMcpConsentRequest } from "@truframe/protocol";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestHarness } from "wrangler";
+
+const SECRET = "integration-test-room-secret-0123456789abcdef";
+const MCP = "http://127.0.0.1:8789";
+const APP = "http://app.test";
+const REDIRECT = "http://localhost:9999/callback";
+
+const server = createTestHarness({
+  root: join(import.meta.dirname, "..", ".."),
+  workers: [
+    {
+      configPath: "mcp/wrangler.jsonc",
+      secrets: { ROOM_TOKEN_SECRET: SECRET },
+      vars: { TRUFRAME_MCP_URL: MCP, TRUFRAME_APP_URL: APP },
+    },
+    { configPath: "agent/wrangler.jsonc", secrets: { ROOM_TOKEN_SECRET: SECRET } },
+    { configPath: "realtime/wrangler.jsonc", secrets: { ROOM_TOKEN_SECRET: SECRET } },
+  ],
+});
+
+let env: Env;
+let db: ReturnType<typeof createDb>;
+const ids = { wsA: "", wsB: "", x: "", y: "", z: "" };
+
+beforeAll(async () => {
+  await server.listen();
+  const worker = server.getWorker();
+  await worker.applyD1Migrations("DB");
+  env = (await worker.getEnv()) as Env;
+  const d1 = env.DB as unknown as D1Binding;
+  db = createDb(d1);
+  for (const u of ["alice", "bob"]) await insertTestUser(d1, { id: u, email: `${u}@example.com` });
+  const a = await workspacesRepo(db).ensurePersonal({ userId: "alice", name: "Alice" });
+  const b = await workspacesRepo(db).ensurePersonal({ userId: "bob", name: "Bob" });
+  ids.wsA = a.id;
+  ids.wsB = b.id;
+  const make = async (ws: string, by: string, name: string) =>
+    (
+      await forWorkspace(db, ws).projects.create({
+        name,
+        framework: "nextjs",
+        templateId: "landing",
+        createdBy: by,
+      })
+    ).id;
+  ids.x = await make(a.id, "alice", "X");
+  ids.y = await make(a.id, "alice", "Y");
+  ids.z = await make(b.id, "bob", "Z");
+}, 180_000);
+
+afterAll(async () => {
+  await server.close();
+});
+
+const b64u = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/, "");
+
+/** Registers an MCP client (RFC 7591 dynamic registration), as Claude Code does. */
+async function register(): Promise<string> {
+  const reg = await server.fetch(`${MCP}/oauth/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      client_name: "Test client",
+      redirect_uris: [REDIRECT],
+      token_endpoint_auth_method: "none",
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+    }),
+  });
+  expect(reg.status, await reg.clone().text()).toBe(201);
+  return ((await reg.json()) as { client_id: string }).client_id;
+}
+
+/** Runs the whole authorization code flow for a client; returns the callback response. */
+async function authorize(
+  client_id: string,
+  input: { user: string; ws: string; projects: string[]; scopes: ("read" | "write")[] },
+) {
+  const verifier = b64u(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = b64u(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))),
+  );
+  const authUrl = new URL(`${MCP}/authorize`);
+  for (const [k, v] of Object.entries({
+    response_type: "code",
+    client_id,
+    redirect_uri: REDIRECT,
+    scope: "read write",
+    state: "st4te",
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    resource: `${MCP}/mcp`,
+  }))
+    authUrl.searchParams.set(k, v);
+  const auth = await server.fetch(authUrl.toString(), { redirect: "manual" });
+  expect(auth.status, await auth.clone().text()).toBe(302);
+  const consent = new URL(auth.headers.get("location") ?? "");
+  expect(consent.origin + consent.pathname).toBe(`${APP}/mcp/consent`);
+  const request = await verifyMcpConsentRequest(consent.searchParams.get("request") ?? "", SECRET);
+  expect(request).toMatchObject({
+    client: "Test client",
+    scopes: ["read", "write"],
+    redirectHost: "localhost",
+  });
+  const cookie = (auth.headers.getSetCookie?.() ?? [auth.headers.get("set-cookie") ?? ""])
+    .map((c) => c.split(";")[0])
+    .join("; ");
+  const grant = await signMcpConsentGrant(
+    {
+      allow: true,
+      rid: request?.rid as string,
+      sub: input.user,
+      ws: input.ws,
+      projects: input.projects,
+      scopes: input.scopes,
+    },
+    SECRET,
+  );
+  const cb = await server.fetch(`${MCP}/authorize/callback?grant=${encodeURIComponent(grant)}`, {
+    headers: { cookie },
+    redirect: "manual",
+  });
+  return { cb, verifier };
+}
+
+/** Authorizes and exchanges the code for an access token. */
+async function connect(
+  input: { user: string; ws: string; projects: string[]; scopes: ("read" | "write")[] },
+  client_id?: string,
+) {
+  const clientId = client_id ?? (await register());
+  const { cb, verifier } = await authorize(clientId, input);
+  expect(cb.status, await cb.clone().text()).toBe(302);
+  const back = new URL(cb.headers.get("location") ?? "");
+  expect(back.searchParams.get("state")).toBe("st4te");
+  const token = await server.fetch(`${MCP}/oauth/token`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code: back.searchParams.get("code") ?? "",
+      redirect_uri: REDIRECT,
+      client_id: clientId,
+      code_verifier: verifier,
+      resource: `${MCP}/mcp`,
+    }),
+  });
+  expect(token.status, await token.clone().text()).toBe(200);
+  return ((await token.json()) as { access_token: string }).access_token;
+}
+
+let rpcId = 0;
+async function rpc(token: string, method: string, params: unknown = {}) {
+  const res = await server.fetch(`${MCP}/mcp`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      "mcp-protocol-version": "2025-06-18",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method, params }),
+  });
+  const text = await res.text();
+  const json = text.startsWith("{")
+    ? text
+    : (text
+        .split("\n")
+        .find((l) => l.startsWith("data: "))
+        ?.slice(6) ?? "");
+  return {
+    status: res.status,
+    body: JSON.parse(json || "null") as { result?: unknown; error?: unknown } | null,
+  };
+}
+
+async function call(token: string, name: string, args: Record<string, unknown>) {
+  const { body } = await rpc(token, "tools/call", { name, arguments: args });
+  if (!body?.result) throw new Error(`No result: ${JSON.stringify(body)}`);
+  const result = body.result as { content: { type: string; text?: string }[]; isError?: boolean };
+  return {
+    text: result.content.map((c) => c.text ?? `[${c.type}]`).join("\n"),
+    isError: result.isError === true,
+  };
+}
+
+async function roomDoc(pid: string): Promise<ProjectDocument> {
+  const agentEnv = (await server.getWorker("truframe-agent-dev").getEnv()) as unknown as {
+    PROJECT_ROOM: DurableObjectNamespace;
+  };
+  const stub = agentEnv.PROJECT_ROOM.getByName(pid) as unknown as {
+    agentDocument(c: unknown): Promise<ProjectDocument>;
+  };
+  return stub.agentDocument({
+    v: 1,
+    sub: "alice",
+    ws: ids.wsA,
+    pid,
+    role: "owner",
+    plan: "free",
+    framework: "nextjs",
+    templateId: "landing",
+    iat: 0,
+    exp: 0,
+  });
+}
+
+describe("MCP server (T9)", () => {
+  it("refuses requests without a valid token, pointing clients at the authorization server", async () => {
+    const res = await server.fetch(`${MCP}/mcp`, { method: "POST", body: "{}" });
+    expect(res.status).toBe(401);
+    expect(res.headers.get("www-authenticate")).toContain("resource_metadata");
+    const meta = await server.fetch(`${MCP}/.well-known/oauth-authorization-server`);
+    expect(((await meta.json()) as { scopes_supported: string[] }).scopes_supported).toEqual(
+      expect.arrayContaining(["read", "write"]),
+    );
+  });
+
+  let writer = "";
+  let aliceClient = "";
+  it("connects through consent and lists only the tools and projects granted", async () => {
+    aliceClient = await register();
+    writer = await connect(
+      { user: "alice", ws: ids.wsA, projects: [ids.x], scopes: ["read", "write"] },
+      aliceClient,
+    );
+    const tools = await rpc(writer, "tools/list");
+    const names = (
+      (tools.body?.result as { tools?: { name: string }[] } | undefined)?.tools ?? []
+    ).map((t) => t.name);
+    expect(names).toEqual(
+      expect.arrayContaining(["list_projects", "get_project", "insert_nodes", "screenshot"]),
+    );
+    expect(names.some((n) => /publish|deploy|github|vercel|billing|delete_project/.test(n))).toBe(
+      false,
+    );
+    const list = await call(writer, "list_projects", {});
+    expect(list.text).toContain(ids.x);
+    expect(list.text).not.toContain(ids.y);
+    expect((await call(writer, "get_project", { projectId: ids.x })).text).toContain(
+      "framework: nextjs",
+    );
+  });
+
+  it("can't reach a project it wasn't granted, or another user's project", async () => {
+    for (const pid of [ids.y, ids.z]) {
+      const out = await call(writer, "get_project", { projectId: pid });
+      expect(out).toMatchObject({ isError: true });
+      expect(out.text).toContain("isn't shared");
+      const write = await call(writer, "insert_nodes", {
+        projectId: pid,
+        parentId: "x",
+        jsx: "<Stack />",
+      });
+      expect(write.isError).toBe(true);
+    }
+  });
+
+  it("writes through ProjectRoom as one transaction, and audits every write", async () => {
+    const body = (await roomDoc(ids.x)).pages[0]?.root as string;
+    const out = await call(writer, "insert_nodes", {
+      projectId: ids.x,
+      parentId: body,
+      jsx: '<Stack id="from-mcp" tag="section"><Text tag="h2">Hello from MCP</Text></Stack>',
+    });
+    expect(out, out.text).toMatchObject({ isError: false });
+    expect((await roomDoc(ids.x)).nodes["from-mcp"]?.type).toBe("frame");
+    const audit = await forWorkspace(db, ids.wsA).audit.list();
+    expect(audit.find((a) => a.action === "mcp.write")).toMatchObject({
+      targetId: ids.x,
+      actorUserId: "alice",
+    });
+  });
+
+  it("keeps read-only connections read-only", async () => {
+    const reader = await connect(
+      { user: "alice", ws: ids.wsA, projects: [ids.x], scopes: ["read"] },
+      aliceClient,
+    );
+    expect((await call(reader, "get_project", { projectId: ids.x })).isError).toBe(false);
+    const out = await call(reader, "update_page", { projectId: ids.x, pageId: "x", title: "Nope" });
+    expect(out.isError).toBe(true);
+    expect(out.text).toContain("read-only");
+  });
+
+  it("enforces the per-minute rate limit and the monthly quota", async () => {
+    const bobClient = await register();
+    const token = await connect(
+      { user: "bob", ws: ids.wsB, projects: [ids.z], scopes: ["read"] },
+      bobClient,
+    );
+    let blocked = "";
+    for (let i = 0; i < 25 && !blocked; i++) {
+      const out = await call(token, "get_project", { projectId: ids.z });
+      if (out.isError) blocked = out.text;
+    }
+    expect(blocked).toContain("20 calls a minute");
+    // The monthly quota is per workspace: fill Alice's (her client is under its minute limit).
+    const month = new Date().toISOString().slice(0, 7);
+    await forWorkspace(db, ids.wsA).usage.increment(month, "mcp_calls", 500);
+    const again = await connect(
+      { user: "alice", ws: ids.wsA, projects: [ids.x], scopes: ["read"] },
+      aliceClient,
+    );
+    const out = await call(again, "get_project", { projectId: ids.x });
+    expect(out).toMatchObject({ isError: true });
+    expect(out.text).toContain("500 MCP calls");
+  }, 60_000);
+
+  it("allows one connected client per workspace on Free", async () => {
+    const second = await register();
+    const { cb } = await authorize(second, {
+      user: "alice",
+      ws: ids.wsA,
+      projects: [ids.x],
+      scopes: ["read"],
+    });
+    expect(cb.status).toBe(403);
+    expect(await cb.text()).toContain("allows 1 connected MCP client");
+  });
+});

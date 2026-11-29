@@ -38,10 +38,10 @@ export interface ModelProvider {
 
 export class AnthropicProvider implements ModelProvider {
   private readonly client: Anthropic;
-  constructor(
-    apiKey: string,
-    readonly ownKey: boolean,
-  ) {
+  // Plain fields, not parameter properties: scripts run this file with Node's type stripping.
+  readonly ownKey: boolean;
+  constructor(apiKey: string, ownKey: boolean) {
+    this.ownKey = ownKey;
     // maxRetries covers 429/5xx; the turn's own budget bounds the total.
     this.client = new Anthropic({ apiKey, maxRetries: 2 });
   }
@@ -85,10 +85,12 @@ export type ScriptStep = ModelResponse | ((req: ModelRequest) => ModelResponse);
 export class ScriptedProvider implements ModelProvider {
   readonly calls: ModelRequest[] = [];
   private index = 0;
-  constructor(
-    private readonly steps: ScriptStep[],
-    readonly ownKey = false,
-  ) {}
+  private readonly steps: ScriptStep[];
+  readonly ownKey: boolean;
+  constructor(steps: ScriptStep[], ownKey = false) {
+    this.steps = steps;
+    this.ownKey = ownKey;
+  }
 
   async call(req: ModelRequest, opts: { signal: AbortSignal; onText: (delta: string) => void }) {
     if (opts.signal.aborted) throw new DOMException("Aborted", "AbortError");

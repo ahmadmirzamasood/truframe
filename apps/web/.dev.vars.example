@@ -39,3 +39,6 @@ INTEGRATIONS_KEY=local-dev-only-integrations-key-0123456789
 
 # --- Agent (P7-4). The agent worker (workers/agent, port 8788); it accepts the room token.
 TRUFRAME_AGENT_URL=ws://127.0.0.1:8788
+
+# --- MCP (P7-6). The MCP worker (workers/mcp, port 8789): the consent page sends users back there.
+TRUFRAME_MCP_URL=http://127.0.0.1:8789
