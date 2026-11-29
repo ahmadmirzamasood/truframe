@@ -148,7 +148,7 @@ describe("agent turn", () => {
           toolCalls([{ name: "insert_nodes", input: { parentId: body, jsx: big } }]),
         ]),
         {
-          budget: { toolCalls: 25, ops: 1, modelCalls: 40 },
+          budget: { toolCalls: 25, ops: 15, modelCalls: 40 },
         },
       ).input,
     );
