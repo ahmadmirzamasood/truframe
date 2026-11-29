@@ -5,12 +5,14 @@
  * connection, offline cache and undo/redo live here; the editor only reads and sends ops.
  */
 import {
+  type AgentHost,
   type AssetHost,
   type CodeAccess,
   DesignEditor,
   type EditorHost,
   type ExportHost,
   type PickerHost,
+  type SkillOption,
 } from "@truframe/editor";
 import { catalogFont, GOOGLE_FONTS } from "@truframe/integrations";
 import type { DocClient, DocState } from "@truframe/sync";
@@ -20,7 +22,34 @@ import { useEffect, useMemo, useRef, useState } from "react";
 async function roomToken(projectId: string) {
   const res = await fetch(`/api/projects/${projectId}/room-token`, { method: "POST" });
   if (!res.ok) throw new Error(`Room token request failed (${res.status})`);
-  return (await res.json()) as { token: string; url: string };
+  return (await res.json()) as { token: string; url: string; agentUrl: string | null };
+}
+
+/** The design agent (P7-4): the room token also opens the project's AgentSession. */
+function agentHost(projectId: string, builtin: SkillOption[]): AgentHost {
+  return {
+    async connect() {
+      const { token, agentUrl } = await roomToken(projectId);
+      if (!agentUrl) throw new Error("The agent isn't configured");
+      return new WebSocket(agentUrl, ["truframe.v1", token]);
+    },
+    async skills() {
+      const res = await fetch("/api/skills");
+      if (!res.ok) return builtin;
+      const body = (await res.json()) as {
+        skills: { id: string; name: string; description: string }[];
+      };
+      return [
+        ...builtin,
+        ...body.skills.map((s) => ({
+          id: `user:${s.id}`,
+          name: s.name,
+          description: s.description,
+          source: "user" as const,
+        })),
+      ];
+    },
+  };
 }
 
 /** Uploads go through a signed URL the app issues after checking the plan (P5-4). */
@@ -122,6 +151,8 @@ export function ProjectEditor({
   projectName,
   previewOrigin,
   codeAccess,
+  agentEnabled,
+  skills,
 }: {
   projectId: string;
   projectName: string;
@@ -129,6 +160,10 @@ export function ProjectEditor({
   codeAccess: CodeAccess;
   /** The usercontent origin for Preview, or null where it isn't configured. */
   previewOrigin: string | null;
+  /** Whether the agent worker is configured on this server. */
+  agentEnabled: boolean;
+  /** Built-in skill packs for the Agent tab's picker. */
+  skills: SkillOption[];
 }) {
   const client = useRef<DocClient | null>(null);
   const [state, setState] = useState<DocState | null>(null);
@@ -179,6 +214,10 @@ export function ProjectEditor({
   const assets = useMemo(() => assetHost(projectId), [projectId]);
   const exports = useMemo(() => exportHost(projectId), [projectId]);
   const pickers = useMemo(() => pickerHost(projectId), [projectId]);
+  const agent = useMemo(
+    () => (agentEnabled ? agentHost(projectId, skills) : undefined),
+    [agentEnabled, projectId, skills],
+  );
   const preview = useMemo(
     () => (previewOrigin ? { origin: previewOrigin } : undefined),
     [previewOrigin],
@@ -206,8 +245,9 @@ export function ProjectEditor({
       pickers,
       preview,
       code: codeAccess,
+      agent,
     }),
-    [projectName, state, assets, exports, pickers, preview, codeAccess],
+    [projectName, state, assets, exports, pickers, preview, codeAccess, agent],
   );
 
   return <DesignEditor host={host} backHref="/dashboard" Link={Link} />;

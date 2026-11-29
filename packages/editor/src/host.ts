@@ -96,6 +96,22 @@ export type EditorHost = {
    * in Code View; export and push are enforced server-side when they exist (P9).
    */
   code?: CodeAccess;
+  /** Absent where the agent isn't configured (no agent worker URL). */
+  agent?: AgentHost;
+};
+
+/** A skill the Agent tab's picker offers (P7-5): built-in packs, plus user skills on Pro. */
+export type SkillOption = {
+  id: string;
+  name: string;
+  description: string;
+  source: "builtin" | "user";
+};
+
+/** The design agent (P7-4): a WebSocket to the project's AgentSession, opened with a room token. */
+export type AgentHost = {
+  connect: () => Promise<WebSocket>;
+  skills: () => Promise<SkillOption[]>;
 };
 
 export type CodeAccess = { copy: boolean; export: boolean; githubPush: boolean };

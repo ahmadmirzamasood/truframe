@@ -36,3 +36,6 @@ TRUFRAME_USERCONTENT_URL=http://127.0.0.1:8791
 # --- Integrations (P7-2). Seals stored third-party keys; must equal INTEGRATIONS_KEY in
 # workers/agent/.dev.vars. Real ones are Workers secrets.
 INTEGRATIONS_KEY=local-dev-only-integrations-key-0123456789
+
+# --- Agent (P7-4). The agent worker (workers/agent, port 8788); it accepts the room token.
+TRUFRAME_AGENT_URL=ws://127.0.0.1:8788
