@@ -33,7 +33,13 @@ export const buttonStyle = {
   textDecoration: "none",
 };
 
-export function Layout(props: { preview: string; heading: string; children: ReactNode }) {
+export function Layout(props: {
+  preview: string;
+  heading: string;
+  children: ReactNode;
+  /** Replaces the default "didn't ask for this" note (notifications say why they were sent). */
+  footer?: string;
+}) {
   return (
     <Html lang="en">
       <Head />
@@ -47,8 +53,8 @@ export function Layout(props: { preview: string; heading: string; children: Reac
           {props.children}
           <Hr style={{ borderColor: "#e4e4e7", margin: "24px 0" }} />
           <Text style={{ ...textStyle, color: "#71717a", fontSize: "13px" }}>
-            If you didn't ask for this email, you can ignore it. Nobody can use the link without
-            access to your inbox.
+            {props.footer ??
+              "If you didn't ask for this email, you can ignore it. Nobody can use the link without access to your inbox."}
           </Text>
         </Container>
       </Body>

@@ -2,7 +2,7 @@ import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { type AuthEnv, createAuth, parseAuthEnv } from "@truframe/auth";
 import { createDb, type Db } from "@truframe/db";
-import { createEmailSender, type EmailMessage } from "@truframe/emails";
+import { createEmailSender, type EmailMessage, type EmailSender } from "@truframe/emails";
 import { cache } from "react";
 
 /** Dev outbox in KV so e2e (and you) can read emails sent locally. Local env only. */
@@ -19,6 +19,8 @@ export type ServerContext = {
   authEnv: AuthEnv;
   db: Db;
   auth: ReturnType<typeof createAuth>;
+  /** Resend, or the dev outbox locally (comment notifications, P8-1). */
+  email: EmailSender;
 };
 
 /** Per-request server context: bindings, validated auth env, D1 and Better Auth. */
@@ -38,5 +40,5 @@ export const getServerContext = cache(async (): Promise<ServerContext> => {
     email,
     waitUntil: authEnv.TRUFRAME_ENV === "local" ? undefined : (p) => ctx.waitUntil(p),
   });
-  return { env, authEnv, db, auth };
+  return { env, authEnv, db, auth, email };
 });

@@ -2,6 +2,7 @@
 
 import { type BreakpointId, type EmbedNode, newId, type ProjectDocument } from "@truframe/model";
 import type { Op } from "@truframe/ops";
+import type { CommentAnchor } from "@truframe/protocol";
 import { fontFamilies, RenderedFrame } from "@truframe/renderer";
 import {
   type ComponentType,
@@ -9,6 +10,7 @@ import {
   type ReactNode,
   Suspense,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -18,6 +20,8 @@ import { imageNodeFor } from "./assets.ts";
 import { AssetsPanel } from "./assets-panel.tsx";
 import { Canvas, type CanvasApi } from "./canvas.tsx";
 import { CommandPalette, ShortcutSheet, useCommandKeys } from "./command-ui.tsx";
+import { pinBreakpoint, pinNumbers, resolveAnchor } from "./comments.ts";
+import { CommentsPanel } from "./comments-panel.tsx";
 import {
   createComponentOps,
   defaultVariantKey,
@@ -42,9 +46,10 @@ import { measureLayer } from "./measure-dom.ts";
 import { PagesPanel } from "./pages-panel.tsx";
 import { ComingSoon, LeftPanel, type LeftTab, RightPanel, type RightTab } from "./panels.tsx";
 import { PreviewOverlay } from "./preview.tsx";
-import { SelectionLayer } from "./selection-layer.tsx";
+import { type CommentPin, SelectionLayer } from "./selection-layer.tsx";
 import { shareDoc } from "./share-doc.ts";
-import { ownerOf } from "./tree.ts";
+import { ownerOf, parentMap } from "./tree.ts";
+import { useComments } from "./use-comments.ts";
 import { VariablesPanel } from "./variables-panel.tsx";
 
 const EMPTY_CLASSES: ReadonlyMap<string, string> = new Map();
@@ -109,7 +114,10 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
   const [view, setView] = useState<EditorView>("design");
   const [breakpoint, setBreakpoint] = useState<BreakpointId>("desktop");
   const [leftTab, setLeftTab] = useState<LeftTab>("layers");
-  const [rightTab, setRightTab] = useState<RightTab>("inspect");
+  // A `?comment=` link (notification email) opens that thread.
+  const [rightTab, setRightTab] = useState<RightTab>(
+    host.comments?.initialThreadId ? "comments" : "inspect",
+  );
   /** Selected layer ids; the last one is the focus (P4-6 adds pointer selection). */
   const [selection, setSelection] = useState<string[]>([]);
   /** Layers the agent is touching in its current turn (canvas highlight). */
@@ -181,6 +189,62 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const closePreview = useCallback(() => setPreviewing(false), []);
+
+  // Comments (P8-1): threads, comment mode (click to pin), the pin being written, the open thread.
+  const comments = useComments(host.comments);
+  const [placing, setPlacing] = useState(false);
+  const [commentDraft, setCommentDraft] = useState<CommentAnchor | null>(null);
+  const [activeThread, setActiveThread] = useState<string | null>(
+    host.comments?.initialThreadId ?? null,
+  );
+  useEffect(() => {
+    if (!comments.lastCreated) return;
+    setActiveThread(comments.lastCreated);
+    setCommentDraft(null);
+  }, [comments.lastCreated]);
+  const showPins = (rightTab === "comments" || placing) && !main;
+  const pins = useMemo((): CommentPin[] => {
+    if (!showPins || !realDoc || !page) return [];
+    const parents = parentMap(realDoc);
+    const numbers = pinNumbers(comments.threads);
+    const out: CommentPin[] = comments.threads.flatMap((t) => {
+      if (t.resolvedAt !== null && t.id !== activeThread) return [];
+      const at = resolveAnchor(realDoc, t, parents);
+      if (at.status !== "attached" || at.pageId !== page.id || !at.nodeId) return [];
+      return [
+        {
+          id: t.id,
+          nodeId: at.nodeId,
+          breakpoint: pinBreakpoint(realDoc, t.breakpoint),
+          x: t.x,
+          y: t.y,
+          number: numbers.get(t.id) ?? 0,
+          active: t.id === activeThread,
+          resolved: t.resolvedAt !== null,
+        },
+      ];
+    });
+    if (
+      commentDraft?.nodeId &&
+      commentDraft.pageId === page.id &&
+      realDoc.nodes[commentDraft.nodeId]
+    )
+      out.push({
+        id: "draft",
+        nodeId: commentDraft.nodeId,
+        breakpoint: pinBreakpoint(realDoc, commentDraft.breakpoint),
+        x: commentDraft.x,
+        y: commentDraft.y,
+        number: 0,
+        active: true,
+        resolved: false,
+      });
+    return out;
+  }, [showPins, realDoc, page, comments.threads, activeThread, commentDraft]);
+  const commentMode = useMemo(
+    () => (host.comments ? { placing, setPlacing } : undefined),
+    [host.comments, placing],
+  );
   const commands = useMemo(
     () =>
       editorCommands({
@@ -209,8 +273,9 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
         openShortcuts: () => setSheetOpen(true),
         openPreview: host.preview ? () => setPreviewing(true) : undefined,
         playAnimation,
+        comments: commentMode,
       }),
-    [doc, page, liveSelection, activeBreakpoint, host, insert, apply, playAnimation],
+    [doc, page, liveSelection, activeBreakpoint, host, insert, apply, playAnimation, commentMode],
   );
   useCommandKeys(commands);
 
@@ -425,6 +490,25 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
                     guides={guides}
                     locked={locks.locked}
                     highlight={agentTouching}
+                    comments={
+                      host.comments
+                        ? {
+                            pins,
+                            placing,
+                            onPlace: (at) => {
+                              setCommentDraft({ pageId: page.id, ...at });
+                              setActiveThread(null);
+                              setPlacing(false);
+                              setRightTab("comments");
+                            },
+                            onOpen: (id) => {
+                              if (id === "draft") return;
+                              setActiveThread(id);
+                              setRightTab("comments");
+                            },
+                          }
+                        : undefined
+                    }
                   />
                 )}
                 renderFrame={(bp) =>
@@ -522,9 +606,47 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
                   Revisions and named versions arrive in a later update.
                 </ComingSoon>
               ),
-              comments: (
-                <ComingSoon title="Comments">Comments arrive in a later update.</ComingSoon>
-              ),
+              comments:
+                host.comments && realDoc && page ? (
+                  <CommentsPanel
+                    doc={realDoc}
+                    pageId={page.id}
+                    me={host.comments.me}
+                    threads={comments.threads}
+                    members={comments.members}
+                    loading={comments.loading}
+                    error={comments.error}
+                    placing={placing}
+                    onTogglePlacing={() => setPlacing((p) => !p)}
+                    draft={commentDraft}
+                    onDraft={(a) => {
+                      setCommentDraft(a);
+                      if (a) setActiveThread(null);
+                    }}
+                    activeId={activeThread}
+                    onOpen={(thread, at) => {
+                      setActiveThread(thread.id);
+                      setCommentDraft(null);
+                      if (at.status !== "attached") return;
+                      if (at.pageId !== page.id) {
+                        setEditingMain(null);
+                        setPageId(at.pageId);
+                      }
+                      setBreakpoint(pinBreakpoint(realDoc, thread.breakpoint));
+                      setSelection(at.nodeId && at.nodeId !== page.root ? [at.nodeId] : []);
+                    }}
+                    onClose={() => setActiveThread(null)}
+                    create={comments.create}
+                    reply={comments.reply}
+                    resolve={comments.resolve}
+                    edit={comments.edit}
+                    remove={comments.remove}
+                  />
+                ) : (
+                  <ComingSoon title="Comments">
+                    Comments aren't set up on this server yet.
+                  </ComingSoon>
+                ),
             }}
           />
         </aside>

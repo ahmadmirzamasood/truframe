@@ -61,6 +61,10 @@ class FakeRoom {
         data: toBase64(this.loro.export({ mode: "update", from: vv })),
       });
     }
+    if (msg.t === "notify") {
+      for (const s of this.sockets) if (s !== from) s.deliver({ t: "notify", topic: "comments" });
+      return;
+    }
     if (msg.t !== "tx" || !msg.id) return;
     if (this.seen.has(msg.id)) return from.deliver({ t: "ack", id: msg.id });
     const before = this.loro.oplogVersion();
@@ -276,6 +280,27 @@ describe("DocClient", () => {
     await settle();
     expect(canonical(a.state().doc)).toBe(canonical(b.state().doc));
     expect(a.state().doc?.nodes.victim).toBeUndefined();
+    a.stop();
+    b.stop();
+  });
+
+  it("passes comment notifications to other clients, and asks for a refetch after reconnecting", async () => {
+    const room = new FakeRoom();
+    const a = client(room);
+    const b = client(room);
+    const heard: (string | null)[] = [];
+    b.onNotify((topic) => heard.push(topic));
+    await Promise.all([a.start(), b.start()]);
+    await until(() => b.state().status === "online" && a.state().status === "online", "online");
+    expect(heard).toEqual([null]);
+    a.notify("comments");
+    await until(() => heard.length === 2, "notification");
+    expect(heard).toEqual([null, "comments"]);
+    room.cut();
+    await until(() => b.state().status === "offline", "offline");
+    room.restore();
+    await until(() => heard.length === 3, "refetch after reconnect");
+    expect(heard[2]).toBeNull();
     a.stop();
     b.stop();
   });

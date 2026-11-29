@@ -5,6 +5,8 @@ export type {
   AssetHost,
   AssetUsage,
   CodeAccess,
+  CommentDraft,
+  CommentsHost,
   EditorHost,
   ExportHost,
   FontOption,

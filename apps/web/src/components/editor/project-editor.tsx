@@ -8,6 +8,7 @@ import {
   type AgentHost,
   type AssetHost,
   type CodeAccess,
+  type CommentsHost,
   DesignEditor,
   type EditorHost,
   type ExportHost,
@@ -146,6 +147,44 @@ function pickerHost(projectId: string): PickerHost {
   };
 }
 
+/**
+ * Comments over HTTP (P8-1). After each write the room is told, so everyone else in the
+ * project refetches; `changed` is fed by the room's notifications and reconnects.
+ */
+function commentsHost(
+  projectId: string,
+  me: { id: string; name: string },
+  initialThreadId: string | null,
+  announce: () => void,
+  changed: Set<() => void>,
+): CommentsHost {
+  const base = `/api/projects/${projectId}/comments`;
+  const send = async <T,>(url: string, method: string, body?: unknown) => {
+    const r = await call<T>(url, {
+      method,
+      ...(body === undefined
+        ? {}
+        : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+    });
+    if (r.ok) announce();
+    return r;
+  };
+  return {
+    me,
+    initialThreadId,
+    list: () => call(base),
+    create: (anchor, draft) => send(base, "POST", { ...anchor, ...draft }),
+    reply: (threadId, draft) => send(`${base}/${threadId}/replies`, "POST", draft),
+    resolve: (threadId, resolved) => send(`${base}/${threadId}`, "PATCH", { resolved }),
+    edit: (threadId, commentId, draft) => send(`${base}/${threadId}/${commentId}`, "PATCH", draft),
+    remove: (threadId, commentId) => send(`${base}/${threadId}/${commentId}`, "DELETE"),
+    subscribe(onChange) {
+      changed.add(onChange);
+      return () => changed.delete(onChange);
+    },
+  };
+}
+
 export function ProjectEditor({
   projectId,
   projectName,
@@ -153,6 +192,8 @@ export function ProjectEditor({
   codeAccess,
   agentEnabled,
   skills,
+  me,
+  initialThreadId,
 }: {
   projectId: string;
   projectName: string;
@@ -164,9 +205,13 @@ export function ProjectEditor({
   agentEnabled: boolean;
   /** Built-in skill packs for the Agent tab's picker. */
   skills: SkillOption[];
+  /** The signed-in user (comment author). */
+  me: { id: string; name: string };
+  initialThreadId: string | null;
 }) {
   const client = useRef<DocClient | null>(null);
   const [state, setState] = useState<DocState | null>(null);
+  const commentListeners = useRef(new Set<() => void>()).current;
 
   useEffect(() => {
     let stopped = false;
@@ -196,7 +241,14 @@ export function ProjectEditor({
         w.__truframeDoc = () => c.state().doc;
         w.__truframeApply = (ops) => c.apply(ops as Parameters<typeof c.apply>[0]);
       }
-      unsubscribe = c.subscribe(setState);
+      const offState = c.subscribe(setState);
+      const offNotify = c.onNotify((topic) => {
+        if (topic === "comments" || topic === null) for (const l of commentListeners) l();
+      });
+      unsubscribe = () => {
+        offState();
+        offNotify();
+      };
       await c.start();
     });
     window.addEventListener("online", onOnline);
@@ -209,7 +261,7 @@ export function ProjectEditor({
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
-  }, [projectId]);
+  }, [projectId, commentListeners]);
 
   const assets = useMemo(() => assetHost(projectId), [projectId]);
   const exports = useMemo(() => exportHost(projectId), [projectId]);
@@ -217,6 +269,19 @@ export function ProjectEditor({
   const agent = useMemo(
     () => (agentEnabled ? agentHost(projectId, skills) : undefined),
     [agentEnabled, projectId, skills],
+  );
+  const meId = me.id;
+  const meName = me.name;
+  const comments = useMemo(
+    () =>
+      commentsHost(
+        projectId,
+        { id: meId, name: meName },
+        initialThreadId,
+        () => client.current?.notify("comments"),
+        commentListeners,
+      ),
+    [projectId, meId, meName, initialThreadId, commentListeners],
   );
   const preview = useMemo(
     () => (previewOrigin ? { origin: previewOrigin } : undefined),
@@ -246,8 +311,9 @@ export function ProjectEditor({
       preview,
       code: codeAccess,
       agent,
+      comments,
     }),
-    [projectName, state, assets, exports, pickers, preview, codeAccess, agent],
+    [projectName, state, assets, exports, pickers, preview, codeAccess, agent, comments],
   );
 
   return <DesignEditor host={host} backHref="/dashboard" Link={Link} />;

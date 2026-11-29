@@ -2,6 +2,7 @@ import type { Db } from "../client.ts";
 import { assetsRepo } from "./assets.ts";
 import { auditRepo } from "./audit.ts";
 import { type AuthUser, authUsersRepo } from "./auth-users.ts";
+import { commentsRepo } from "./comments.ts";
 import { integrationsRepo } from "./integrations.ts";
 import { projectsRepo } from "./projects.ts";
 import { revisionsRepo } from "./revisions.ts";
@@ -16,6 +17,14 @@ export {
   type StorageUsage,
 } from "./assets.ts";
 export type { AuditEntry } from "./audit.ts";
+export type {
+  CommentBreakpoint,
+  CommentRow,
+  CommentThread,
+  CommentThreadRow,
+  Member,
+  NewThread,
+} from "./comments.ts";
 export type { IntegrationProvider, IntegrationRow } from "./integrations.ts";
 export {
   LIMIT_REACHED,
@@ -42,6 +51,7 @@ export function forWorkspace(db: Db, workspaceId: string) {
     assets: assetsRepo(db, workspaceId),
     integrations: integrationsRepo(db, workspaceId),
     skills: skillsRepo(db, workspaceId),
+    comments: commentsRepo(db, workspaceId),
   };
 }
 
