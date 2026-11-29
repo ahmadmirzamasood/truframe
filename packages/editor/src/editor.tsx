@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { AgentPanel } from "./agent-panel.tsx";
 import { imageNodeFor } from "./assets.ts";
 import { AssetsPanel } from "./assets-panel.tsx";
 import { Canvas, type CanvasApi } from "./canvas.tsx";
@@ -111,6 +112,8 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
   const [rightTab, setRightTab] = useState<RightTab>("inspect");
   /** Selected layer ids; the last one is the focus (P4-6 adds pointer selection). */
   const [selection, setSelection] = useState<string[]>([]);
+  /** Layers the agent is touching in its current turn (canvas highlight). */
+  const [agentTouching, setAgentTouching] = useState<string[]>([]);
   /** Column guides per breakpoint: a design aid, not part of the site. */
   const [guides, setGuides] = useGuides(realDoc?.id);
   // Web fonts the design uses, loaded through the app's proxy so the canvas matches the site.
@@ -421,6 +424,7 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
                     apply={apply}
                     guides={guides}
                     locked={locks.locked}
+                    highlight={agentTouching}
                   />
                 )}
                 renderFrame={(bp) =>
@@ -499,9 +503,20 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
                     />
                   </CanvasPaint.Provider>
                 ) : null,
-              agent: (
-                <ComingSoon title="Agent">The design agent arrives in a later update.</ComingSoon>
-              ),
+              agent:
+                host.agent && realDoc && page ? (
+                  <AgentPanel
+                    host={host.agent}
+                    doc={realDoc}
+                    pageId={page.id}
+                    selection={liveSelection}
+                    onTouching={setAgentTouching}
+                  />
+                ) : (
+                  <ComingSoon title="Agent">
+                    The design agent isn't set up on this server yet.
+                  </ComingSoon>
+                ),
               history: (
                 <ComingSoon title="History">
                   Revisions and named versions arrive in a later update.

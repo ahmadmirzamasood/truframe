@@ -27,7 +27,7 @@ import {
   type Message,
   type ModelProvider,
 } from "./provider.ts";
-import { skillsPrompt } from "./skills.ts";
+import { resolveSkills, skillsPrompt } from "./skills.ts";
 
 export const CLAIMS_HEADER = "x-truframe-agent-claims";
 const MAX_MESSAGE_BYTES = 64 * 1024;
@@ -159,10 +159,14 @@ export class AgentSession extends DurableObject<Env> {
       const meter = provider.ownKey
         ? ownKeyMeter
         : creditMeter(repos.usage, now.toISOString().slice(0, 7), plan.limits.agentCreditsPerMonth);
+      const skills = await resolveSkills(
+        msg.skills,
+        plan.limits.customSkills > 0 ? (id) => repos.skills.get(id) : null,
+      );
       const result = await runTurn({
         provider,
         model: msg.deep ? DEEP_MODEL : DEFAULT_MODEL,
-        system: systemPrompt(skillsPrompt(msg.skills), turnContext(doc, msg)),
+        system: systemPrompt(skillsPrompt(skills), turnContext(doc, msg)),
         history: (await this.ctx.storage.get<Message[]>("history")) ?? [],
         userText: msg.text,
         doc,

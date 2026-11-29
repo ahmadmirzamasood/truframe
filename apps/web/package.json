@@ -26,6 +26,7 @@
     "@truframe/integrations": "workspace:*",
     "@truframe/model": "workspace:*",
     "@truframe/protocol": "workspace:*",
+    "@truframe/skills": "workspace:*",
     "@truframe/sync": "workspace:*",
     "@truframe/ui": "workspace:*",
     "better-auth": "1.7.27",

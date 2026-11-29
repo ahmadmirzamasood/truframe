@@ -5,6 +5,7 @@ import { type AuthUser, authUsersRepo } from "./auth-users.ts";
 import { integrationsRepo } from "./integrations.ts";
 import { projectsRepo } from "./projects.ts";
 import { revisionsRepo } from "./revisions.ts";
+import { skillsRepo } from "./skills.ts";
 import { usageRepo } from "./usage.ts";
 import { workspacesRepo } from "./workspaces.ts";
 
@@ -23,6 +24,7 @@ export {
   RESTORE_WINDOW_MS,
 } from "./projects.ts";
 export type { NewRevision, Revision } from "./revisions.ts";
+export { SKILL_LIMIT_REACHED, type SkillRow } from "./skills.ts";
 export type { Membership, Workspace } from "./workspaces.ts";
 
 /**
@@ -39,6 +41,7 @@ export function forWorkspace(db: Db, workspaceId: string) {
     revisions: revisionsRepo(db, workspaceId),
     assets: assetsRepo(db, workspaceId),
     integrations: integrationsRepo(db, workspaceId),
+    skills: skillsRepo(db, workspaceId),
   };
 }
 

@@ -178,6 +178,38 @@ describe("AgentSession", () => {
     agent.ws.close();
   });
 
+  it("puts active skills in the system prompt; user skills only on plans that include them", async () => {
+    const repos = forWorkspace(createDb(env.DB as unknown as D1Binding), workspaceId);
+    const mine = await repos.skills.createWithinLimit(
+      {
+        name: "House style",
+        description: "",
+        body: "Always use rounded corners.",
+        createdBy: "owner",
+      },
+      5,
+    );
+    const userId = "id" in mine ? mine.id : "";
+    const ask = async (over: Partial<RoomClaims>) => {
+      const agent = await Agent.connect(over);
+      agent.send({
+        t: "turn",
+        text: "which skills are active?",
+        skills: ["landing-page", "seo-pass", `user:${userId}`, "nope"],
+      });
+      let text = "";
+      for (;;) {
+        const m = await agent.next((x) => x.t === "text" || x.t === "turn_end");
+        if (m.t === "turn_end") break;
+        if (m.t === "text") text += m.delta;
+      }
+      agent.ws.close();
+      return text;
+    };
+    expect(await ask({})).toBe("Active skills: Landing page, SEO pass.");
+    expect(await ask({ plan: "pro" })).toBe("Active skills: Landing page, SEO pass, House style.");
+  });
+
   it("doesn't let viewers run turns", async () => {
     const agent = await Agent.connect({ role: "viewer", sub: "viewer" });
     agent.send({ t: "turn", text: "Add a hero section" });

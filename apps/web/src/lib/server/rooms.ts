@@ -10,6 +10,8 @@ const roomEnvSchema = z.object({
   TRUFRAME_ENV: z.enum(["local", "staging", "production"]),
   ROOM_TOKEN_SECRET: z.string().min(32),
   TRUFRAME_REALTIME_URL: z.url(),
+  /** The agent worker (P7-4); without it the Agent tab says the agent isn't set up. */
+  TRUFRAME_AGENT_URL: z.url().optional(),
 });
 
 /** The realtime config, or a typed 500 that never echoes the values. */
@@ -54,5 +56,11 @@ export async function issueRoomToken(
     token,
     expiresAt: new Date(expiresAt).toISOString(),
     url: new URL(`/rooms/${project.id}`, config.TRUFRAME_REALTIME_URL).toString(),
+    // The same token opens the project's AgentSession (ARCHITECTURE §9).
+    agentUrl:
+      config.TRUFRAME_AGENT_URL &&
+      (config.TRUFRAME_ENV === "local" || config.TRUFRAME_AGENT_URL.startsWith("wss://"))
+        ? new URL(`/sessions/${project.id}`, config.TRUFRAME_AGENT_URL).toString()
+        : null,
   };
 }

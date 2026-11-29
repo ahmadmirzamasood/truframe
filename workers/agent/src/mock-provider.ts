@@ -19,7 +19,18 @@ export class MockProvider implements ModelProvider {
     const text = lastUserText(req);
     let res: ModelResponse;
     if (text === null) {
-      res = reply("Done. I've made the change; you can undo the whole turn from here.");
+      const last = req.messages[req.messages.length - 1];
+      const failed =
+        Array.isArray(last?.content) &&
+        last.content.some((b) => b.type === "tool_result" && b.is_error === true);
+      res = reply(
+        failed
+          ? "I can't do that from here. Publishing and other account actions are yours to do from the editor."
+          : "Done. I've made the change; you can undo the whole turn from here.",
+      );
+    } else if (/which skills/i.test(text)) {
+      const names = [...req.system[0].matchAll(/<skill name="([^"]+)"/g)].map((m) => m[1]);
+      res = reply(names.length ? `Active skills: ${names.join(", ")}.` : "No skills are active.");
     } else if (/slow/i.test(text)) {
       opts.onText("Working on it…");
       await new Promise<void>((resolve, reject) => {
@@ -66,7 +77,7 @@ export class MockProvider implements ModelProvider {
         "I'm the local mock agent. Try “add a hero” or select a layer and say “make it blue”.",
       );
     }
-    for (const b of res.content) if (b.type === "text" && text !== null) opts.onText(b.text);
+    for (const b of res.content) if (b.type === "text") opts.onText(b.text);
     return res;
   }
 }
