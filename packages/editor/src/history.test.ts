@@ -24,6 +24,7 @@ const rev = (
   authors: [{ id: who, name: who }],
   changeCount: 1,
   summary: null,
+  name: null,
 });
 
 describe("groupSessions", () => {

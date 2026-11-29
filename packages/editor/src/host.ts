@@ -9,6 +9,7 @@ import type {
   CommentMember,
   CommentThreadView,
   CommentView,
+  HistoryLimits,
   RevisionView,
 } from "@truframe/protocol";
 
@@ -116,7 +117,11 @@ export type EditorHost = {
 
 /** History (P8-2): revisions recorded by the project room, each with a stored snapshot. */
 export type HistoryHost = {
-  list: () => Promise<Result<{ revisions: RevisionView[] }>>;
+  list: () => Promise<Result<{ revisions: RevisionView[]; limits: HistoryLimits }>>;
+  /** Names a revision, or unnames it with null (P8-3; limited by plan, server-side). */
+  name: (revisionId: string, name: string | null) => Promise<Result<{ name: string | null }>>;
+  /** Saves the current state as a revision and returns its id (to name it). */
+  checkpoint: () => Promise<Result<{ revisionId: string }>>;
   /** The document as it was at a revision. */
   document: (revisionId: string) => Promise<Result<{ doc: ProjectDocument }>>;
   /** A new revision was recorded (or the connection came back): refetch. */

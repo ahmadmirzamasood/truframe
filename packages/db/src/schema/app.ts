@@ -117,6 +117,11 @@ export const revisions = sqliteTable(
     authorIds: text("author_ids", { mode: "json" }).notNull().$type<string[]>(),
     changeCount: integer("change_count").notNull(),
     summary: text("summary"),
+    /** A named version ("v1 sent to client", P8-3); kept by retention within the plan. */
+    name: text("name"),
+    /** Who named it (no foreign key: SQLite can't add one with ON DELETE in ALTER TABLE). */
+    namedBy: text("named_by"),
+    namedAt: integer("named_at", { mode: "timestamp_ms" }),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [index("revisions_project_id_idx").on(t.projectId, t.createdAt)],

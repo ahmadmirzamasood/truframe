@@ -140,6 +140,11 @@ export const roomClientMessageSchema = z.discriminatedUnion("t", [
    * use it to change or forge anything.
    */
   z.strictObject({ t: z.literal("notify"), topic: z.enum(["comments"]) }),
+  /**
+   * Save the current state as a revision now (P8-3, to name it). The room answers with the
+   * revision that holds the current state: a new one, or the latest when nothing changed.
+   */
+  z.strictObject({ t: z.literal("checkpoint"), id: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/) }),
 ]);
 export type RoomClientMessage = z.infer<typeof roomClientMessageSchema>;
 
@@ -153,7 +158,8 @@ export type RoomServerMessage =
   | { t: "reject"; id: string; error: { code: string; message: string } }
   | { t: "error"; code: "BAD_MESSAGE" | "FORBIDDEN" | "TOO_LARGE"; message: string }
   /** Something outside the document changed: refetch it (comments; history when revisions land). */
-  | { t: "notify"; topic: RoomNotifyTopic; by?: string };
+  | { t: "notify"; topic: RoomNotifyTopic; by?: string }
+  | { t: "checkpoint"; id: string; revisionId: string | null };
 
 export const ROOM_NOTIFY_TOPICS = ["comments", "history"] as const;
 export type RoomNotifyTopic = (typeof ROOM_NOTIFY_TOPICS)[number];

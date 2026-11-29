@@ -32,7 +32,7 @@ export {
   type Project,
   RESTORE_WINDOW_MS,
 } from "./projects.ts";
-export type { NewRevision, Revision } from "./revisions.ts";
+export { NAMED_LIMIT_REACHED, type NewRevision, type Revision } from "./revisions.ts";
 export { SKILL_LIMIT_REACHED, type SkillRow } from "./skills.ts";
 export type { Membership, Workspace } from "./workspaces.ts";
 
