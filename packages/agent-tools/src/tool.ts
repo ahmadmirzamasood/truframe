@@ -11,7 +11,14 @@ import { JsxError } from "./jsx.ts";
 
 export type ScreenshotInput = { pageId: string; breakpoint: BreakpointId; nodeId?: string };
 export type Screenshot = { mediaType: "image/png"; data: string; width: number; height: number };
-export type CommentSummary = { id: string; nodeId: string | null; author: string; text: string };
+/** An open comment thread: its first comment, then any replies (P8-1). */
+export type CommentSummary = {
+  id: string;
+  nodeId: string | null;
+  author: string;
+  text: string;
+  replies?: { author: string; text: string }[];
+};
 
 export type ToolContext = {
   doc: ProjectDocument;

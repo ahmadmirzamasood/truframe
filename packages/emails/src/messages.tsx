@@ -1,5 +1,6 @@
 import { render, toPlainText } from "@react-email/render";
 import { ActionEmail } from "./templates/action-email.tsx";
+import { CommentEmail } from "./templates/comment-email.tsx";
 
 export type EmailMessage = { to: string; subject: string; html: string; text: string };
 
@@ -45,4 +46,40 @@ export async function renderAuthEmail(email: AuthEmail): Promise<EmailMessage> {
     />,
   );
   return { to: email.to, subject: copy.subject, html, text: toPlainText(html) };
+}
+
+export type CommentNotification = {
+  to: string;
+  /** Why this person is told: they were mentioned, or they are in the thread. */
+  reason: "mention" | "reply";
+  authorName: string;
+  projectName: string;
+  body: string;
+  url: string;
+};
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+/** Comment text is user content: React escapes it in html, and it is clipped. */
+export async function renderCommentEmail(n: CommentNotification): Promise<EmailMessage> {
+  const author = clip(n.authorName, 80);
+  const project = clip(n.projectName, 80);
+  const heading =
+    n.reason === "mention" ? `${author} mentioned you` : `${author} replied in a thread`;
+  const intro = `On ${project}:`;
+  const html = await render(
+    <CommentEmail
+      preview={`${heading} on ${project}`}
+      heading={heading}
+      intro={intro}
+      quote={clip(n.body, 500)}
+      url={n.url}
+    />,
+  );
+  return {
+    to: n.to,
+    subject: `${heading} on ${project}`,
+    html,
+    text: toPlainText(html),
+  };
 }

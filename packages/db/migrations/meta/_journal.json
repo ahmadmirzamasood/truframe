@@ -36,6 +36,13 @@
       "when": 1795894563018,
       "tag": "0004_skills",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795945461244,
+      "tag": "0005_comments",
+      "breakpoints": true
     }
   ]
 }

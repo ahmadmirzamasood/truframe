@@ -29,6 +29,7 @@ import {
   useState,
 } from "react";
 import { type Camera, screenToWorld, worldRectToScreen } from "./camera.ts";
+import { offsetIn, pinPoint } from "./comments.ts";
 import type { FrameBox } from "./frames.ts";
 import {
   type DragContext,
@@ -120,6 +121,27 @@ export type SelectionLayerProps = {
   locked?: ReadonlySet<string>;
   /** Layers the agent is working on (P7-4), outlined in violet on every breakpoint. */
   highlight?: readonly string[];
+  /** Comment pins on this page (P8-1), and placing a new one. */
+  comments?: CanvasComments;
+};
+
+export type CommentPin = {
+  id: string;
+  nodeId: string;
+  breakpoint: BreakpointId;
+  x: number;
+  y: number;
+  number: number;
+  active: boolean;
+  resolved: boolean;
+};
+
+export type CanvasComments = {
+  pins: CommentPin[];
+  /** Comment mode: a click pins a comment instead of selecting. */
+  placing: boolean;
+  onPlace: (at: { nodeId: string; breakpoint: BreakpointId; x: number; y: number }) => void;
+  onOpen: (id: string) => void;
 };
 
 export function SelectionLayer(props: SelectionLayerProps) {
@@ -176,6 +198,18 @@ export function SelectionLayer(props: SelectionLayerProps) {
     if (e.button !== 0 || props.panning) return;
     const at = locate(e);
     if (!at) return;
+    if (props.comments?.placing) {
+      // The deepest layer under the pointer (the page body when on empty space).
+      if (!at.bp) return;
+      const nodeId = pick(at.bp, at.local).at(-1) ?? pageRoot;
+      const box = boxesOf(at.bp).get(nodeId);
+      if (!box) return;
+      const offset = offsetIn(box, at.local);
+      // Keeps the focus where the composer puts it (the click would move it to the page).
+      e.preventDefault();
+      props.comments.onPlace({ nodeId, breakpoint: at.bp, ...offset });
+      return;
+    }
     if (!at.bp) {
       props.onSelectionChange([]);
       return;
@@ -203,6 +237,12 @@ export function SelectionLayer(props: SelectionLayerProps) {
     setAlt(e.altKey);
     const at = locate(e);
     if (!at) return;
+    if (!session && props.comments?.placing) {
+      if (!at.bp) return setHover(null);
+      const id = pick(at.bp, at.local).at(-1);
+      setHover(id ? { bp: at.bp, id } : null);
+      return;
+    }
     if (!session) {
       if (!at.bp || props.panning) return setHover(null);
       const path = pick(at.bp, at.local);
@@ -501,6 +541,35 @@ export function SelectionLayer(props: SelectionLayerProps) {
     }
   }
 
+  for (const pin of props.comments?.pins ?? []) {
+    const bp = frames.some((f) => f.breakpoint === pin.breakpoint) ? pin.breakpoint : "desktop";
+    const b = boxesOf(bp).get(pin.nodeId);
+    const r = b ? toScreen(bp, b) : null;
+    if (!r) continue;
+    const p = pinPoint(r, pin);
+    overlays.push(
+      <button
+        key={`pin-${pin.id}`}
+        type="button"
+        data-testid="comment-pin"
+        data-thread={pin.id}
+        aria-label={`Comment ${pin.number}`}
+        aria-pressed={pin.active}
+        // The pin's tail sits on the point; the pin never starts a canvas gesture.
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => props.comments?.onOpen(pin.id)}
+        className={cn(
+          "absolute z-10 grid size-6 -translate-y-full place-items-center rounded-full rounded-bl-none border-2 border-white text-[11px] font-semibold text-white tabular-nums shadow-md transition-transform duration-150 ease-out hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#0d99ff]",
+          pin.resolved ? "bg-zinc-400" : "bg-amber-500",
+          pin.active && "scale-110 ring-2 ring-amber-300",
+        )}
+        style={{ left: p.x, top: p.y }}
+      >
+        {pin.number || "+"}
+      </button>,
+    );
+  }
+
   return (
     <div
       ref={layer}
@@ -508,7 +577,11 @@ export function SelectionLayer(props: SelectionLayerProps) {
       // The canvas is a pointer surface; keyboard users select through the Layers panel.
       role="application"
       aria-label="Design canvas"
-      className={cn("absolute inset-0", props.panning && "pointer-events-none")}
+      className={cn(
+        "absolute inset-0",
+        props.panning && "pointer-events-none",
+        props.comments?.placing && "cursor-crosshair",
+      )}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

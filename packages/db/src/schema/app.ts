@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { users } from "./auth.ts";
 
 export const FRAMEWORKS = ["nextjs", "astro"] as const;
@@ -191,4 +191,58 @@ export const skills = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [index("skills_workspace_id_idx").on(t.workspaceId)],
+);
+
+/**
+ * Comment threads (PRD F18, ARCHITECTURE §7). A thread is pinned to a layer by id, at a point
+ * given as fractions of the layer's box on one breakpoint, so the pin follows the layer when it
+ * moves or resizes. `nodeId` null means a comment on the whole page. A thread whose layer no
+ * longer exists is "detached"; that is worked out from the document, never stored, so undoing
+ * the delete re-attaches it.
+ */
+export const commentThreads = sqliteTable(
+  "comment_threads",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    pageId: text("page_id").notNull(),
+    nodeId: text("node_id"),
+    breakpoint: text("breakpoint", { enum: ["desktop", "tablet", "mobile"] }).notNull(),
+    /** 0–1 across the layer's box. */
+    x: real("x").notNull(),
+    y: real("y").notNull(),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+    resolvedAt: integer("resolved_at", { mode: "timestamp_ms" }),
+    resolvedBy: text("resolved_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [index("comment_threads_project_idx").on(t.workspaceId, t.projectId, t.updatedAt)],
+);
+
+/** One message in a thread. `body` is plain text; mentions are member user ids. */
+export const comments = sqliteTable(
+  "comments",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    threadId: text("thread_id")
+      .notNull()
+      .references(() => commentThreads.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => users.id, { onDelete: "set null" }),
+    /** Shown when the author account is gone (and for temp-link guests in P9-3). */
+    authorName: text("author_name").notNull(),
+    body: text("body").notNull(),
+    mentions: text("mentions", { mode: "json" }).notNull().$type<string[]>(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    editedAt: integer("edited_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("comments_thread_idx").on(t.threadId, t.createdAt)],
 );

@@ -317,6 +317,31 @@ describe("read and verify tools are compact", () => {
     expect((await runTool("read_code_file", ctxFor(doc), {})).isError).toBe(true);
   });
 
+  it("read comments with replies, quoted, and flag threads whose layer is gone", async () => {
+    const doc = landing();
+    const heading = Object.values(doc.nodes).find((n) => n.tag === "h1")?.id as string;
+    const comments = async () => [
+      {
+        id: "t1",
+        nodeId: heading,
+        author: "Ann",
+        text: 'Make it "bigger"',
+        replies: [{ author: "Bo", text: "Done?" }],
+      },
+      { id: "t2", nodeId: "gone", author: "Ann", text: "Old" },
+      { id: "t3", nodeId: null, author: "Cy", text: "Whole page" },
+    ];
+    const out = await runTool("get_comments", ctxFor(doc, { comments }), {});
+    expect(out.text.split("\n")).toEqual([
+      `[t1] on ${heading} by "Ann": "Make it \\"bigger\\""`,
+      `  reply by "Bo": "Done?"`,
+      `[t2] on gone (layer deleted) by "Ann": "Old"`,
+      `[t3] on page by "Cy": "Whole page"`,
+    ]);
+    expect(out.nodeIds).toEqual([heading]);
+    expect((await runTool("get_comments", ctxFor(doc), {})).text).toBe("No open comments.");
+  });
+
   it("diagnose accessibility and SEO gaps", async () => {
     let doc = landing();
     const body = doc.pages[0]?.root as string;

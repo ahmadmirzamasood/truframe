@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createEmailSender, EmailConfigError, renderAuthEmail } from "./index.ts";
+import {
+  createEmailSender,
+  EmailConfigError,
+  renderAuthEmail,
+  renderCommentEmail,
+} from "./index.ts";
 
 const url = "http://localhost:3000/api/auth/verify-email?token=abc&callbackURL=%2Fdashboard";
 
@@ -58,5 +63,36 @@ describe("createEmailSender", () => {
     expect(outbox).toHaveBeenCalledWith(message);
     log.mockRestore();
     expect(() => createEmailSender({ env: "staging" })).toThrow(EmailConfigError);
+  });
+});
+
+describe("renderCommentEmail", () => {
+  it("says who and why, quotes the comment as text and links the thread", async () => {
+    const msg = await renderCommentEmail({
+      to: "b@example.com",
+      reason: "mention",
+      authorName: "Ann",
+      projectName: "Bakery site",
+      body: "Can you <b>check</b> the hero? <script>alert(1)</script>",
+      url: "http://localhost:3000/projects/p1?comment=t1",
+    });
+    expect(msg.subject).toBe("Ann mentioned you on Bakery site");
+    expect(msg.html).not.toContain("<script>alert(1)</script>");
+    expect(msg.html).not.toContain("<b>check</b>");
+    expect(msg.text).toContain("Can you <b>check</b> the hero?");
+    expect(msg.text).toContain("http://localhost:3000/projects/p1?comment=t1");
+  });
+
+  it("clips long comments", async () => {
+    const msg = await renderCommentEmail({
+      to: "b@example.com",
+      reason: "reply",
+      authorName: "Ann",
+      projectName: "P",
+      body: "x".repeat(2000),
+      url: "http://x/",
+    });
+    expect(msg.subject).toBe("Ann replied in a thread on P");
+    expect(msg.text).not.toContain("x".repeat(600));
   });
 });

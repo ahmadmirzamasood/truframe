@@ -235,6 +235,22 @@ describe("ProjectRoom sync", () => {
     viewer.close();
   });
 
+  it("relays comment notifications to the other people in the project only (P8-1)", async () => {
+    const a = await Client.connect(await token());
+    const viewer = await Client.connect(await token({ sub: "viewer", role: "viewer" }));
+    viewer.send({ t: "notify", topic: "comments" });
+    expect(await a.next((m) => m.t === "notify")).toEqual({
+      t: "notify",
+      topic: "comments",
+      by: "viewer",
+    });
+    // Clients can't announce history; that topic is the room's own.
+    a.send({ t: "notify", topic: "history" });
+    expect(await a.next((m) => m.t === "error")).toMatchObject({ code: "BAD_MESSAGE" });
+    a.close();
+    viewer.close();
+  });
+
   it("syncs only what a reconnecting client is missing", async () => {
     const a = await Client.connect(await token());
     const vv = toBase64(a.loro.oplogVersion().encode());

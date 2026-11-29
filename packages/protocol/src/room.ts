@@ -132,6 +132,12 @@ export const roomClientMessageSchema = z.discriminatedUnion("t", [
     id: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
     ops: z.array(z.unknown()).min(1).max(10_000),
   }),
+  /**
+   * "Comments changed, refetch" (P8-1). Comments are written over HTTP; the writer then asks
+   * the room to tell the other people in the project. It carries no data, so a client can't
+   * use it to change or forge anything.
+   */
+  z.strictObject({ t: z.literal("notify"), topic: z.enum(["comments"]) }),
 ]);
 export type RoomClientMessage = z.infer<typeof roomClientMessageSchema>;
 
@@ -143,7 +149,12 @@ export type RoomServerMessage =
   /** A transaction the room had already applied (a resend); its update was sent before. */
   | { t: "ack"; id: string }
   | { t: "reject"; id: string; error: { code: string; message: string } }
-  | { t: "error"; code: "BAD_MESSAGE" | "FORBIDDEN" | "TOO_LARGE"; message: string };
+  | { t: "error"; code: "BAD_MESSAGE" | "FORBIDDEN" | "TOO_LARGE"; message: string }
+  /** Something outside the document changed: refetch it (comments; history when revisions land). */
+  | { t: "notify"; topic: RoomNotifyTopic; by?: string };
+
+export const ROOM_NOTIFY_TOPICS = ["comments", "history"] as const;
+export type RoomNotifyTopic = (typeof ROOM_NOTIFY_TOPICS)[number];
 
 export function toBase64(bytes: Uint8Array): string {
   let s = "";

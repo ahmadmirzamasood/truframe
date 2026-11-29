@@ -4,6 +4,12 @@
  */
 import type { Asset, IconSvg, ProjectDocument } from "@truframe/model";
 import type { Op } from "@truframe/ops";
+import type {
+  CommentAnchor,
+  CommentMember,
+  CommentThreadView,
+  CommentView,
+} from "@truframe/protocol";
 
 export type SyncSummary = {
   status: "loading" | "connecting" | "online" | "offline";
@@ -98,6 +104,35 @@ export type EditorHost = {
   code?: CodeAccess;
   /** Absent where the agent isn't configured (no agent worker URL). */
   agent?: AgentHost;
+  /** Absent where comments aren't available (tests, previews). */
+  comments?: CommentsHost;
+};
+
+export type CommentDraft = { body: string; mentions: string[] };
+
+/**
+ * Comments (P8-1). Written over HTTP; the app then asks the project room to tell everyone
+ * else, whose `subscribe` callback fires so they refetch.
+ */
+export type CommentsHost = {
+  me: CommentMember;
+  /** A thread to open first (the `?comment=` link in notification emails). */
+  initialThreadId?: string | null;
+  list: () => Promise<Result<{ threads: CommentThreadView[]; members: CommentMember[] }>>;
+  create: (
+    anchor: CommentAnchor,
+    draft: CommentDraft,
+  ) => Promise<Result<{ thread: CommentThreadView }>>;
+  reply: (threadId: string, draft: CommentDraft) => Promise<Result<{ comment: CommentView }>>;
+  resolve: (threadId: string, resolved: boolean) => Promise<Result<object>>;
+  edit: (
+    threadId: string,
+    commentId: string,
+    draft: CommentDraft,
+  ) => Promise<Result<{ comment: CommentView }>>;
+  remove: (threadId: string, commentId: string) => Promise<Result<object>>;
+  /** Someone else changed comments, or the connection came back: refetch. */
+  subscribe: (onChange: () => void) => () => void;
 };
 
 /** A skill the Agent tab's picker offers (P7-5): built-in packs, plus user skills on Pro. */

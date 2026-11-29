@@ -19,6 +19,7 @@ import {
   fromBase64,
   ROOM_PROTOCOL,
   type RoomClientMessage,
+  type RoomNotifyTopic,
   type RoomServerMessage,
   toBase64,
 } from "@truframe/protocol";
@@ -80,6 +81,7 @@ export class DocClient {
   private status: ConnectionStatus = "offline";
   private lastError: OpError | null = null;
   private readonly listeners = new Set<(state: DocState) => void>();
+  private readonly notifyListeners = new Set<(topic: RoomNotifyTopic | null) => void>();
   private stopped = false;
   private attempt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -120,6 +122,20 @@ export class DocClient {
     this.listeners.add(listener);
     listener(this.state());
     return () => this.listeners.delete(listener);
+  }
+
+  /**
+   * Listens for "something outside the document changed" from the room (comments, history),
+   * and for reconnects (`null`): while offline, notifications were missed, so refetch.
+   */
+  onNotify(listener: (topic: RoomNotifyTopic | null) => void): () => void {
+    this.notifyListeners.add(listener);
+    return () => this.notifyListeners.delete(listener);
+  }
+
+  /** Tells the other people in the project that comments changed (after an HTTP write). */
+  notify(topic: "comments"): void {
+    this.send({ t: "notify", topic });
   }
 
   state(): DocState {
@@ -247,12 +263,16 @@ export class DocClient {
           this.attempt = 0;
           this.setStatus("online");
           for (const p of this.pending) this.send({ t: "tx", id: p.id, ops: p.ops });
+          for (const l of this.notifyListeners) l(null);
         }
         this.recompute();
         this.persist();
         this.publish();
         return;
       }
+      case "notify":
+        for (const l of this.notifyListeners) l(msg.topic);
+        return;
       case "ack":
         this.pending = this.pending.filter((p) => p.id !== msg.id);
         this.persist();

@@ -4,9 +4,11 @@
  */
 import type { ToolContext } from "@truframe/agent-tools";
 import { type CompileOutput, compile, loadWorkerCompiler } from "@truframe/compiler-wasm/worker";
+import { createDb, forWorkspace } from "@truframe/db";
 import type { ProjectDocument } from "@truframe/model";
 import type { RoomClaims } from "@truframe/protocol";
 import { browserShooter } from "./browser.ts";
+import { openComments } from "./comments.ts";
 import { base64, takeScreenshot } from "./screenshot.ts";
 
 const MAX_INLINE_ASSET_BYTES = 4 * 1024 * 1024;
@@ -21,6 +23,7 @@ export function toolContext(env: Env, claims: RoomClaims) {
     };
     return {
       files: async () => compiled().files,
+      comments: () => openComments(forWorkspace(createDb(env.DB), claims.ws), claims.pid),
       screenshot: async (input) => {
         const urls = new Map<string, string>();
         for (const asset of Object.values(doc.assets)) {

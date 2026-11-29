@@ -53,6 +53,8 @@ export type CommandContext = {
   openPreview?: () => void;
   /** ▶ Play the selection's animations on the canvas (P6A-4). */
   playAnimation?: () => void;
+  /** Comment mode (P8-1): absent where comments aren't available. */
+  comments?: { placing: boolean; setPlacing: (on: boolean) => void };
 };
 
 export function editorCommands(ctx: CommandContext): Command[] {
@@ -78,6 +80,26 @@ export function editorCommands(ctx: CommandContext): Command[] {
   };
 
   const commands: Command[] = [
+    // Before "Select parent", which also uses Escape: leaving comment mode comes first.
+    {
+      id: "stop-commenting",
+      title: "Stop adding comments",
+      group: "Insert",
+      shortcuts: ["Escape"],
+      enabled: () => Boolean(ctx.comments?.placing),
+      run: () => ctx.comments?.setPlacing(false),
+    },
+    {
+      id: "add-comment",
+      title: "Add comment",
+      group: "Insert",
+      shortcuts: ["C"],
+      enabled: () => Boolean(doc && ctx.comments),
+      run: () => {
+        ctx.comments?.setPlacing(!ctx.comments.placing);
+        ctx.setRightTab("comments");
+      },
+    },
     {
       id: "undo",
       title: "Undo",

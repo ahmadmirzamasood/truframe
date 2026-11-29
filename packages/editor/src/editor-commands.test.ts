@@ -82,16 +82,44 @@ describe("editor commands", () => {
       "preview",
       "palette",
       "shortcuts",
+      "add-comment",
     ])
       expect(ids).toContain(id);
     const seen = new Map<string, string>();
-    for (const c of commands)
+    // Escape leaves comment mode before it means "Select parent"; listed first, it wins.
+    for (const c of commands.filter((c) => c.id !== "stop-commenting"))
       for (const s of c.shortcuts ?? []) {
         const p = parseShortcut(s);
         const key = `${p.mod}${p.shift}${p.alt}${p.key.toLowerCase()}`;
         expect(seen.get(key), `${s} used by ${seen.get(key)} and ${c.id}`).toBeUndefined();
         seen.set(key, c.id);
       }
+  });
+
+  it("C toggles comment mode and Escape leaves it before selecting the parent", () => {
+    let placing = false;
+    const setPlacing = (on: boolean) => {
+      placing = on;
+    };
+    const tabs: string[] = [];
+    const ctx = () =>
+      context({ comments: { placing, setPlacing }, setRightTab: (t) => tabs.push(t) });
+    editorCommands(ctx())
+      .find((c) => c.id === "add-comment")
+      ?.run();
+    expect(placing).toBe(true);
+    expect(tabs).toEqual(["comments"]);
+    const onEscape = editorCommands(ctx()).find(
+      (c) => c.shortcuts?.includes("Escape") && (c.enabled?.() ?? true),
+    );
+    expect(onEscape?.id).toBe("stop-commenting");
+    onEscape?.run();
+    expect(placing).toBe(false);
+    expect(
+      editorCommands(context())
+        .find((c) => c.id === "add-comment")
+        ?.enabled?.(),
+    ).toBe(false);
   });
 
   it("disables selection commands with nothing selected and runs them with a selection", () => {

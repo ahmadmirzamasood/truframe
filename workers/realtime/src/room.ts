@@ -108,6 +108,13 @@ export class ProjectRoom extends DurableObject<Env> {
       return this.send(ws, { t: "update", data: toBase64(loro.export({ mode: "update", from })) });
     }
 
+    if (msg.t === "notify") {
+      // Anyone in the project may comment, viewers too; tell everyone else to refetch.
+      const out: RoomServerMessage = { t: "notify", topic: msg.topic, by: claims.sub };
+      for (const peer of this.ctx.getWebSockets()) if (peer !== ws) this.send(peer, out);
+      return;
+    }
+
     if (claims.role === "viewer") {
       return this.send(ws, {
         t: "reject",

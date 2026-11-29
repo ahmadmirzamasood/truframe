@@ -229,14 +229,23 @@ export const getCommentsTool = defineTool({
   async run(ctx) {
     const comments = ctx.comments ? await ctx.comments() : [];
     if (!comments.length) return { text: "No open comments." };
+    // A thread whose layer was deleted is "detached": say so, so the model doesn't look for it.
+    const where = (nodeId: string | null) =>
+      nodeId === null ? "page" : ctx.doc.nodes[nodeId] ? nodeId : `${nodeId} (layer deleted)`;
+    const quote = (s: string, n: number) => JSON.stringify(clip(s, n));
     return {
       text: comments
-        .map(
-          (c) =>
-            `[${c.id}] on ${c.nodeId ?? "page"} by ${c.author}: ${JSON.stringify(clip(c.text, 500))}`,
+        .slice(0, 50)
+        .map((c) =>
+          [
+            `[${c.id}] on ${where(c.nodeId)} by ${quote(c.author, 80)}: ${quote(c.text, 500)}`,
+            ...(c.replies ?? [])
+              .slice(-10)
+              .map((r) => `  reply by ${quote(r.author, 80)}: ${quote(r.text, 500)}`),
+          ].join("\n"),
         )
         .join("\n"),
-      nodeIds: comments.flatMap((c) => (c.nodeId ? [c.nodeId] : [])),
+      nodeIds: comments.flatMap((c) => (c.nodeId && ctx.doc.nodes[c.nodeId] ? [c.nodeId] : [])),
     };
   },
 });

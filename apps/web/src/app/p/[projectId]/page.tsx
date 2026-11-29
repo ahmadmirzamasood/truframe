@@ -12,10 +12,20 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Editor · Truframe" };
 
-export default async function EditorPage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function EditorPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ projectId: string }>;
+  searchParams: Promise<{ comment?: string | string[] }>;
+}) {
   const { projectId } = await params;
   if (!isProjectId(projectId)) notFound();
-  const { repos, workspace } = await requireWorkspace();
+  const { repos, workspace, user } = await requireWorkspace();
+  // `?comment=<thread>` from a notification email; only an id-shaped value is passed on.
+  const comment = (await searchParams).comment;
+  const initialThreadId =
+    typeof comment === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(comment) ? comment : null;
   const project = await repos.projects.get(projectId);
   if (!project) notFound();
   const { env } = await getServerContext();
@@ -36,6 +46,8 @@ export default async function EditorPage({ params }: { params: Promise<{ project
       codeAccess={codeAccess(planForWorkspace(workspace))}
       agentEnabled={agentEnabled}
       skills={skills}
+      me={{ id: user.id, name: user.name }}
+      initialThreadId={initialThreadId}
     />
   );
 }
