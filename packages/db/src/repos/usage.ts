@@ -32,5 +32,29 @@ export function usageRepo(db: Db, workspaceId: string) {
         .returning({ count: usage.count });
       return rows[0]?.count ?? by;
     },
+
+    /**
+     * Adds `by` unless the result would pass `max`; returns the new count, or null when it
+     * would. Check and write are one statement, so concurrent callers can't overshoot.
+     */
+    async incrementWithinLimit(
+      period: string,
+      metric: string,
+      by: number,
+      max: number,
+    ): Promise<number | null> {
+      if (!Number.isFinite(max)) return this.increment(period, metric, by);
+      if (by > max) return null;
+      const rows = await db
+        .insert(usage)
+        .values({ workspaceId, period, metric, count: by })
+        .onConflictDoUpdate({
+          target: [usage.workspaceId, usage.period, usage.metric],
+          set: { count: sql`${usage.count} + ${by}` },
+          setWhere: sql`${usage.count} + ${by} <= ${max}`,
+        })
+        .returning({ count: usage.count });
+      return rows[0]?.count ?? null;
+    },
   };
 }

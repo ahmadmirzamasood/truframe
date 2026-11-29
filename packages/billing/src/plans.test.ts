@@ -74,3 +74,13 @@ describe("code access (P6-4)", () => {
     expect(featureFor("free", "codeCopy")).toBe(false);
   });
 });
+
+describe("turnCredits", () => {
+  it("charges 1 credit up to 20k input + 2k output, more for larger turns", async () => {
+    const { turnCredits } = await import("./plans.ts");
+    expect(turnCredits({ inputTokens: 0, outputTokens: 0 })).toBe(1);
+    expect(turnCredits({ inputTokens: 20_000, outputTokens: 2_000 })).toBe(1);
+    expect(turnCredits({ inputTokens: 20_001, outputTokens: 10 })).toBe(2);
+    expect(turnCredits({ inputTokens: 5_000, outputTokens: 6_500 })).toBe(4);
+  });
+});

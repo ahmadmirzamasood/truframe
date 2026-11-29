@@ -179,3 +179,25 @@ export function planForWorkspace(_workspace: { id: string }): PlanId {
 export function usagePeriod(now: Date = new Date()): string {
   return now.toISOString().slice(0, 7);
 }
+
+/** Usage metrics (`usage.metric`). */
+export const METRICS = {
+  agentCredits: "agent_credits",
+  mcpCalls: "mcp_calls",
+} as const;
+
+/** One credit covers a turn of up to this many tokens (BILLING §3). */
+export const CREDIT_INPUT_TOKENS = 20_000;
+export const CREDIT_OUTPUT_TOKENS = 2_000;
+
+/**
+ * Credits a turn costs so far: 1 credit = up to 20k input + 2k output tokens; larger turns
+ * cost more, rounded up (BILLING §3). Tool calls inside the turn are included.
+ */
+export function turnCredits(usage: { inputTokens: number; outputTokens: number }): number {
+  return Math.max(
+    1,
+    Math.ceil(usage.inputTokens / CREDIT_INPUT_TOKENS),
+    Math.ceil(usage.outputTokens / CREDIT_OUTPUT_TOKENS),
+  );
+}

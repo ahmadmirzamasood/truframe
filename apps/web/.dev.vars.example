@@ -32,3 +32,7 @@ UNSPLASH_ACCESS_KEY=
 # --- Preview (P5-7). The usercontent origin (workers/sites, port 8791). Must be another host
 # than the app: cookies are scoped by host, not port, so 127.0.0.1 rather than localhost.
 TRUFRAME_USERCONTENT_URL=http://127.0.0.1:8791
+
+# --- Integrations (P7-2). Seals stored third-party keys; must equal INTEGRATIONS_KEY in
+# workers/agent/.dev.vars. Real ones are Workers secrets.
+INTEGRATIONS_KEY=local-dev-only-integrations-key-0123456789

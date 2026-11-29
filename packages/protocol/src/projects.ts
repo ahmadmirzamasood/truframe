@@ -54,6 +54,7 @@ export const API_ERROR_CODES = [
   "UPLOAD_EXPIRED",
   "EXPORT_UNAVAILABLE",
   "INTEGRATION_UNAVAILABLE",
+  "PLAN_REQUIRED",
   "INTERNAL",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
