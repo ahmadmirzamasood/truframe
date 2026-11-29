@@ -26,6 +26,7 @@ type RoomRpc = {
     claims: RoomClaims,
     txId: string,
     ops: unknown[],
+    summary?: string,
   ): Promise<{ ok: true } | { ok: false; error: { code: string; message: string } }>;
 };
 
@@ -51,7 +52,12 @@ export class AgentTools extends WorkerEntrypoint<Env> {
     if (out.ops?.length) {
       const applied = applyTransaction(doc, out.ops, PLANS[claims.plan].limits);
       if (!applied.ok) return fail(`Not applied: ${applied.error.message}`);
-      const committed = await room.agentTransaction(claims, opts.txId, applied.ops);
+      const committed = await room.agentTransaction(
+        claims,
+        opts.txId,
+        applied.ops,
+        `${tool.name} (MCP)`,
+      );
       if (!committed.ok) return fail(`Not applied: ${committed.error.message}`);
       changes = applied.ops.length;
     }

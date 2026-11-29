@@ -225,6 +225,9 @@ describe("revisionsRepo", () => {
     const theirs = forWorkspace(t.db, other.id);
     expect(await theirs.revisions.record(base)).toBeNull();
     expect(await theirs.revisions.list(p.id)).toEqual([]);
+    expect((await repos.revisions.get(p.id, first?.id ?? ""))?.id).toBe(first?.id);
+    expect(await repos.revisions.get("another-project", first?.id ?? "")).toBeNull();
+    expect(await theirs.revisions.get(p.id, first?.id ?? "")).toBeNull();
   });
 });
 

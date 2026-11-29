@@ -1,8 +1,8 @@
 "use client";
 
 import { type BreakpointId, type EmbedNode, newId, type ProjectDocument } from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import type { CommentAnchor } from "@truframe/protocol";
+import { diffOps, type Op } from "@truframe/ops";
+import type { CommentAnchor, RevisionView } from "@truframe/protocol";
 import { fontFamilies, RenderedFrame } from "@truframe/renderer";
 import {
   type ComponentType,
@@ -36,6 +36,8 @@ import { ComponentsPanel } from "./components-panel.tsx";
 import { editorCommands } from "./editor-commands.ts";
 import { embedFrameUrl } from "./embeds.ts";
 import { useGuides } from "./guides.ts";
+import { compareDocuments } from "./history.ts";
+import { type CompareState, formatWhen, HistoryPanel, type VersionRef } from "./history-panel.tsx";
 import type { EditorHost } from "./host.ts";
 import { createNodes, type InsertTool, insertOps, insertTarget } from "./insert.ts";
 import { InsertToolbar } from "./insert-toolbar.tsx";
@@ -50,6 +52,7 @@ import { type CommentPin, SelectionLayer } from "./selection-layer.tsx";
 import { shareDoc } from "./share-doc.ts";
 import { ownerOf, parentMap } from "./tree.ts";
 import { useComments } from "./use-comments.ts";
+import { useHistory } from "./use-history.ts";
 import { VariablesPanel } from "./variables-panel.tsx";
 
 const EMPTY_CLASSES: ReadonlyMap<string, string> = new Map();
@@ -68,7 +71,31 @@ export type DesignEditorProps = {
   Link: ComponentType<{ href: string; className?: string; children: ReactNode }>;
 };
 
-export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
+const READ_ONLY = {
+  message:
+    "You're looking at an old version. Restore it, or go back to the current version to edit.",
+};
+const noop = () => {};
+
+export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorProps) {
+  /** A revision shown instead of the live document (History preview, P8-2): read-only. */
+  const [viewing, setViewing] = useState<{ revision: RevisionView; doc: ProjectDocument } | null>(
+    null,
+  );
+  const host = useMemo<EditorHost>(
+    () =>
+      viewing
+        ? {
+            ...liveHost,
+            doc: viewing.doc,
+            apply: () => READ_ONLY,
+            undo: noop,
+            redo: noop,
+            sync: { ...liveHost.sync, canUndo: false, canRedo: false },
+          }
+        : liveHost,
+    [liveHost, viewing],
+  );
   // Unchanged layers keep their identity between versions, so memoized rows skip them and an
   // identical version (the room confirming our own change) doesn't recompile.
   const sharedDoc = useRef<ProjectDocument | null>(null);
@@ -202,7 +229,74 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
     setActiveThread(comments.lastCreated);
     setCommentDraft(null);
   }, [comments.lastCreated]);
-  const showPins = (rightTab === "comments" || placing) && !main;
+  const showPins = (rightTab === "comments" || placing) && !main && !viewing;
+
+  // History (P8-2).
+  const history = useHistory(liveHost.history, rightTab === "history");
+  const [opening, setOpening] = useState<string | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [compare, setCompare] = useState<CompareState | null>(null);
+  const openVersion = async (ref: VersionRef) => {
+    if (ref === "current") return liveHost.doc;
+    setOpening(ref);
+    const r = await history.open(ref);
+    setOpening(null);
+    if (!r.ok) {
+      setHistoryError(r.message);
+      return null;
+    }
+    return r.doc;
+  };
+  const viewRevision = async (revision: RevisionView | null) => {
+    setHistoryError(null);
+    if (!revision) return setViewing(null);
+    const doc = await openVersion(revision.id);
+    if (doc) setViewing({ revision, doc });
+  };
+  const restore = () => {
+    if (!viewing || !liveHost.doc) return;
+    const ops = diffOps(liveHost.doc, viewing.doc);
+    if (!ops.length) {
+      setViewing(null);
+      return;
+    }
+    // One ordinary transaction: validated, undoable, and a new revision. History is kept.
+    const failure = liveHost.apply(ops, {
+      label: `Restored the version from ${formatWhen(viewing.revision.createdAt)}`,
+    });
+    if (failure) setHistoryError(`That version couldn't be restored: ${failure.message}`);
+    else {
+      setHistoryError(null);
+      setViewing(null);
+    }
+  };
+  const pickCompare = async (ref: VersionRef) => {
+    const prev = compare?.picks ?? [];
+    const picks = prev.includes(ref)
+      ? prev.filter((p) => p !== ref)
+      : prev.length >= 2
+        ? [ref]
+        : [...prev, ref];
+    setCompare({ picks, changes: null, error: null });
+    if (picks.length < 2) return;
+    // Older first, so the list reads "from A to B" in time order.
+    const order = (r: VersionRef) =>
+      r === "current"
+        ? Number.POSITIVE_INFINITY
+        : (history.revisions.find((x) => x.id === r)?.createdAt ?? 0);
+    const [older, newer] = [...picks].sort((a, b) => order(a) - order(b)) as [
+      VersionRef,
+      VersionRef,
+    ];
+    const [a, b] = await Promise.all([openVersion(older), openVersion(newer)]);
+    setCompare((c) =>
+      c && c.picks.join() === picks.join()
+        ? a && b
+          ? { picks: [older, newer], changes: compareDocuments(a, b), error: null }
+          : { ...c, error: "One of these versions couldn't be opened." }
+        : c,
+    );
+  };
   const pins = useMemo((): CommentPin[] => {
     if (!showPins || !realDoc || !page) return [];
     const parents = parentMap(realDoc);
@@ -448,8 +542,36 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
         </aside>
         {fontCss ? <link rel="stylesheet" href={fontCss} data-testid="canvas-fonts" /> : null}
         <main aria-label={view === "design" ? "Canvas" : "Code"} className="relative min-h-0">
-          {view === "design" ? <InsertToolbar onInsert={insert} disabled={!doc || !page} /> : null}
-          {view === "design" && main ? (
+          {view === "design" ? (
+            <InsertToolbar onInsert={insert} disabled={!doc || !page || Boolean(viewing)} />
+          ) : null}
+          {viewing ? (
+            <div
+              role="status"
+              data-testid="viewing-version"
+              className="absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-sky-300 bg-sky-50 py-1 pr-1 pl-3 text-xs text-sky-950 shadow-sm"
+            >
+              <span>
+                Viewing the version from <strong>{formatWhen(viewing.revision.createdAt)}</strong> ·
+                read-only
+              </span>
+              <button
+                type="button"
+                onClick={restore}
+                className="rounded-full bg-sky-600 px-2.5 py-0.5 font-medium text-white hover:bg-sky-700"
+              >
+                Restore this version
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewing(null)}
+                className="rounded-full px-2.5 py-0.5 font-medium hover:bg-sky-100"
+              >
+                Back to current
+              </button>
+            </div>
+          ) : null}
+          {view === "design" && main && !viewing ? (
             <div
               role="status"
               className="absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-violet-300 bg-violet-50 py-1 pr-1 pl-3 text-xs text-violet-900 shadow-sm"
@@ -601,10 +723,22 @@ export function DesignEditor({ host, backHref, Link }: DesignEditorProps) {
                     The design agent isn't set up on this server yet.
                   </ComingSoon>
                 ),
-              history: (
-                <ComingSoon title="History">
-                  Revisions and named versions arrive in a later update.
-                </ComingSoon>
+              history: liveHost.history ? (
+                <HistoryPanel
+                  revisions={history.revisions}
+                  loading={history.loading}
+                  error={historyError ?? history.error}
+                  viewing={viewing?.revision.id ?? null}
+                  opening={opening}
+                  onView={(r) => void viewRevision(r)}
+                  compare={compare}
+                  onCompareToggle={() =>
+                    setCompare((c) => (c ? null : { picks: [], changes: null, error: null }))
+                  }
+                  onComparePick={(ref) => void pickCompare(ref)}
+                />
+              ) : (
+                <ComingSoon title="History">History isn't set up on this server yet.</ComingSoon>
               ),
               comments:
                 host.comments && realDoc && page ? (

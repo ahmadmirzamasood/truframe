@@ -15,6 +15,7 @@ import { PLANS } from "@truframe/billing";
 import { applyTransactionToLoro, documentToLoro, loroToDocument } from "@truframe/crdt";
 import { createDb, forWorkspace } from "@truframe/db";
 import { type ProjectDocument, templateDocument } from "@truframe/model";
+import { countOps, describeCounts, type OpCounts } from "@truframe/ops";
 import {
   fromBase64,
   ROOM_MAX_MESSAGE_BYTES,
@@ -39,7 +40,14 @@ type Meta = {
   projectId: string;
   pendingChanges: number;
   pendingAuthors: string[];
+  /** What the pending transactions did, for the revision summary (absent in older rooms). */
+  pendingCounts?: OpCounts;
 };
+
+/** A transaction that becomes its own revision: an agent turn, an MCP write, a restore. */
+type OwnRevision = { kind: "user" | "agent"; summary: string | null };
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 export class ProjectRoom extends DurableObject<Env> {
   private loro: LoroDoc | null = null;
@@ -122,7 +130,13 @@ export class ProjectRoom extends DurableObject<Env> {
         error: { code: "FORBIDDEN", message: "You can view this project but not edit it." },
       });
     }
-    const result = await this.applyTx(claims, msg.id, msg.ops, claims.sub);
+    const result = await this.applyTx(
+      claims,
+      msg.id,
+      msg.ops,
+      claims.sub,
+      msg.label ? { kind: "user", summary: clip(msg.label, 200) } : undefined,
+    );
     if (!result.ok) return this.send(ws, { t: "reject", id: msg.id, error: result.error });
     if (result.duplicate) return this.send(ws, { t: "ack", id: msg.id });
   }
@@ -141,6 +155,8 @@ export class ProjectRoom extends DurableObject<Env> {
     claims: RoomClaims,
     txId: string,
     ops: unknown[],
+    /** What the turn was asked to do; shown in History. */
+    summary?: string,
   ): Promise<{ ok: true } | { ok: false; error: { code: string; message: string } }> {
     this.assertProject(claims);
     if (claims.role === "viewer") {
@@ -149,7 +165,11 @@ export class ProjectRoom extends DurableObject<Env> {
         error: { code: "FORBIDDEN", message: "Viewers can't edit this project." },
       };
     }
-    const result = await this.applyTx(claims, txId, ops, `agent:${claims.sub}`);
+    // Each agent turn (and MCP write) is its own revision, so History shows it on its own.
+    const result = await this.applyTx(claims, txId, ops, `agent:${claims.sub}`, {
+      kind: "agent",
+      summary: summary ? clip(summary, 200) : null,
+    });
     return result.ok ? { ok: true } : { ok: false, error: result.error };
   }
 
@@ -166,6 +186,7 @@ export class ProjectRoom extends DurableObject<Env> {
     id: string,
     ops: unknown[],
     author: string,
+    own?: OwnRevision,
   ): Promise<
     { ok: true; duplicate: boolean } | { ok: false; error: { code: string; message: string } }
   > {
@@ -173,6 +194,8 @@ export class ProjectRoom extends DurableObject<Env> {
     if (this.sql.exec("SELECT 1 FROM txs WHERE id = ?", id).toArray().length) {
       return { ok: true, duplicate: true };
     }
+    // Changes before this one get their own revision first.
+    if (own && (this.meta()?.pendingChanges ?? 0) > 0) await this.compact();
     const before = loro.oplogVersion();
     const result = applyTransactionToLoro(loro, ops, PLANS[claims.plan].limits, {
       origin: author,
@@ -187,6 +210,7 @@ export class ProjectRoom extends DurableObject<Env> {
       ...meta,
       pendingChanges: meta.pendingChanges + 1,
       pendingAuthors: [...new Set([...meta.pendingAuthors, author])],
+      pendingCounts: countOps(result.ops, { ...(meta.pendingCounts ?? {}) }),
     });
     const out: RoomServerMessage = {
       t: "update",
@@ -196,7 +220,8 @@ export class ProjectRoom extends DurableObject<Env> {
     };
     for (const peer of this.ctx.getWebSockets()) this.send(peer, out);
 
-    if (meta.pendingChanges + 1 >= this.compactEvery()) await this.compact();
+    if (own) await this.compact(own);
+    else if (meta.pendingChanges + 1 >= this.compactEvery()) await this.compact();
     else if ((await this.ctx.storage.getAlarm()) === null) {
       await this.ctx.storage.setAlarm(Date.now() + COMPACT_AFTER_MS);
     }
@@ -258,15 +283,20 @@ export class ProjectRoom extends DurableObject<Env> {
   }
 
   /** Folds pending updates into a snapshot, copies it to R2 and records a revision in D1. */
-  private async compact(): Promise<void> {
+  private async compact(own?: OwnRevision): Promise<void> {
     const loro = this.loro;
     const meta = this.meta();
     if (!loro || !meta || meta.pendingChanges === 0) return;
+    const agentOnly = meta.pendingAuthors.every((a) => a.startsWith("agent:"));
+    const kind = own?.kind ?? (agentOnly ? "agent" : "user");
+    const summary = own?.summary ?? describeCounts(meta.pendingCounts ?? {});
+    // Revisions list the people; an agent acts for its user.
+    const authorIds = [...new Set(meta.pendingAuthors.map((a) => a.replace(/^agent:/, "")))];
     const now = Date.now();
     // Local state first: if R2 or D1 fail, nothing is lost and the next compaction retries.
     const snapshot = this.writeSnapshot(loro);
     this.sql.exec("DELETE FROM txs WHERE at < ?", now - TX_ID_RETENTION_MS);
-    this.setMeta({ ...meta, pendingChanges: 0, pendingAuthors: [] });
+    this.setMeta({ ...meta, pendingChanges: 0, pendingAuthors: [], pendingCounts: {} });
     await this.ctx.storage.deleteAlarm();
 
     const key = `projects/${meta.projectId}/snapshots/${now}.loro`;
@@ -276,12 +306,14 @@ export class ProjectRoom extends DurableObject<Env> {
         projectId: meta.projectId,
         frontiers: loro.frontiers().map((f) => ({ peer: String(f.peer), counter: f.counter })),
         snapshotKey: key,
-        authorKind: "user",
-        authorIds: meta.pendingAuthors,
+        authorKind: kind,
+        authorIds,
         changeCount: meta.pendingChanges,
-        summary: null,
+        summary,
         now: new Date(now),
       });
+      const out: RoomServerMessage = { t: "notify", topic: "history" };
+      for (const peer of this.ctx.getWebSockets()) this.send(peer, out);
     } catch (e) {
       console.error("ProjectRoom compaction: saving the snapshot or revision failed", {
         projectId: meta.projectId,

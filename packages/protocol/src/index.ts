@@ -3,6 +3,7 @@
 export * from "./agent.ts";
 export * from "./comments.ts";
 export * from "./exports.ts";
+export * from "./history.ts";
 export * from "./mcp.ts";
 export * from "./pickers.ts";
 export * from "./preview.ts";

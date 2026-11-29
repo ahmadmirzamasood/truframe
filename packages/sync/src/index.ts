@@ -10,3 +10,4 @@ export {
   type SocketLike,
 } from "./client.ts";
 export { indexedDbCache, memoryCache } from "./idb-cache.ts";
+export { snapshotToDocument } from "./snapshot.ts";

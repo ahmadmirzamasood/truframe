@@ -6,4 +6,6 @@ export {
   type OpErrorCode,
   type OpLimits,
 } from "./apply.ts";
+export { diffOps } from "./diff.ts";
 export * from "./ops.ts";
+export { countOps, describeCounts, type OpCounts, type SummaryKind } from "./summary.ts";

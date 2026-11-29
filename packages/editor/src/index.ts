@@ -10,6 +10,7 @@ export type {
   EditorHost,
   ExportHost,
   FontOption,
+  HistoryHost,
   IconOption,
   ImageExportRequest,
   PhotoOption,

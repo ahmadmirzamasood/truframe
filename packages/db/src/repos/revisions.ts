@@ -34,6 +34,21 @@ export function revisionsRepo(db: Db, workspaceId: string) {
       return row;
     },
 
+    /** One revision of one project, or null (also for other workspaces' ids). */
+    async get(projectId: string, id: string): Promise<Revision | null> {
+      const [row] = await db
+        .select()
+        .from(revisions)
+        .where(
+          and(
+            eq(revisions.workspaceId, workspaceId),
+            eq(revisions.projectId, projectId),
+            eq(revisions.id, id),
+          ),
+        );
+      return row ?? null;
+    },
+
     /** Newest first. */
     async list(projectId: string, limit = 50): Promise<Revision[]> {
       return db
