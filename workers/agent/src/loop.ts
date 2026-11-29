@@ -56,7 +56,8 @@ export type TurnInput = {
   meter: Meter;
   signal: AbortSignal;
   emit: (msg: AgentServerMessage) => void;
-  context?: Omit<Partial<ToolContext>, "doc">;
+  /** Callbacks for the tools (code, screenshots), built for the working document of the moment. */
+  context?: (doc: ProjectDocument) => Omit<Partial<ToolContext>, "doc">;
   tools?: readonly AgentTool[];
 };
 
@@ -172,7 +173,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
         continue;
       }
       input.emit({ t: "tool", name: tool.name, status: "running", nodeIds: [] });
-      const out = await tool.run({ ...input.context, doc }, use.input);
+      const out = await tool.run({ ...input.context?.(doc), doc }, use.input);
       let text = out.text;
       let isError = out.isError === true;
       if (!isError && out.ops?.length) {

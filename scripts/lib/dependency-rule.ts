@@ -22,7 +22,9 @@ export type Violation = { pkg: string; message: string };
 
 const SCOPE = "@truframe/";
 export const CORE = new Set(["model", "ops", "layout", "protocol"].map((n) => SCOPE + n));
-export const UI = new Set(["ui", "editor", "codeview", "renderer"].map((n) => SCOPE + n));
+// The renderer is not UI: it is pure model → elements (React `createElement`, no DOM), shared by
+// the canvas, Preview, the parity script and the agent's screenshot tool (P7-3).
+export const UI = new Set(["ui", "editor", "codeview"].map((n) => SCOPE + n));
 
 export type Kind = "core" | "ui" | "app" | "worker" | "package";
 
