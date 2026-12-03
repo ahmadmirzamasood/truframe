@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/agent-tools",
+  "name": "@zerocanvas/agent-tools",
   "version": "0.0.0",
   "private": true,
   "description": "Tool schemas shared by AgentSession and MCP",
@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@truframe/model": "workspace:*",
-    "@truframe/ops": "workspace:*",
+    "@zerocanvas/model": "workspace:*",
+    "@zerocanvas/ops": "workspace:*",
     "zod": "4.6.7"
   }
 }

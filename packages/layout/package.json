@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/layout",
+  "name": "@zerocanvas/layout",
   "version": "0.0.0",
   "private": true,
   "description": "Pure layout math: snapping, inference, measurement",

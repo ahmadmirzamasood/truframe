@@ -13,9 +13,9 @@ import {
   type Node,
   type Page,
   type ProjectDocument,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   ChevronRightIcon,
   ComponentIcon,

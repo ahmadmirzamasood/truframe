@@ -1,4 +1,4 @@
-//! Truframe compiler: design document → generated Next.js or Astro project.
+//! ZeroCanvas compiler: design document → generated Next.js or Astro project.
 //!
 //! [`compile`] is a pure function of the document: the same document always gives
 //! byte-identical files (ARCHITECTURE §6.1). It returns the project files, the source range of

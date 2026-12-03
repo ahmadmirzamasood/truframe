@@ -2,7 +2,7 @@
  * Canvas camera (PRD F4): a world → screen transform `screen = world × zoom + (x, y)`.
  * Pure functions; the canvas applies the result as one CSS transform on the world layer.
  */
-import type { Point, Rect } from "@truframe/layout";
+import type { Point, Rect } from "@zerocanvas/layout";
 
 export type Camera = { x: number; y: number; zoom: number };
 

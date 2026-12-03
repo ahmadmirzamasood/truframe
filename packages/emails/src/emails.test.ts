@@ -12,7 +12,7 @@ describe("renderAuthEmail", () => {
   it("renders html and text with the action link for each kind", async () => {
     for (const kind of ["verify-email", "magic-link", "reset-password"] as const) {
       const msg = await renderAuthEmail({ kind, to: "a@example.com", url });
-      expect(msg.subject).toMatch(/Truframe/);
+      expect(msg.subject).toMatch(/ZeroCanvas/);
       expect(msg.html).toContain('href="http://localhost:3000/api/auth/verify-email?token=abc');
       expect(msg.text).toContain("http://localhost:3000/api/auth/verify-email?token=abc");
     }
@@ -36,7 +36,7 @@ describe("createEmailSender", () => {
     const sender = createEmailSender({
       env: "staging",
       resendApiKey: "re_test",
-      from: "Truframe <hi@example.com>",
+      from: "ZeroCanvas <hi@example.com>",
       fetch: fetchMock as unknown as typeof fetch,
     });
     await sender.send(message);

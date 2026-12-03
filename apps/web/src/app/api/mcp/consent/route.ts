@@ -1,4 +1,8 @@
-import { MCP_MAX_PROJECTS, signMcpConsentGrant, verifyMcpConsentRequest } from "@truframe/protocol";
+import {
+  MCP_MAX_PROJECTS,
+  signMcpConsentGrant,
+  verifyMcpConsentRequest,
+} from "@zerocanvas/protocol";
 import { ApiFailure, withWorkspace } from "@/lib/server/api";
 import { getServerContext } from "@/lib/server/context";
 import { mcpEnv } from "@/lib/server/mcp";
@@ -28,7 +32,7 @@ export const POST = withWorkspace(async (ctx, request) => {
       400,
     );
   const back = (grant: string) => {
-    const url = new URL("/authorize/callback", config.TRUFRAME_MCP_URL);
+    const url = new URL("/authorize/callback", config.ZEROCANVAS_MCP_URL);
     url.searchParams.set("grant", grant);
     return Response.redirect(url.toString(), 303);
   };

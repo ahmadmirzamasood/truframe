@@ -4,7 +4,7 @@
  * the turn grows. Work already done is always charged; a turn that runs out stops before its
  * next model call. Turns on the user's own key (Pro) use no credits.
  */
-import { METRICS, turnCredits } from "@truframe/billing";
+import { METRICS, turnCredits } from "@zerocanvas/billing";
 import type { Meter, Usage } from "./loop.ts";
 
 export type CreditStore = {

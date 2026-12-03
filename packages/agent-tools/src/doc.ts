@@ -1,5 +1,5 @@
 /** Small document lookups the tools share. */
-import { childrenOf, type Node, type Page, type ProjectDocument } from "@truframe/model";
+import { childrenOf, type Node, type Page, type ProjectDocument } from "@zerocanvas/model";
 import { ToolError } from "./tool.ts";
 
 export function parentsOf(doc: ProjectDocument): Map<string, string> {

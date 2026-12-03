@@ -15,7 +15,7 @@ import type {
   ProjectDocument,
   SvgElement,
   TextSpan,
-} from "@truframe/model";
+} from "@zerocanvas/model";
 
 export type RChild = RElement | string;
 export type RElement = {

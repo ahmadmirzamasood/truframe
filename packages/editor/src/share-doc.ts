@@ -5,7 +5,7 @@
  * layers keep their identity (memoized Layers rows skip them), and a version equal to the
  * previous one returns the previous document itself, so nothing re-renders or recompiles.
  */
-import type { ProjectDocument } from "@truframe/model";
+import type { ProjectDocument } from "@zerocanvas/model";
 
 /** Deep equality for JSON data; key order doesn't matter (the CRDT may reorder keys). */
 export function same(a: unknown, b: unknown): boolean {

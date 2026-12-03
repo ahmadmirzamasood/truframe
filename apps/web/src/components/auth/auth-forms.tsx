@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@truframe/ui/components/button";
-import { Input } from "@truframe/ui/components/input";
-import { Label } from "@truframe/ui/components/label";
+import { Button } from "@zerocanvas/ui/components/button";
+import { Input } from "@zerocanvas/ui/components/input";
+import { Label } from "@zerocanvas/ui/components/label";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
@@ -35,7 +35,7 @@ function useSubmit() {
       const message = await fn();
       if (message) setError(message);
     } catch {
-      setError("We couldn't reach Truframe. Check your connection and try again.");
+      setError("We couldn't reach ZeroCanvas. Check your connection and try again.");
     } finally {
       setPending(false);
     }

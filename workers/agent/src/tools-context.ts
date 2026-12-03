@@ -2,11 +2,11 @@
  * Tool callbacks that need the compiler and Browser Rendering. Imported lazily by the session,
  * so unit tests (Node) never load the `.wasm` module.
  */
-import type { ToolContext } from "@truframe/agent-tools";
-import { type CompileOutput, compile, loadWorkerCompiler } from "@truframe/compiler-wasm/worker";
-import { createDb, forWorkspace } from "@truframe/db";
-import type { ProjectDocument } from "@truframe/model";
-import type { RoomClaims } from "@truframe/protocol";
+import type { ToolContext } from "@zerocanvas/agent-tools";
+import { type CompileOutput, compile, loadWorkerCompiler } from "@zerocanvas/compiler-wasm/worker";
+import { createDb, forWorkspace } from "@zerocanvas/db";
+import type { ProjectDocument } from "@zerocanvas/model";
+import type { RoomClaims } from "@zerocanvas/protocol";
 import { browserShooter } from "./browser.ts";
 import { openComments } from "./comments.ts";
 import { base64, takeScreenshot } from "./screenshot.ts";

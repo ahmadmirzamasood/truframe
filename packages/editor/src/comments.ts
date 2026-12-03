@@ -5,8 +5,8 @@
  * out from the current document every time: a deleted layer makes it "detached", and undoing
  * the delete brings it back.
  */
-import type { BreakpointId, ProjectDocument } from "@truframe/model";
-import type { CommentAnchor, CommentMember, CommentThreadView } from "@truframe/protocol";
+import type { BreakpointId, ProjectDocument } from "@zerocanvas/model";
+import type { CommentAnchor, CommentMember, CommentThreadView } from "@zerocanvas/protocol";
 import { ownerOf, parentMap } from "./tree.ts";
 
 export type Rect = { x: number; y: number; width: number; height: number };

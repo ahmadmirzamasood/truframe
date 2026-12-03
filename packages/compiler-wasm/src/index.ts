@@ -3,9 +3,9 @@
  *
  * The WASM module is loaded explicitly with `initCompiler()` so the same code runs in Node,
  * Web Workers and Cloudflare Workers, which each obtain the module differently. Node callers
- * can use `@truframe/compiler-wasm/node`, which loads it from disk.
+ * can use `@zerocanvas/compiler-wasm/node`, which loads it from disk.
  */
-import type { Framework, ProjectDocument } from "@truframe/model";
+import type { Framework, ProjectDocument } from "@zerocanvas/model";
 import { compile as compileWasm, initSync, outputVersion } from "../pkg/compiler.js";
 
 /** Where a layer's element sits in a generated file (UTF-16 offsets, `end` exclusive). */

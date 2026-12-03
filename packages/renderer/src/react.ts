@@ -2,7 +2,7 @@
  * React output for the renderer. Plain `createElement` (no JSX) so the same module also runs
  * under Node's type stripping (the parity script renders it with `renderToStaticMarkup`).
  */
-import type { BreakpointId, ProjectDocument } from "@truframe/model";
+import type { BreakpointId, ProjectDocument } from "@zerocanvas/model";
 import { type CSSProperties, createElement, type ReactNode, useMemo } from "react";
 import { frameStylesheet, type NodeAnimation, type NodeCss } from "./css.ts";
 import { buildPageTree, type RChild, type RElement, type TreeOptions } from "./tree.ts";

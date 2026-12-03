@@ -11,10 +11,10 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@truframe/ui/components",
-    "utils": "@truframe/ui/lib/utils",
-    "hooks": "@truframe/ui/hooks",
-    "lib": "@truframe/ui/lib",
-    "ui": "@truframe/ui/components"
+    "components": "@zerocanvas/ui/components",
+    "utils": "@zerocanvas/ui/lib/utils",
+    "hooks": "@zerocanvas/ui/hooks",
+    "lib": "@zerocanvas/ui/lib",
+    "ui": "@zerocanvas/ui/components"
   }
 }

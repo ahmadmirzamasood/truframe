@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/editor",
+  "name": "@zerocanvas/editor",
   "version": "0.0.0",
   "private": true,
   "description": "Canvas, tools, selection, panels, inspector",
@@ -11,14 +11,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@truframe/codeview": "workspace:*",
-    "@truframe/compiler-wasm": "workspace:*",
-    "@truframe/layout": "workspace:*",
-    "@truframe/model": "workspace:*",
-    "@truframe/ops": "workspace:*",
-    "@truframe/protocol": "workspace:*",
-    "@truframe/renderer": "workspace:*",
-    "@truframe/ui": "workspace:*",
+    "@zerocanvas/codeview": "workspace:*",
+    "@zerocanvas/compiler-wasm": "workspace:*",
+    "@zerocanvas/layout": "workspace:*",
+    "@zerocanvas/model": "workspace:*",
+    "@zerocanvas/ops": "workspace:*",
+    "@zerocanvas/protocol": "workspace:*",
+    "@zerocanvas/renderer": "workspace:*",
+    "@zerocanvas/ui": "workspace:*",
     "lucide-react": "1.77.0"
   },
   "devDependencies": {

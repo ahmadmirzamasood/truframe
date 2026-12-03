@@ -1,4 +1,4 @@
-import { newCommentThreadInput } from "@truframe/protocol";
+import { newCommentThreadInput } from "@zerocanvas/protocol";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { commentNotifier } from "@/lib/server/comment-notifier";
 import { createThread, listComments } from "@/lib/server/comments";

@@ -1,8 +1,8 @@
 /** Queue consumers (build, publish, export, email, webhooks; P9) and scheduled jobs. */
-import { createDb } from "@truframe/db";
+import { createDb } from "@zerocanvas/db";
 import { compactHistory } from "./history.ts";
 
-const workerName = "truframe-jobs" as const;
+const workerName = "zerocanvas-jobs" as const;
 
 export default {
   async fetch(): Promise<Response> {

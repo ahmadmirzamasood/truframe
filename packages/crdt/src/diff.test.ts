@@ -3,9 +3,9 @@
  * the result must be exactly the revision, and the old version must still be checkable out
  * (restoring adds history, it never rewrites it).
  */
-import type { ProjectDocument } from "@truframe/model";
-import { applyTransaction, diffOps } from "@truframe/ops";
-import { canonical, choice, startDocs, transactionOps } from "@truframe/ops/testing";
+import type { ProjectDocument } from "@zerocanvas/model";
+import { applyTransaction, diffOps } from "@zerocanvas/ops";
+import { canonical, choice, startDocs, transactionOps } from "@zerocanvas/ops/testing";
 import fc from "fast-check";
 import { LoroDoc } from "loro-crdt";
 import { describe, expect, it } from "vitest";

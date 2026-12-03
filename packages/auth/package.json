@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/auth",
+  "name": "@zerocanvas/auth",
   "version": "0.0.0",
   "private": true,
   "description": "Better Auth configuration",
@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@truframe/db": "workspace:*",
-    "@truframe/emails": "workspace:*",
+    "@zerocanvas/db": "workspace:*",
+    "@zerocanvas/emails": "workspace:*",
     "better-auth": "1.7.27",
     "drizzle-orm": "0.45.4",
     "zod": "4.6.7"

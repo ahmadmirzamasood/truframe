@@ -10,7 +10,7 @@ import { READ_TOOLS } from "./read-tools.ts";
 import type { AgentTool, ToolContext, ToolResult } from "./tool.ts";
 import { VERIFY_TOOLS } from "./verify-tools.ts";
 
-export const packageName = "@truframe/agent-tools" as const;
+export const packageName = "@zerocanvas/agent-tools" as const;
 export * from "./design-tools.ts";
 export * from "./doc.ts";
 export * from "./jsx.ts";

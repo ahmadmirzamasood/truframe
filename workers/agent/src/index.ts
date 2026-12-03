@@ -1,8 +1,8 @@
-import { roomTokenFromProtocols, verifyRoomToken } from "@truframe/protocol";
+import { roomTokenFromProtocols, verifyRoomToken } from "@zerocanvas/protocol";
 import { type AgentSecrets, AgentSession, CLAIMS_HEADER } from "./session.ts";
 import { AgentTools } from "./tools-entry.ts";
 
-const workerName = "truframe-agent" as const;
+const workerName = "zerocanvas-agent" as const;
 
 export { AgentSession, AgentTools };
 
@@ -17,7 +17,7 @@ export default {
       return Response.json({ worker: workerName, ok: true });
     if (
       url.pathname === "/dev/screenshot" &&
-      env.TRUFRAME_ENV === "local" &&
+      env.ZEROCANVAS_ENV === "local" &&
       request.method === "POST"
     ) {
       // Local only (tests): photograph posted HTML with the screenshot tool's Browser Rendering path.

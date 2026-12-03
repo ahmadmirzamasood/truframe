@@ -49,6 +49,6 @@ test("accessibility checks: focus ring contrast and tap targets", async ({ page,
   await problems.getByRole("button", { name: /Tap target/ }).click();
   await expect(p.getByTestId("inspector-name")).toHaveText("Button");
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/a11y-checks.png` });
 });

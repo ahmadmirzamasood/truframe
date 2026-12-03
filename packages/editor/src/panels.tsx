@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@truframe/ui/components/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@zerocanvas/ui/components/tabs";
 import {
   ComponentIcon,
   FileTextIcon,

@@ -7,8 +7,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@truframe/ui/components/dialog";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/ui/components/dialog";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import {
   type Command,

@@ -2,8 +2,8 @@
  * P8-3 done-when: Free keeps 7 days of history plus 3 named versions; the job deletes the
  * rest with their snapshots, in every workspace and only there.
  */
-import { forWorkspace, workspacesRepo } from "@truframe/db";
-import { createTestDb, insertTestUser, type TestDb } from "@truframe/db/testing";
+import { forWorkspace, workspacesRepo } from "@zerocanvas/db";
+import { createTestDb, insertTestUser, type TestDb } from "@zerocanvas/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { compactHistory } from "./history.ts";
 

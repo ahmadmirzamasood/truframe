@@ -5,15 +5,15 @@
  * request to publish is refused.
  */
 import { join } from "node:path";
-import { createDb, type D1Binding, forWorkspace, workspacesRepo } from "@truframe/db";
-import { insertTestUser } from "@truframe/db/testing";
-import type { ProjectDocument } from "@truframe/model";
+import { createDb, type D1Binding, forWorkspace, workspacesRepo } from "@zerocanvas/db";
+import { insertTestUser } from "@zerocanvas/db/testing";
+import type { ProjectDocument } from "@zerocanvas/model";
 import {
   type AgentServerMessage,
   ROOM_PROTOCOL,
   type RoomClaims,
   signRoomToken,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestHarness } from "wrangler";
 
@@ -27,7 +27,7 @@ const server = createTestHarness({
         ROOM_TOKEN_SECRET: SECRET,
         INTEGRATIONS_KEY: "integration-test-integrations-key-0123",
       },
-      vars: { TRUFRAME_AGENT_MOCK: "1" },
+      vars: { ZEROCANVAS_AGENT_MOCK: "1" },
     },
     { configPath: "realtime/wrangler.jsonc", secrets: { ROOM_TOKEN_SECRET: SECRET } },
   ],

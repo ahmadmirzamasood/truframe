@@ -28,7 +28,7 @@ export async function GET(): Promise<Response> {
   };
   const ok = Object.values(checks).every((c) => c === "ok");
   return Response.json(
-    { ok, env: env.TRUFRAME_ENV ?? "unknown", checks },
+    { ok, env: env.ZEROCANVAS_ENV ?? "unknown", checks },
     { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } },
   );
 }

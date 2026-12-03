@@ -62,18 +62,18 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "drizzle-orm": "Tables and Drizzle live in packages/db. Use the workspace-scoped repos from @truframe/db (docs/engineering/SECURITY.md, tenant isolation)."
+                  "drizzle-orm": "Tables and Drizzle live in packages/db. Use the workspace-scoped repos from @zerocanvas/db (docs/engineering/SECURITY.md, tenant isolation)."
                 },
                 "patterns": [
                   {
                     "group": [
                       "drizzle-orm/**",
                       "**/db/src/**",
-                      "@truframe/db/src/**",
-                      "@truframe/db/schema",
-                      "@truframe/db/schema/**"
+                      "@zerocanvas/db/src/**",
+                      "@zerocanvas/db/schema",
+                      "@zerocanvas/db/schema/**"
                     ],
-                    "message": "Tables and Drizzle live in packages/db. Use the workspace-scoped repos from @truframe/db (docs/engineering/SECURITY.md, tenant isolation)."
+                    "message": "Tables and Drizzle live in packages/db. Use the workspace-scoped repos from @zerocanvas/db (docs/engineering/SECURITY.md, tenant isolation)."
                   }
                 ]
               }

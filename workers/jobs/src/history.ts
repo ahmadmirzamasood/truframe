@@ -1,5 +1,5 @@
-import { limitFor, planForWorkspace } from "@truframe/billing";
-import { type Db, forWorkspace, workspacesRepo } from "@truframe/db";
+import { limitFor, planForWorkspace } from "@zerocanvas/billing";
+import { type Db, forWorkspace, workspacesRepo } from "@zerocanvas/db";
 
 /** The part of R2 the job uses (deletes up to 1,000 keys per call). */
 export type SnapshotStore = { delete(keys: string[]): Promise<void> };

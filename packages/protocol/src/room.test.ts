@@ -66,7 +66,7 @@ describe("room tokens (T2)", () => {
   });
 
   it("reads the token from the WebSocket subprotocol header", () => {
-    expect(roomTokenFromProtocols("truframe.v1, abc.def")).toBe("abc.def");
+    expect(roomTokenFromProtocols("zerocanvas.v1, abc.def")).toBe("abc.def");
     expect(roomTokenFromProtocols("other, abc.def")).toBeNull();
     expect(roomTokenFromProtocols(null)).toBeNull();
   });

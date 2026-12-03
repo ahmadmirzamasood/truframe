@@ -140,6 +140,6 @@ pub fn readme(project: &Project, framework: Framework) -> String {
         s.push_str("\n## Photo credits\n\n");
         s.push_str(&credits.concat());
     }
-    s.push_str("\n---\n\nGenerated with Truframe.\n");
+    s.push_str("\n---\n\nGenerated with ZeroCanvas.\n");
     s
 }

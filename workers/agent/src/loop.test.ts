@@ -1,6 +1,6 @@
-import { PLANS } from "@truframe/billing";
-import { type ProjectDocument, templateDocument } from "@truframe/model";
-import type { AgentServerMessage } from "@truframe/protocol";
+import { PLANS } from "@zerocanvas/billing";
+import { type ProjectDocument, templateDocument } from "@zerocanvas/model";
+import type { AgentServerMessage } from "@zerocanvas/protocol";
 import { describe, expect, it } from "vitest";
 import { runTurn, type TurnInput } from "./loop.ts";
 import { type CreditStore, creditMeter, ownKeyMeter } from "./meter.ts";

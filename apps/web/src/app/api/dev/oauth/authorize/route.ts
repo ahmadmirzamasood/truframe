@@ -1,4 +1,4 @@
-import { encodeMockCode, mockProfileSchema } from "@truframe/auth";
+import { encodeMockCode, mockProfileSchema } from "@zerocanvas/auth";
 import { getServerContext } from "@/lib/server/context";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 async function guard(): Promise<{ baseURL: string } | Response> {
   const { authEnv } = await getServerContext();
-  if (authEnv.TRUFRAME_ENV !== "local" || authEnv.TRUFRAME_OAUTH_MOCK !== "1") {
+  if (authEnv.ZEROCANVAS_ENV !== "local" || authEnv.ZEROCANVAS_OAUTH_MOCK !== "1") {
     return new Response("Not found", { status: 404 });
   }
   return { baseURL: authEnv.BETTER_AUTH_URL };
@@ -20,7 +20,7 @@ function isProvider(p: string | null): p is Provider {
   return p === "google" || p === "github";
 }
 
-/** Local mock of the provider's consent screen (TRUFRAME_OAUTH_MOCK=1). */
+/** Local mock of the provider's consent screen (ZEROCANVAS_OAUTH_MOCK=1). */
 export async function GET(request: Request): Promise<Response> {
   const g = await guard();
   if (g instanceof Response) return g;

@@ -7,7 +7,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { openNewProject } from "./helpers";
 
-const USERCONTENT = process.env.TRUFRAME_E2E_USERCONTENT_URL ?? "http://127.0.0.1:8791";
+const USERCONTENT = process.env.ZEROCANVAS_E2E_USERCONTENT_URL ?? "http://127.0.0.1:8791";
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Preview" });
 const frame = (page: Page, bp: string) => page.frameLocator(`iframe[title="Preview at ${bp}"]`);
 const size = (page: Page, name: string) =>
@@ -44,7 +44,7 @@ test("preview: breakpoints, side by side, links between pages, isolation (T3)", 
   await expect(page.locator("iframe")).toHaveCount(3);
   for (const bp of ["Desktop", "Tablet", "Mobile"])
     await expect(frame(page, bp).getByRole("heading", { level: 1 })).toBeVisible();
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/preview-side-by-side.png` });
 
   // A link to another page opens that page in Preview.
@@ -96,7 +96,7 @@ test("preview shell refuses to be framed by other origins and runs sandboxed", a
   expect(res.status()).toBe(200);
   const csp = res.headers()["content-security-policy"] ?? "";
   expect(csp).toContain("sandbox allow-scripts");
-  const app = new URL(process.env.TRUFRAME_E2E_BASE_URL ?? "http://localhost:3000").origin;
+  const app = new URL(process.env.ZEROCANVAS_E2E_BASE_URL ?? "http://localhost:3000").origin;
   expect(csp).toContain(`frame-ancestors ${app}`);
   expect(csp).toContain("default-src 'none'");
 });

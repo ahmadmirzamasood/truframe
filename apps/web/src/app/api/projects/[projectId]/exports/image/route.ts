@@ -1,4 +1,4 @@
-import { imageExportInput } from "@truframe/protocol";
+import { imageExportInput } from "@zerocanvas/protocol";
 import { json, notFound, readJson, withWorkspace } from "@/lib/server/api";
 import { imageExportLimits, requestImageExport } from "@/lib/server/exports";
 import { parseProjectId } from "@/lib/server/projects";

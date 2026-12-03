@@ -3,8 +3,8 @@
  * label) and Icon. Each tool builds a small valid subtree with sensible defaults; inserting it
  * is one `insertNodes` op, so one undo step.
  */
-import { childrenOf, type Node, newId, type ProjectDocument } from "@truframe/model";
-import type { Op } from "@truframe/ops";
+import { childrenOf, type Node, newId, type ProjectDocument } from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 
 export const INSERT_TOOLS = ["stack", "grid", "text", "image", "button", "icon", "embed"] as const;
 export type InsertTool = (typeof INSERT_TOOLS)[number];

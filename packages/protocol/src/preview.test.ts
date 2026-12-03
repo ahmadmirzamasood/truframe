@@ -6,12 +6,12 @@ describe("usercontentOrigin", () => {
   it.each([
     ["http://127.0.0.1:8791", app, "local", "http://127.0.0.1:8791"],
     [
-      "https://usercontent.truframe.site",
-      "https://app.truframe.com",
+      "https://usercontent.zerocanvas.site",
+      "https://app.zerocanvas.com",
       "production",
-      "https://usercontent.truframe.site",
+      "https://usercontent.zerocanvas.site",
     ],
-    ["http://usercontent.truframe.site", "https://app.truframe.com", "production", null],
+    ["http://usercontent.zerocanvas.site", "https://app.zerocanvas.com", "production", null],
     ["http://localhost:8791", app, "local", null],
     ["http://127.0.0.1:8791/", app, "local", null],
     ["http://127.0.0.1:8791/preview", app, "local", null],

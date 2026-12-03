@@ -1,5 +1,10 @@
-import { createDocument, type Node, type ProjectDocument, templateDocument } from "@truframe/model";
-import { applyTransaction, type Op } from "@truframe/ops";
+import {
+  createDocument,
+  type Node,
+  type ProjectDocument,
+  templateDocument,
+} from "@zerocanvas/model";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
 import { describe, expect, it } from "vitest";
 import { createComponentOps } from "../components.ts";
 import { createNodes, insertOps } from "../insert.ts";

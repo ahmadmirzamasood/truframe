@@ -5,9 +5,9 @@
  * (ARCHITECTURE §6.1 "Parity"), and Code View shows the same output. The compile runs in a
  * Web Worker (ARCHITECTURE §6.3).
  */
-import type { CompileOutput, Span } from "@truframe/compiler-wasm";
-import type { ProjectDocument } from "@truframe/model";
-import type { CompiledCss } from "@truframe/renderer";
+import type { CompileOutput, Span } from "@zerocanvas/compiler-wasm";
+import type { ProjectDocument } from "@zerocanvas/model";
+import type { CompiledCss } from "@zerocanvas/renderer";
 import { useEffect, useState } from "react";
 import { listenCompile, requestCompile, workersAvailable } from "./compile-client.ts";
 
@@ -97,7 +97,7 @@ export function useCompiled(doc: ProjectDocument | null, channel = "project"): C
     }
     // No workers (tests, very old browsers): compile on the main thread.
     let cancelled = false;
-    void import("@truframe/compiler-wasm/browser")
+    void import("@zerocanvas/compiler-wasm/browser")
       .then(async ({ loadCompiler, compile }) => {
         await loadCompiler();
         if (!cancelled)

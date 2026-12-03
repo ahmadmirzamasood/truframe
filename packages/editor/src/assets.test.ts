@@ -1,7 +1,7 @@
-import { compile, initCompilerFromDisk } from "@truframe/compiler-wasm/node";
-import type { Asset, ProjectDocument } from "@truframe/model";
-import { kitchenSink } from "@truframe/model/testing";
-import { applyTransaction, type Op } from "@truframe/ops";
+import { compile, initCompilerFromDisk } from "@zerocanvas/compiler-wasm/node";
+import type { Asset, ProjectDocument } from "@zerocanvas/model";
+import { kitchenSink } from "@zerocanvas/model/testing";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assetUsage,

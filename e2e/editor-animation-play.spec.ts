@@ -8,7 +8,7 @@ import { openNewProject } from "./helpers";
 
 const canvas = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"]`);
 const preview = (page: Page) => page.frameLocator('iframe[title="Preview at Desktop"]');
-type W = { __truframeApply: (ops: unknown[]) => unknown };
+type W = { __zerocanvasApply: (ops: unknown[]) => unknown };
 
 /** Running CSS animations on an element: name, play state and current opacity. */
 const animState = (el: Locator) =>
@@ -41,7 +41,7 @@ test("Play on the canvas and real playback in Preview", async ({ page, context }
   const cta = (await id("main section:nth-of-type(3)")) as string;
   const base = { delay: 0, easing: "linear", once: true, disabledOn: [] };
   const failure = await page.evaluate(
-    (ops) => (window as unknown as W).__truframeApply(ops),
+    (ops) => (window as unknown as W).__zerocanvasApply(ops),
     [
       {
         op: "setNodeFields",
@@ -152,7 +152,7 @@ test("Play on the canvas and real playback in Preview", async ({ page, context }
   s = await animState(pvCta);
   expect(s.playState).toBe("running");
   await expect.poll(async () => (await animState(pvCta)).opacity, { timeout: 5000 }).toBe(1);
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/preview-animation.png` });
 
   // Reduced motion: no animation at all, every layer at its own style.

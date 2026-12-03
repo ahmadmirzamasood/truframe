@@ -1,4 +1,4 @@
-import { fontCssQuery } from "@truframe/protocol";
+import { fontCssQuery } from "@zerocanvas/protocol";
 import { withWorkspace } from "@/lib/server/api";
 import { getServerContext } from "@/lib/server/context";
 import { fontProxy } from "@/lib/server/pickers";

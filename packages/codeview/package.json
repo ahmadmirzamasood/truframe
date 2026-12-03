@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/codeview",
+  "name": "@zerocanvas/codeview",
   "version": "0.0.0",
   "private": true,
   "description": "Read-only Code View: file tree, CodeMirror, sync glue",
@@ -21,7 +21,7 @@
     "@codemirror/view": "6.44.2",
     "@lezer/common": "1.5.7",
     "@lezer/highlight": "1.2.5",
-    "@truframe/ui": "workspace:*",
+    "@zerocanvas/ui": "workspace:*",
     "lucide-react": "1.77.0"
   },
   "devDependencies": {

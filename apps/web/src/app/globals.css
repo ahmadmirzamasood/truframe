@@ -1,4 +1,4 @@
-@import "@truframe/ui/globals.css";
+@import "@zerocanvas/ui/globals.css";
 
 @source "../";
 /* The editor package ships its own Tailwind classes. */

@@ -1,4 +1,4 @@
-import { kitchenSink } from "@truframe/model/testing";
+import { kitchenSink } from "@zerocanvas/model/testing";
 import { describe, expect, it } from "vitest";
 import { ownerOf } from "./tree.ts";
 

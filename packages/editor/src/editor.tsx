@@ -1,9 +1,9 @@
 "use client";
 
-import { type BreakpointId, type EmbedNode, newId, type ProjectDocument } from "@truframe/model";
-import { diffOps, type Op } from "@truframe/ops";
-import type { CommentAnchor, RevisionView } from "@truframe/protocol";
-import { fontFamilies, RenderedFrame } from "@truframe/renderer";
+import { type BreakpointId, type EmbedNode, newId, type ProjectDocument } from "@zerocanvas/model";
+import { diffOps, type Op } from "@zerocanvas/ops";
+import type { CommentAnchor, RevisionView } from "@zerocanvas/protocol";
+import { fontFamilies, RenderedFrame } from "@zerocanvas/renderer";
 import {
   type ComponentType,
   lazy,
@@ -58,7 +58,7 @@ import { VariablesPanel } from "./variables-panel.tsx";
 const EMPTY_CLASSES: ReadonlyMap<string, string> = new Map();
 
 // CodeMirror and its languages load only when Code View opens (editor bundle budget, §12).
-const CodeView = lazy(() => import("@truframe/codeview").then((m) => ({ default: m.CodeView })));
+const CodeView = lazy(() => import("@zerocanvas/codeview").then((m) => ({ default: m.CodeView })));
 
 import { play } from "./play.ts";
 import { type EditorView, TopBar } from "./top-bar.tsx";

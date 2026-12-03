@@ -1,4 +1,4 @@
-# Truframe docs
+# ZeroCanvas docs
 
 Agent-facing docs, written to be read by coding agents and humans alike. The agent workflow and rules are in [`AGENTS.md`](../AGENTS.md) at the repo root.
 

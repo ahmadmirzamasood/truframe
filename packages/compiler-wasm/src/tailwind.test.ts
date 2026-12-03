@@ -6,7 +6,7 @@
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile as compileCss } from "@tailwindcss/node";
-import { createDocument, type Node, type ProjectDocument, type Props } from "@truframe/model";
+import { createDocument, type Node, type ProjectDocument, type Props } from "@zerocanvas/model";
 import { beforeAll, describe, expect, it } from "vitest";
 import { compile, initCompilerFromDisk } from "./node.ts";
 

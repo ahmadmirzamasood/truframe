@@ -1,5 +1,5 @@
-import type { CommentSummary } from "@truframe/agent-tools";
-import type { WorkspaceRepos } from "@truframe/db";
+import type { CommentSummary } from "@zerocanvas/agent-tools";
+import type { WorkspaceRepos } from "@zerocanvas/db";
 
 /**
  * Open comment threads of one project for `get_comments` (P8-1). The repos are bound to the

@@ -2,8 +2,8 @@
  * History (P8-2, PRD F19): revisions grouped into sessions, and what changed between two
  * versions of the document, in words.
  */
-import { BREAKPOINT_IDS, childrenOf, type Node, type ProjectDocument } from "@truframe/model";
-import type { RevisionView } from "@truframe/protocol";
+import { BREAKPOINT_IDS, childrenOf, type Node, type ProjectDocument } from "@zerocanvas/model";
+import type { RevisionView } from "@zerocanvas/protocol";
 import { layerLabel } from "./layers-panel.tsx";
 
 /** Revisions further apart than this start a new session. */

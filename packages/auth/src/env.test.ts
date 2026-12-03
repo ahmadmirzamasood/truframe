@@ -7,8 +7,8 @@ const base = {
   BETTER_AUTH_SECRET: "x".repeat(32),
 };
 const deployed = {
-  TRUFRAME_ENV: "staging",
-  BETTER_AUTH_URL: "https://staging.truframe.com",
+  ZEROCANVAS_ENV: "staging",
+  BETTER_AUTH_URL: "https://staging.zerocanvas.com",
   BETTER_AUTH_SECRET: "x".repeat(32),
   TURNSTILE_SITE_KEY: "0x4AAAAAAA",
   TURNSTILE_SECRET_KEY: "0x4AAAAAAA-secret",
@@ -17,16 +17,16 @@ const deployed = {
 
 describe("parseAuthEnv", () => {
   it("accepts a minimal local env", () => {
-    expect(parseAuthEnv(base).TRUFRAME_ENV).toBe("local");
+    expect(parseAuthEnv(base).ZEROCANVAS_ENV).toBe("local");
   });
 
   it("accepts a complete deployed env", () => {
-    expect(parseAuthEnv(deployed).TRUFRAME_ENV).toBe("staging");
+    expect(parseAuthEnv(deployed).ZEROCANVAS_ENV).toBe("staging");
   });
 
   it.each([
-    [{ TRUFRAME_OAUTH_MOCK: "1" }, /TRUFRAME_OAUTH_MOCK/],
-    [{ BETTER_AUTH_URL: "http://staging.truframe.com" }, /https/],
+    [{ ZEROCANVAS_OAUTH_MOCK: "1" }, /ZEROCANVAS_OAUTH_MOCK/],
+    [{ BETTER_AUTH_URL: "http://staging.zerocanvas.com" }, /https/],
     [{ TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" }, /test keys/],
     [{ RESEND_API_KEY: "" }, /RESEND_API_KEY/],
     [{ GOOGLE_CLIENT_ID: "id" }, /GOOGLE_CLIENT_SECRET/],
@@ -51,7 +51,7 @@ describe("parseAuthEnv", () => {
         parseAuthEnv({ ...base, GITHUB_CLIENT_ID: "a", GITHUB_CLIENT_SECRET: "b" }),
       ),
     ).toEqual(["github"]);
-    expect(enabledOAuthProviders(parseAuthEnv({ ...base, TRUFRAME_OAUTH_MOCK: "1" }))).toEqual([
+    expect(enabledOAuthProviders(parseAuthEnv({ ...base, ZEROCANVAS_OAUTH_MOCK: "1" }))).toEqual([
       "google",
       "github",
     ]);

@@ -1,4 +1,4 @@
-import { iconSvgSchema } from "@truframe/model";
+import { iconSvgSchema } from "@zerocanvas/model";
 import { describe, expect, it } from "vitest";
 import {
   catalogFont,
@@ -142,7 +142,7 @@ describe("photos", () => {
     expect(calls[0]?.auth).toBe("Client-ID key");
     expect(calls[2]?.auth).toBeNull();
     expect(file?.photo.authorUrl).toBe(
-      "https://unsplash.com/@ada?utm_source=truframe&utm_medium=referral",
+      "https://unsplash.com/@ada?utm_source=zerocanvas&utm_medium=referral",
     );
     expect(await unsplash("key", fetcher).download("../x")).toBeNull();
   });

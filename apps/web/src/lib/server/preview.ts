@@ -4,14 +4,14 @@ import "server-only";
  * outside local, and never the app's own origin: user content must not run on the app origin.
  * Null (Preview off, with a message in the editor) when unset or invalid.
  */
-import { usercontentOrigin } from "@truframe/protocol";
+import { usercontentOrigin } from "@zerocanvas/protocol";
 import type { ServerContext } from "./context";
 
 export function previewOrigin(server: ServerContext): string | null {
   const env = server.env as unknown as Record<string, string | undefined>;
   return usercontentOrigin(
-    env.TRUFRAME_USERCONTENT_URL,
+    env.ZEROCANVAS_USERCONTENT_URL,
     server.authEnv.BETTER_AUTH_URL,
-    server.authEnv.TRUFRAME_ENV,
+    server.authEnv.ZEROCANVAS_ENV,
   );
 }

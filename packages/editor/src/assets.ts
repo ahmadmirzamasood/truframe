@@ -9,8 +9,8 @@ import {
   type ImageNode,
   type InstanceNode,
   type ProjectDocument,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 
 export const ACCEPTED_TYPES = ".png,.jpg,.jpeg,.webp,.gif,.svg";
 export const ACCEPTED_LABEL = "PNG, JPEG, WebP, GIF, SVG";

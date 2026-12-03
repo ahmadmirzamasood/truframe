@@ -1,9 +1,9 @@
-import { Button } from "@truframe/ui/components/button";
+import { Button } from "@zerocanvas/ui/components/button";
 
 export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-6 px-6">
-      <p className="text-sm font-medium text-muted-foreground">Truframe</p>
+      <p className="text-sm font-medium text-muted-foreground">ZeroCanvas</p>
       <h1 className="text-4xl font-semibold tracking-tight">
         Design websites visually. Get real code.
       </h1>

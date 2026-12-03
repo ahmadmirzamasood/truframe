@@ -1,7 +1,7 @@
-import { runTool } from "@truframe/agent-tools";
-import { forWorkspace, workspacesRepo } from "@truframe/db";
-import { createTestDb, insertTestUser, type TestDb } from "@truframe/db/testing";
-import { templateDocument } from "@truframe/model";
+import { runTool } from "@zerocanvas/agent-tools";
+import { forWorkspace, workspacesRepo } from "@zerocanvas/db";
+import { createTestDb, insertTestUser, type TestDb } from "@zerocanvas/db/testing";
+import { templateDocument } from "@zerocanvas/model";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { openComments } from "./comments.ts";
 

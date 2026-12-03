@@ -1,4 +1,4 @@
-# Truframe Build Plan (v2)
+# ZeroCanvas Build Plan (v2)
 
 > Agent-facing. Phases run in order; each has a goal, deliverables and **exit criteria that must pass before the next phase starts**. Tasks are in `docs/project/TASKS.md`; the prompt to start each phase is in `docs/prompts/`.
 
@@ -65,7 +65,7 @@
 - **Exit:** restore is non-destructive and tested; comments survive node moves.
 
 ### P9 Publish and export
-- **Goal:** sites leave Truframe.
+- **Goal:** sites leave ZeroCanvas.
 - **Deliverables:** build job with Cloudflare Containers; `workers/sites` temp links (password, expiry, noindex, client comments, Approve + email); GitHub App integration (repo create/select, commit via Git Data API); Vercel integration (git-linked and direct deploy, status/logs stream, Free = 1 project with badge); image export PNG/JPEG/WebP via Browser Rendering; ZIP code export (Pro).
 - **Exit:** e2e from design to live Vercel URL both with and without GitHub (nightly job on test accounts); T5, T6, T7 green.
 

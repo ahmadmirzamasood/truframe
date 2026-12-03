@@ -12,7 +12,7 @@ import {
   pageSchema,
   propsSchema,
   variableSchema,
-} from "@truframe/model";
+} from "@zerocanvas/model";
 import { z } from "zod";
 
 const index = z.number().int().min(0).max(100_000);

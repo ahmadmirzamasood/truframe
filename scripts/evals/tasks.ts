@@ -893,7 +893,7 @@ export const TASKS: EvalTask[] = [
       [
         {
           name: "update_node",
-          input: { nodeId: "eval-gh", fields: { ariaLabel: "Truframe on GitHub" } },
+          input: { nodeId: "eval-gh", fields: { ariaLabel: "ZeroCanvas on GitHub" } },
         },
       ],
     ],

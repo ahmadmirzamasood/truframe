@@ -1,5 +1,5 @@
 import "server-only";
-import { resolveWorkspace, WorkspaceAccessError, type WorkspaceContext } from "@truframe/auth";
+import { resolveWorkspace, WorkspaceAccessError, type WorkspaceContext } from "@zerocanvas/auth";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";

@@ -14,12 +14,13 @@ type Doc = {
 
 const readDoc = (page: Page) =>
   page.evaluate(() =>
-    (window as unknown as { __truframeDoc: () => unknown }).__truframeDoc(),
+    (window as unknown as { __zerocanvasDoc: () => unknown }).__zerocanvasDoc(),
   ) as Promise<Doc>;
 
 const applyOps = (page: Page, ops: unknown[]) =>
   page.evaluate(
-    (o) => (window as unknown as { __truframeApply: (x: unknown) => unknown }).__truframeApply(o),
+    (o) =>
+      (window as unknown as { __zerocanvasApply: (x: unknown) => unknown }).__zerocanvasApply(o),
     ops,
   );
 

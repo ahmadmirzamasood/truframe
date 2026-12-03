@@ -22,4 +22,4 @@ Design variables are CSS custom properties in `tokens.css`.
 
 ---
 
-Generated with Truframe.
+Generated with ZeroCanvas.

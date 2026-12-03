@@ -77,12 +77,12 @@ const script = (appOrigin: string) => `(() => {
 })();`;
 
 /** The app origin from config: https outside local, an origin only (no path). */
-export function appOrigin(env: { TRUFRAME_ENV?: string; TRUFRAME_APP_ORIGIN?: string }) {
+export function appOrigin(env: { ZEROCANVAS_ENV?: string; ZEROCANVAS_APP_ORIGIN?: string }) {
   try {
-    const u = new URL(env.TRUFRAME_APP_ORIGIN ?? "");
+    const u = new URL(env.ZEROCANVAS_APP_ORIGIN ?? "");
     const secure =
-      u.protocol === "https:" || (env.TRUFRAME_ENV === "local" && u.protocol === "http:");
-    return secure && u.origin === env.TRUFRAME_APP_ORIGIN ? u.origin : null;
+      u.protocol === "https:" || (env.ZEROCANVAS_ENV === "local" && u.protocol === "http:");
+    return secure && u.origin === env.ZEROCANVAS_APP_ORIGIN ? u.origin : null;
   } catch {
     return null;
   }

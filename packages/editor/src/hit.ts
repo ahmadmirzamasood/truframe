@@ -4,8 +4,8 @@
  * the answer is a layer path, not a DOM node.
  */
 
-import { containsPoint, type Point, type Rect } from "@truframe/layout";
-import { childrenOf, type ProjectDocument } from "@truframe/model";
+import { containsPoint, type Point, type Rect } from "@zerocanvas/layout";
+import { childrenOf, type ProjectDocument } from "@zerocanvas/model";
 import { type ParentMap, pathTo } from "./tree.ts";
 
 export type Boxes = ReadonlyMap<string, Rect>;

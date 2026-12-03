@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Check your email · Truframe" };
+export const metadata: Metadata = { title: "Check your email · ZeroCanvas" };
 
 export default async function CheckEmailPage(props: { searchParams: Promise<{ email?: string }> }) {
   const { email } = await props.searchParams;

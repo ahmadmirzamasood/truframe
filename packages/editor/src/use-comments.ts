@@ -2,7 +2,7 @@
  * Comment threads for the open project (P8-1): loaded from the app, refetched when the room
  * says someone else changed them (or after a reconnect), and after every write of our own.
  */
-import type { CommentAnchor, CommentMember, CommentThreadView } from "@truframe/protocol";
+import type { CommentAnchor, CommentMember, CommentThreadView } from "@zerocanvas/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CommentDraft, CommentsHost } from "./host.ts";
 

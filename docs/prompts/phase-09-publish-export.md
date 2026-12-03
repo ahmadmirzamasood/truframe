@@ -6,11 +6,11 @@ Work through this phase's tasks in `docs/project/TASKS.md` in order, one branch 
 
 **Read:** `docs/product/PRD.md` F20–F23; `docs/engineering/ARCHITECTURE.md` §10; `docs/product/INTEGRATIONS.md` GitHub and Vercel; `docs/product/BILLING.md` §2 (Free: 1 Vercel project with badge, GitHub/ZIP Pro); `docs/engineering/SECURITY.md` build, temp-link, token and publish rows, T5–T7.
 
-**Goal:** designs leave Truframe as temp links, Vercel deployments, GitHub commits, images and ZIPs. Tasks P9-1 to P9-8.
+**Goal:** designs leave ZeroCanvas as temp links, Vercel deployments, GitHub commits, images and ZIPs. Tasks P9-1 to P9-8.
 
 **Specifics**
 - Build job: compile, then build in a Cloudflare Container (static output) with no secrets, limits and an egress allowlist; upload output to R2.
-- `workers/sites`: `<slug>-<id>.truframe.site` with password, expiry, noindex, badge on Free and a takedown flag. Client review adds a comment widget (name + email) and an Approve button that emails the owner.
+- `workers/sites`: `<slug>-<id>.zerocanvas.site` with password, expiry, noindex, badge on Free and a takedown flag. Client review adds a comment widget (name + email) and an Approve button that emails the owner.
 - Publish dialog: Temporary link, or Vercel. With GitHub connected, commit through the GitHub App (Git Data API, never force; stop if the branch moved) and let the git-linked Vercel project deploy. Without GitHub, deploy directly through the Vercel API. Stream status and logs.
 - Publish actions only run from a user click.
 - Encrypt every integration token (envelope encryption with rotation) and add log redaction.

@@ -1,5 +1,5 @@
-import { childrenOf, type Node, templateDocument } from "@truframe/model";
-import { applyTransaction, type Op } from "@truframe/ops";
+import { childrenOf, type Node, templateDocument } from "@zerocanvas/model";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
 import { describe, expect, it } from "vitest";
 import { parseShortcut } from "./commands.ts";
 import { type CommandContext, editorCommands } from "./editor-commands.ts";

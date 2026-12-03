@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@truframe/ui/components/button";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   CodeXmlIcon,
   ImageIcon,

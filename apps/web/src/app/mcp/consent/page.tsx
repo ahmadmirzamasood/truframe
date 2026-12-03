@@ -1,6 +1,6 @@
-import { workspacesRepo } from "@truframe/db";
-import { verifyMcpConsentRequest } from "@truframe/protocol";
-import { Button } from "@truframe/ui/components/button";
+import { workspacesRepo } from "@zerocanvas/db";
+import { verifyMcpConsentRequest } from "@zerocanvas/protocol";
+import { Button } from "@zerocanvas/ui/components/button";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerContext } from "@/lib/server/context";
@@ -8,7 +8,7 @@ import { mcpEnv } from "@/lib/server/mcp";
 import { getSession, requireWorkspace } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Connect an MCP client · Truframe" };
+export const metadata: Metadata = { title: "Connect an MCP client · ZeroCanvas" };
 
 /**
  * MCP consent (P7-6, SECURITY: MCP row): the user picks the workspace, the projects and whether
@@ -45,8 +45,8 @@ export default async function McpConsentPage({
       <header className="grid gap-1">
         <h1 className="text-xl font-semibold">Connect {request.client}</h1>
         <p className="text-sm text-muted-foreground">
-          {request.client} (returning to {request.redirectHost}) wants to use Truframe through MCP.
-          It will reach only the projects you pick.
+          {request.client} (returning to {request.redirectHost}) wants to use ZeroCanvas through
+          MCP. It will reach only the projects you pick.
         </p>
       </header>
       {memberships.length > 1 ? (

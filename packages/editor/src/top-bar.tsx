@@ -1,7 +1,7 @@
 "use client";
 
-import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@truframe/model";
-import { Button } from "@truframe/ui/components/button";
+import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@zerocanvas/model";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,8 +11,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@truframe/ui/components/dropdown-menu";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/ui/components/dropdown-menu";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   ChevronDownIcon,
   ChevronLeftIcon,

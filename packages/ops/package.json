@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/ops",
+  "name": "@zerocanvas/ops",
   "version": "0.0.0",
   "private": true,
   "description": "Operation types, validation, transactions",
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@truframe/model": "workspace:*",
+    "@zerocanvas/model": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

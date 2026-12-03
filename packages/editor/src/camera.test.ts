@@ -1,4 +1,4 @@
-import { defaultBreakpoints } from "@truframe/model";
+import { defaultBreakpoints } from "@zerocanvas/model";
 import { describe, expect, it } from "vitest";
 import {
   clampZoom,

@@ -3,7 +3,7 @@
  * for documents that drifted apart from a common start (the restore case) and for unrelated
  * documents (every page, layer and component replaced).
  */
-import { type ProjectDocument, validateDocument } from "@truframe/model";
+import { type ProjectDocument, validateDocument } from "@zerocanvas/model";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { applyTransaction } from "./apply.ts";

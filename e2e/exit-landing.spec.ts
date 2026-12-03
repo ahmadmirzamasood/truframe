@@ -203,7 +203,7 @@ test("Phase 4 exit: a 3-section landing page built with the UI on every breakpoi
   await expect(page.getByTestId("zoom-level")).toHaveText("100%");
   mkdirSync(OUT, { recursive: true });
   const doc = (await page.evaluate(() =>
-    (window as unknown as { __truframeDoc: () => unknown }).__truframeDoc(),
+    (window as unknown as { __zerocanvasDoc: () => unknown }).__zerocanvasDoc(),
   )) as {
     pages: { id: string }[];
   };

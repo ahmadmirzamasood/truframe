@@ -56,37 +56,37 @@ importers:
       '@opennextjs/cloudflare':
         specifier: 1.20.18
         version: 1.20.18(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(wrangler@4.166.0(@cloudflare/workers-types@5.20261121.1)(@types/node@22.20.5)(vitest@4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))
-      '@truframe/auth':
+      '@zerocanvas/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@truframe/billing':
+      '@zerocanvas/billing':
         specifier: workspace:*
         version: link:../../packages/billing
-      '@truframe/db':
+      '@zerocanvas/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@truframe/editor':
+      '@zerocanvas/editor':
         specifier: workspace:*
         version: link:../../packages/editor
-      '@truframe/emails':
+      '@zerocanvas/emails':
         specifier: workspace:*
         version: link:../../packages/emails
-      '@truframe/integrations':
+      '@zerocanvas/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../../packages/model
-      '@truframe/protocol':
+      '@zerocanvas/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@truframe/skills':
+      '@zerocanvas/skills':
         specifier: workspace:*
         version: link:../../packages/skills
-      '@truframe/sync':
+      '@zerocanvas/sync':
         specifier: workspace:*
         version: link:../../packages/sync
-      '@truframe/ui':
+      '@zerocanvas/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       better-auth:
@@ -126,10 +126,10 @@ importers:
 
   packages/agent-tools:
     dependencies:
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../model
-      '@truframe/ops':
+      '@zerocanvas/ops':
         specifier: workspace:*
         version: link:../ops
       zod:
@@ -138,10 +138,10 @@ importers:
 
   packages/auth:
     dependencies:
-      '@truframe/db':
+      '@zerocanvas/db':
         specifier: workspace:*
         version: link:../db
-      '@truframe/emails':
+      '@zerocanvas/emails':
         specifier: workspace:*
         version: link:../emails
       better-auth:
@@ -188,7 +188,7 @@ importers:
       '@lezer/highlight':
         specifier: 1.2.5
         version: 1.2.5
-      '@truframe/ui':
+      '@zerocanvas/ui':
         specifier: workspace:*
         version: link:../ui
       lucide-react:
@@ -210,7 +210,7 @@ importers:
 
   packages/compiler-wasm:
     dependencies:
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../model
     devDependencies:
@@ -223,10 +223,10 @@ importers:
 
   packages/crdt:
     dependencies:
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../model
-      '@truframe/ops':
+      '@zerocanvas/ops':
         specifier: workspace:*
         version: link:../ops
       loro-crdt:
@@ -255,28 +255,28 @@ importers:
 
   packages/editor:
     dependencies:
-      '@truframe/codeview':
+      '@zerocanvas/codeview':
         specifier: workspace:*
         version: link:../codeview
-      '@truframe/compiler-wasm':
+      '@zerocanvas/compiler-wasm':
         specifier: workspace:*
         version: link:../compiler-wasm
-      '@truframe/layout':
+      '@zerocanvas/layout':
         specifier: workspace:*
         version: link:../layout
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../model
-      '@truframe/ops':
+      '@zerocanvas/ops':
         specifier: workspace:*
         version: link:../ops
-      '@truframe/protocol':
+      '@zerocanvas/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@truframe/renderer':
+      '@zerocanvas/renderer':
         specifier: workspace:*
         version: link:../renderer
-      '@truframe/ui':
+      '@zerocanvas/ui':
         specifier: workspace:*
         version: link:../ui
       lucide-react:
@@ -347,7 +347,7 @@ importers:
 
   packages/integrations:
     dependencies:
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../model
 
@@ -359,13 +359,13 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@truframe/protocol':
+      '@zerocanvas/protocol':
         specifier: workspace:*
         version: link:../protocol
 
   packages/ops:
     dependencies:
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../model
       zod:
@@ -384,7 +384,7 @@ importers:
 
   packages/renderer:
     dependencies:
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../model
     devDependencies:
@@ -410,22 +410,22 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@truframe/agent-tools':
+      '@zerocanvas/agent-tools':
         specifier: workspace:*
         version: link:../agent-tools
 
   packages/sync:
     dependencies:
-      '@truframe/crdt':
+      '@zerocanvas/crdt':
         specifier: workspace:*
         version: link:../crdt
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../model
-      '@truframe/ops':
+      '@zerocanvas/ops':
         specifier: workspace:*
         version: link:../ops
-      '@truframe/protocol':
+      '@zerocanvas/protocol':
         specifier: workspace:*
         version: link:../protocol
       loro-crdt:
@@ -477,34 +477,34 @@ importers:
       '@cloudflare/puppeteer':
         specifier: 2.0.1
         version: 2.0.1
-      '@truframe/agent-tools':
+      '@zerocanvas/agent-tools':
         specifier: workspace:*
         version: link:../../packages/agent-tools
-      '@truframe/billing':
+      '@zerocanvas/billing':
         specifier: workspace:*
         version: link:../../packages/billing
-      '@truframe/compiler-wasm':
+      '@zerocanvas/compiler-wasm':
         specifier: workspace:*
         version: link:../../packages/compiler-wasm
-      '@truframe/db':
+      '@zerocanvas/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@truframe/integrations':
+      '@zerocanvas/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../../packages/model
-      '@truframe/ops':
+      '@zerocanvas/ops':
         specifier: workspace:*
         version: link:../../packages/ops
-      '@truframe/protocol':
+      '@zerocanvas/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@truframe/renderer':
+      '@zerocanvas/renderer':
         specifier: workspace:*
         version: link:../../packages/renderer
-      '@truframe/skills':
+      '@zerocanvas/skills':
         specifier: workspace:*
         version: link:../../packages/skills
       react:
@@ -529,10 +529,10 @@ importers:
 
   workers/jobs:
     dependencies:
-      '@truframe/billing':
+      '@zerocanvas/billing':
         specifier: workspace:*
         version: link:../../packages/billing
-      '@truframe/db':
+      '@zerocanvas/db':
         specifier: workspace:*
         version: link:../../packages/db
     devDependencies:
@@ -548,23 +548,23 @@ importers:
       '@modelcontextprotocol/server':
         specifier: 2.4.0
         version: 2.4.0
-      '@truframe/agent-tools':
+      '@zerocanvas/agent-tools':
         specifier: workspace:*
         version: link:../../packages/agent-tools
-      '@truframe/billing':
+      '@zerocanvas/billing':
         specifier: workspace:*
         version: link:../../packages/billing
-      '@truframe/db':
+      '@zerocanvas/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@truframe/protocol':
+      '@zerocanvas/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       zod:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../../packages/model
       wrangler:
@@ -573,26 +573,26 @@ importers:
 
   workers/realtime:
     dependencies:
-      '@truframe/billing':
+      '@zerocanvas/billing':
         specifier: workspace:*
         version: link:../../packages/billing
-      '@truframe/crdt':
+      '@zerocanvas/crdt':
         specifier: workspace:*
         version: link:../../packages/crdt
-      '@truframe/db':
+      '@zerocanvas/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@truframe/model':
+      '@zerocanvas/model':
         specifier: workspace:*
         version: link:../../packages/model
-      '@truframe/protocol':
+      '@zerocanvas/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       loro-crdt:
         specifier: 1.18.0
         version: 1.18.0
     devDependencies:
-      '@truframe/ops':
+      '@zerocanvas/ops':
         specifier: workspace:*
         version: link:../../packages/ops
       wrangler:

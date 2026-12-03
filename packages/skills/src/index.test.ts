@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { upsertVariablesTool } from "@truframe/agent-tools";
+import { upsertVariablesTool } from "@zerocanvas/agent-tools";
 import { describe, expect, it } from "vitest";
 import { readPacks } from "./build.ts";
 import { BUILTIN_SKILLS, parseSkillMarkdown, sanitizeSkillText, skillsPrompt } from "./index.ts";

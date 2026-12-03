@@ -3,7 +3,13 @@
  * proxy, never by the browser, and stored in the document as checked SVG data
  * (`iconSvgSchema`), so the generated site inlines them and needs no icon service.
  */
-import { type IconSvg, iconSvgSchema, SVG_ATTRS, SVG_TAGS, type SvgElement } from "@truframe/model";
+import {
+  type IconSvg,
+  iconSvgSchema,
+  SVG_ATTRS,
+  SVG_TAGS,
+  type SvgElement,
+} from "@zerocanvas/model";
 
 export type IconResult = { set: string; icon: string; svg: IconSvg };
 

@@ -1,5 +1,5 @@
 {
-  "name": "truframe",
+  "name": "zerocanvas",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -10,7 +10,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev --env-mode=loose",
-    "lint": "biome ci . && node scripts/check-deps.ts && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p truframe-compiler --target wasm32-unknown-unknown -- -D warnings",
+    "lint": "biome ci . && node scripts/check-deps.ts && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p zerocanvas-compiler --target wasm32-unknown-unknown -- -D warnings",
     "format": "biome check --write . && cargo fmt --all",
     "typecheck": "turbo run typecheck && tsc -p scripts",
     "test": "vitest run",
@@ -20,8 +20,8 @@
     "check:licenses": "node scripts/check-licenses.ts && cargo deny check licenses bans sources",
     "deploy:staging": "node scripts/deploy.ts staging",
     "deploy:production": "node scripts/deploy.ts production",
-    "db:generate": "pnpm --filter @truframe/db db:generate",
-    "db:migrate": "pnpm --filter @truframe/web db:migrate",
+    "db:generate": "pnpm --filter @zerocanvas/db db:generate",
+    "db:migrate": "pnpm --filter @zerocanvas/web db:migrate",
     "eval": "node --experimental-transform-types --no-warnings scripts/eval.ts"
   },
   "devDependencies": {

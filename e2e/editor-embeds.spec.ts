@@ -7,7 +7,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { openNewProject } from "./helpers";
 
-const USERCONTENT = process.env.TRUFRAME_E2E_USERCONTENT_URL ?? "http://127.0.0.1:8791";
+const USERCONTENT = process.env.ZEROCANVAS_E2E_USERCONTENT_URL ?? "http://127.0.0.1:8791";
 
 // Runs inside the embed and writes what it could reach into its own page.
 const PROBE = `<p id="probe">running</p>
@@ -65,7 +65,7 @@ test("embeds run boxed in on the usercontent origin; page code never runs in the
     .locator("#probe");
   await expectBoxedIn(canvasProbe);
   expect(await page.evaluate(() => "__tfEmbedEscaped" in window)).toBe(false);
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/embed-canvas.png` });
 
   // Page code: refused when it isn't allowed markup, stored when it is, and never run here.

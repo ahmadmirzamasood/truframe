@@ -78,7 +78,7 @@ describe.each(CONFIGS)("%s/wrangler.jsonc", (dir) => {
   });
 
   it("points dev (top level) only at dev resources", () => {
-    expect(config.vars?.TRUFRAME_ENV).toBe("local");
+    expect(config.vars?.ZEROCANVAS_ENV).toBe("local");
     for (const name of resourceNames(config)) expect(name).toMatch(/-dev($|-)/);
   });
 
@@ -88,7 +88,7 @@ describe.each(CONFIGS)("%s/wrangler.jsonc", (dir) => {
 
   it.each(ENVS)("points %s only at its own resources", (env) => {
     const c = config.env[env] as EnvConfig;
-    expect(c.vars?.TRUFRAME_ENV).toBe(env);
+    expect(c.vars?.ZEROCANVAS_ENV).toBe(env);
     for (const name of resourceNames(c)) expect(name).toMatch(new RegExp(`-${env}($|-)`));
   });
 });

@@ -4,4 +4,4 @@ ROOM_TOKEN_SECRET=local-dev-only-room-token-secret-0123456789
 # Must equal INTEGRATIONS_KEY in apps/web/.dev.vars.
 INTEGRATIONS_KEY=local-dev-only-integrations-key-0123456789
 # Local only: answer with the rule-based mock model (no API calls, no key needed).
-TRUFRAME_AGENT_MOCK=1
+ZEROCANVAS_AGENT_MOCK=1

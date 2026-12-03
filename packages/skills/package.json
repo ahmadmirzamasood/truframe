@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/skills",
+  "name": "@zerocanvas/skills",
   "version": "0.0.0",
   "private": true,
   "description": "Built-in skill packs",
@@ -14,6 +14,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@truframe/agent-tools": "workspace:*"
+    "@zerocanvas/agent-tools": "workspace:*"
   }
 }

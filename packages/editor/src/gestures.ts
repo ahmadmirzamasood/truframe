@@ -17,15 +17,15 @@ import {
   snapMove,
   snapResize,
   snapTargets,
-} from "@truframe/layout";
+} from "@zerocanvas/layout";
 import {
   activeBreakpoints,
   type BreakpointId,
   type Node,
   type ProjectDocument,
   type Props,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import { type Boxes, hitPath } from "./hit.ts";
 import { canContain, isAncestor, type ParentMap } from "./tree.ts";
 

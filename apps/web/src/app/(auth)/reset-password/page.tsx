@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ResetPasswordForm } from "@/components/auth/auth-forms";
 
-export const metadata: Metadata = { title: "Choose a new password · Truframe" };
+export const metadata: Metadata = { title: "Choose a new password · ZeroCanvas" };
 
 export default async function ResetPasswordPage(props: {
   searchParams: Promise<{ token?: string; error?: string }>;

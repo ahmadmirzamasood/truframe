@@ -1,16 +1,16 @@
 "use client";
 
-import { unionRects } from "@truframe/layout";
-import type { BreakpointId, Breakpoints } from "@truframe/model";
-import { Button } from "@truframe/ui/components/button";
+import { unionRects } from "@zerocanvas/layout";
+import type { BreakpointId, Breakpoints } from "@zerocanvas/model";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@truframe/ui/components/dropdown-menu";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/ui/components/dropdown-menu";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {

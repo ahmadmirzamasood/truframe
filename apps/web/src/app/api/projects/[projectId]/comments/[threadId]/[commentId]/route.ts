@@ -1,4 +1,4 @@
-import { commentEditInput } from "@truframe/protocol";
+import { commentEditInput } from "@zerocanvas/protocol";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { deleteComment, editComment } from "@/lib/server/comments";
 

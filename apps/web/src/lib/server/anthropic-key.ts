@@ -1,7 +1,7 @@
 import "server-only";
-import { featureFor, type PlanId } from "@truframe/billing";
-import type { WorkspaceRepos } from "@truframe/db";
-import { looksLikeAnthropicKey, sealSecret } from "@truframe/integrations";
+import { featureFor, type PlanId } from "@zerocanvas/billing";
+import type { WorkspaceRepos } from "@zerocanvas/db";
+import { looksLikeAnthropicKey, sealSecret } from "@zerocanvas/integrations";
 import { ApiFailure } from "./api";
 
 /**

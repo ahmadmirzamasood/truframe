@@ -2,7 +2,7 @@
 import { BUILTIN_SKILLS } from "./builtin.generated.ts";
 import type { Skill } from "./skill.ts";
 
-export const packageName = "@truframe/skills" as const;
+export const packageName = "@zerocanvas/skills" as const;
 export * from "./skill.ts";
 export { BUILTIN_SKILLS };
 

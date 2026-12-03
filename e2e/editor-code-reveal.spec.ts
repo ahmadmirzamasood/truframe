@@ -53,7 +53,7 @@ test("reveal in code and reveal in design", async ({ page, context }) => {
   await expect(heading).toHaveAttribute("aria-selected", "true");
   await revealed(page).toContain("<h1");
   await expect(page.getByRole("tabpanel", { name: "Inspect" })).toContainText("Text");
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/code-reveal.png` });
 
   await runCommand(page, "Reveal in design");

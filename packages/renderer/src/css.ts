@@ -4,7 +4,7 @@
  * the canvas shows every breakpoint at once, so each frame gets its own cascade instead:
  * desktop → tablet → mobile, scoped to `[data-tf-frame="<breakpoint>"]`.
  */
-import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@truframe/model";
+import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@zerocanvas/model";
 
 export type NodeCss = { desktop: string; tablet?: string; mobile?: string };
 

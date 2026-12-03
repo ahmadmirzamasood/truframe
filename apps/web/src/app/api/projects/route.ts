@@ -1,4 +1,4 @@
-import { createProjectInput } from "@truframe/protocol";
+import { createProjectInput } from "@zerocanvas/protocol";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { createProject, toDto } from "@/lib/server/projects";
 

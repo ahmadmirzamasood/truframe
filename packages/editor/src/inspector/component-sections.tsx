@@ -13,9 +13,9 @@ import {
   type Node,
   newId,
   type ProjectDocument,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import { Button } from "@truframe/ui/components/button";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   ComponentIcon,
   CornerUpLeftIcon,

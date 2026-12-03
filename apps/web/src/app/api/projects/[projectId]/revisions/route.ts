@@ -1,4 +1,4 @@
-import { planForWorkspace } from "@truframe/billing";
+import { planForWorkspace } from "@zerocanvas/billing";
 import { json, withWorkspace } from "@/lib/server/api";
 import { listRevisions } from "@/lib/server/history";
 

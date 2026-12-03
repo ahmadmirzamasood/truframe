@@ -15,10 +15,10 @@ import {
   measureBetween,
   type Point,
   type Rect,
-} from "@truframe/layout";
-import type { BreakpointId, ProjectDocument } from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/layout";
+import type { BreakpointId, ProjectDocument } from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   type ReactNode,
   useCallback,

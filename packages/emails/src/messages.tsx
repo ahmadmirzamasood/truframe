@@ -11,21 +11,21 @@ export type AuthEmail =
 
 const COPY = {
   "verify-email": {
-    subject: "Verify your email for Truframe",
+    subject: "Verify your email for ZeroCanvas",
     heading: "Verify your email",
-    intro: "Confirm this address to finish creating your Truframe account.",
+    intro: "Confirm this address to finish creating your ZeroCanvas account.",
     action: "Verify email",
     expiry: "1 hour",
   },
   "magic-link": {
-    subject: "Your Truframe sign-in link",
-    heading: "Sign in to Truframe",
+    subject: "Your ZeroCanvas sign-in link",
+    heading: "Sign in to ZeroCanvas",
     intro: "Use this link to sign in. It works once.",
     action: "Sign in",
     expiry: "5 minutes",
   },
   "reset-password": {
-    subject: "Reset your Truframe password",
+    subject: "Reset your ZeroCanvas password",
     heading: "Reset your password",
     intro: "Someone asked to reset the password for this account. Choose a new one here.",
     action: "Choose a new password",

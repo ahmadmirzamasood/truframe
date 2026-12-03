@@ -1,5 +1,5 @@
 /**
- * P7-4: the Agent tab end to end, against the local mock model (TRUFRAME_AGENT_MOCK=1 in
+ * P7-4: the Agent tab end to end, against the local mock model (ZEROCANVAS_AGENT_MOCK=1 in
  * workers/agent/.dev.vars): a turn changes the page through ProjectRoom and highlights what it
  * touches, Undo turn reverts it, selection chips reach the agent, skills reach its prompt, Stop
  * ends a running turn, and a request to publish is refused.

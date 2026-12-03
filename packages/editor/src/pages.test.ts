@@ -1,6 +1,6 @@
-import { compile, initCompilerFromDisk } from "@truframe/compiler-wasm/node";
-import { createDocument, type ProjectDocument } from "@truframe/model";
-import { applyTransaction, type Op } from "@truframe/ops";
+import { compile, initCompilerFromDisk } from "@zerocanvas/compiler-wasm/node";
+import { createDocument, type ProjectDocument } from "@zerocanvas/model";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   addPageOps,

@@ -4,7 +4,7 @@
  * breakpoint rule, component feature and both frameworks (each input is compiled for both).
  *
  * Regenerate inputs with `node scripts/compiler-fixtures.ts`, then the expected output with
- * `UPDATE_GOLDENS=1 cargo test -p truframe-compiler --test goldens`.
+ * `UPDATE_GOLDENS=1 cargo test -p zerocanvas-compiler --test goldens`.
  */
 import { createHash } from "node:crypto";
 import {

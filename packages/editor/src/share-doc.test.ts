@@ -1,4 +1,4 @@
-import { type ProjectDocument, templateDocument } from "@truframe/model";
+import { type ProjectDocument, templateDocument } from "@zerocanvas/model";
 import { describe, expect, it } from "vitest";
 import { same, shareDoc } from "./share-doc.ts";
 

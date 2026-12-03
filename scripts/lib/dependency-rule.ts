@@ -4,7 +4,7 @@
  * - `model`, `ops`, `layout`, `protocol` (core) depend only on each other.
  * - UI packages never import workers; workers never import UI packages.
  * - Nothing imports an app or a worker: they are deploy units, reached over HTTP or bindings.
- * - Every `@truframe/*` import in source must be declared in package.json (keeps the graph honest).
+ * - Every `@zerocanvas/*` import in source must be declared in package.json (keeps the graph honest).
  * - No cycles.
  */
 
@@ -12,15 +12,15 @@ export type WorkspacePackage = {
   name: string;
   /** Repo-relative directory, e.g. `packages/ops`. */
   dir: string;
-  /** `@truframe/*` names declared in dependencies, devDependencies or peerDependencies. */
+  /** `@zerocanvas/*` names declared in dependencies, devDependencies or peerDependencies. */
   declared: string[];
-  /** `@truframe/*` package names imported from source files (subpaths stripped). */
+  /** `@zerocanvas/*` package names imported from source files (subpaths stripped). */
   imported: string[];
 };
 
 export type Violation = { pkg: string; message: string };
 
-const SCOPE = "@truframe/";
+const SCOPE = "@zerocanvas/";
 export const CORE = new Set(["model", "ops", "layout", "protocol"].map((n) => SCOPE + n));
 // The renderer is not UI: it is pure model → elements (React `createElement`, no DOM), shared by
 // the canvas, Preview, the parity script and the agent's screenshot tool (P7-3).
@@ -36,18 +36,18 @@ export function kindOf(pkg: Pick<WorkspacePackage, "name" | "dir">): Kind {
   return "package";
 }
 
-/** `@truframe/ops/sub/path` → `@truframe/ops`. Returns null for non-workspace specifiers. */
+/** `@zerocanvas/ops/sub/path` → `@zerocanvas/ops`. Returns null for non-workspace specifiers. */
 export function packageOfSpecifier(spec: string): string | null {
   if (!spec.startsWith(SCOPE)) return null;
   const name = spec.slice(SCOPE.length).split("/")[0];
   return name ? SCOPE + name : null;
 }
 
-/** Collects bare `@truframe/*` specifiers from import/export/require/dynamic import statements. */
+/** Collects bare `@zerocanvas/*` specifiers from import/export/require/dynamic import statements. */
 export function extractImports(source: string): string[] {
   const found = new Set<string>();
   const re =
-    /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["'](@truframe\/[^"']+)["']/g;
+    /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["'](@zerocanvas\/[^"']+)["']/g;
   for (const match of source.matchAll(re)) {
     const pkg = packageOfSpecifier(match[1] ?? "");
     if (pkg) found.add(pkg);

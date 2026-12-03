@@ -8,7 +8,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { openNewProject } from "./helpers";
 
-const MCP = process.env.TRUFRAME_E2E_MCP_URL ?? "http://127.0.0.1:8789";
+const MCP = process.env.ZEROCANVAS_E2E_MCP_URL ?? "http://127.0.0.1:8789";
 const REDIRECT = "http://127.0.0.1:9/mcp-callback";
 const b64u = (b: Buffer) => b.toString("base64url");
 

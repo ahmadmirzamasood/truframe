@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ForgotPasswordForm } from "@/components/auth/auth-forms";
 
-export const metadata: Metadata = { title: "Reset password · Truframe" };
+export const metadata: Metadata = { title: "Reset password · ZeroCanvas" };
 
 export default function ForgotPasswordPage() {
   return (

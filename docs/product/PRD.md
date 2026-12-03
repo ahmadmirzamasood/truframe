@@ -1,10 +1,10 @@
-# Truframe PRD (v2)
+# ZeroCanvas PRD (v2)
 
 > Product requirements. Agent-facing: read the sections for your task before building, and check your work against the acceptance criteria. If this conflicts with `docs/engineering/ARCHITECTURE.md`, `docs/product/BILLING.md` or `docs/engineering/SECURITY.md`, stop and raise it. v1 of this PRD (local tool editing existing repos) is archived in `archive/v1-local-first/`; editing an existing repo is now a "Later" item.
 
 ## 1. Pitch
 
-Truframe is a hosted visual website builder for people who want **real code**. You design on a canvas like Framer or Figma, and Truframe writes a clean **Next.js or Astro** project as you go. Every design change shows up live in Code View (one way: design → code). Preview on every breakpoint, share a temporary link for client approval, then publish to Vercel (through GitHub if connected). An agent can design and code with you.
+ZeroCanvas is a hosted visual website builder for people who want **real code**. You design on a canvas like Framer or Figma, and ZeroCanvas writes a clean **Next.js or Astro** project as you go. Every design change shows up live in Code View (one way: design → code). Preview on every breakpoint, share a temporary link for client approval, then publish to Vercel (through GitHub if connected). An agent can design and code with you.
 
 ## 2. Users
 
@@ -13,10 +13,10 @@ Truframe is a hosted visual website builder for people who want **real code**. Y
 | **Freelance designer / agency** (primary) | Design client sites visually, get client approval on a link, ship real code the client owns |
 | **Design engineer / indie developer** | Design fast, then tweak code directly without losing the visual editor |
 | **Founder / marketer** | Build a landing page with an agent, publish to their own Vercel |
-| **External agents (Claude Code, Cursor) over MCP** | Read and edit Truframe projects with structured tools |
+| **External agents (Claude Code, Cursor) over MCP** | Read and edit ZeroCanvas projects with structured tools |
 
 ## 3. Principles
-1. **Real, owned code.** Generated code is idiomatic Next.js or Astro + Tailwind, readable by a human, and runs without Truframe.
+1. **Real, owned code.** Generated code is idiomatic Next.js or Astro + Tailwind, readable by a human, and runs without ZeroCanvas.
 2. **Design drives code.** Design View is where you edit; Code View shows the generated code live and is read-only. Code never flows back into the design.
 3. **Desktop-first, responsive by default.** Every breakpoint uses auto layout (flex or grid) so designs adapt.
 4. **Every change is undoable and recoverable** through history.
@@ -65,7 +65,7 @@ Feature IDs are stable. Plan gating is defined in `docs/product/BILLING.md`; "Pr
 
 **F15. Inspector.** Context-sensitive properties for the selection: position/size, auto layout, spacing, typography, fill, border, radius, shadow, opacity, effects (blur), link, visibility per breakpoint, variable bindings, component props, accessibility (alt, aria-label, semantic tag: section/header/nav/footer/h1–h6/p/button/a). **Must include every option listed in F29**; accessibility per F28. This also adds: Overflow (Visible/Clip), Display (Grid/Stack/Free), an Align dropdown with separate Distribute buttons (Space between / around / evenly), blend modes, image fit (Fill/Fit/Crop/Tile) and aspect ratio, **Accessibility Checks** (contrast at every breakpoint, missing alt text), and for pages **Selection colors** (change a color everywhere), **Guides** and **Export**.
 
-**F16. Agent tab.** Chat with an agent that can see the current page, selection and screenshots, and can make design changes and code changes through Truframe tools. User chooses **Skills** (F17) before or during a chat. Changes appear live and are grouped as one history entry per agent turn with "undo turn". Stop anytime. Usage limited per plan.
+**F16. Agent tab.** Chat with an agent that can see the current page, selection and screenshots, and can make design changes and code changes through ZeroCanvas tools. User chooses **Skills** (F17) before or during a chat. Changes appear live and are grouped as one history entry per agent turn with "undo turn". Stop anytime. Usage limited per plan.
 
 **F17. Skills.** Selectable skill packs that shape the agent: built-in (e.g. Landing page, Portfolio, SaaS pricing, SEO pass, Accessibility review, Copywriting, Brand from logo) and user-created (Pro). A skill = instructions + optional starter components/variables. Multiple skills can be active.
 
@@ -75,10 +75,10 @@ Feature IDs are stable. Plan gating is defined in `docs/product/BILLING.md`; "Pr
 
 ### Output
 **F20. Publish.** The Publish button offers:
-1. **Temporary link** (client approval): a hosted preview at `https://<slug>-<id>.truframe.site`, optional password, expiry, `noindex`, client comments and an "Approve" button that notifies the owner.
-2. **Publish to Vercel:** connect Vercel (OAuth). If **GitHub is connected**, Truframe commits the generated project to the chosen repo/branch and the linked Vercel project deploys automatically; otherwise Truframe deploys files directly through the Vercel API. Shows deploy status, URL and logs. Other hosts (Netlify, Cloudflare) Later.
+1. **Temporary link** (client approval): a hosted preview at `https://<slug>-<id>.zerocanvas.site`, optional password, expiry, `noindex`, client comments and an "Approve" button that notifies the owner.
+2. **Publish to Vercel:** connect Vercel (OAuth). If **GitHub is connected**, ZeroCanvas commits the generated project to the chosen repo/branch and the linked Vercel project deploys automatically; otherwise ZeroCanvas deploys files directly through the Vercel API. Shows deploy status, URL and logs. Other hosts (Netlify, Cloudflare) Later.
 
-**F21. GitHub.** Connect GitHub (GitHub App), create a new repo or pick an existing empty one, choose branch. Each publish is one commit with a generated message. Truframe never force-pushes. Code is one-way out of Truframe: changes made in GitHub are not pulled back, and the next publish overwrites generated files (Truframe warns if the branch has outside commits).
+**F21. GitHub.** Connect GitHub (GitHub App), create a new repo or pick an existing empty one, choose branch. Each publish is one commit with a generated message. ZeroCanvas never force-pushes. Code is one-way out of ZeroCanvas: changes made in GitHub are not pulled back, and the next publish overwrites generated files (ZeroCanvas warns if the branch has outside commits).
 
 **F22. Image export.** Export a selection, frame or whole page per breakpoint as **PNG, JPEG or WebP** at 1×/2×/3× with quality for JPEG/WebP.
 
@@ -148,7 +148,7 @@ Feature IDs are stable. Plan gating is defined in `docs/product/BILLING.md`; "Pr
 | Browsers | Editor: latest Chrome, Edge, Safari, Firefox (desktop). Viewing previews: all modern browsers incl. mobile |
 
 ## 8. Later (not v1)
-Teams and roles; realtime multiplayer cursors (data model supports it from day one); variable modes (dark mode); more interaction states (hover, focus, active, pressed) with transitions; CMS collections; forms backend; advanced animation (parallax and scroll-progress effects, page transitions, keyframe timeline, Lottie/Rive embeds, optional spring physics via Motion for Next.js); import existing Next.js/Astro repo; pull changes from GitHub; Netlify/Cloudflare publishing; custom domains on Truframe hosting; Figma import; localization; switch framework on an existing project.
+Teams and roles; realtime multiplayer cursors (data model supports it from day one); variable modes (dark mode); more interaction states (hover, focus, active, pressed) with transitions; CMS collections; forms backend; advanced animation (parallax and scroll-progress effects, page transitions, keyframe timeline, Lottie/Rive embeds, optional spring physics via Motion for Next.js); import existing Next.js/Astro repo; pull changes from GitHub; Netlify/Cloudflare publishing; custom domains on ZeroCanvas hosting; Figma import; localization; switch framework on an existing project.
 
 ## 9. Ideas adopted from Doop (clean-room, ideas only)
 | Idea | Use in v2 |
@@ -158,7 +158,7 @@ Teams and roles; realtime multiplayer cursors (data model supports it from day o
 | Scrub number fields, one history entry per gesture | Yes |
 | Command registry feeding shortcuts, palette, menus | Yes |
 | Tailwind v4 / Paper-style token naming | Yes, for Variables output |
-| Component main + instances + narrowest override | **Now yes** (v1 had skipped it): Truframe owns the model again |
+| Component main + instances + narrowest override | **Now yes** (v1 had skipped it): ZeroCanvas owns the model again |
 | Comments pinned to elements, activity, follow agent | Yes (comments v1, follow agent Later) |
 | Frame versions and approval | Yes in spirit: named versions + client Approve on temporary links |
 | MCP edit pattern: compact reads, structured edits, find-and-replace that must match once, screenshot to verify | Yes |

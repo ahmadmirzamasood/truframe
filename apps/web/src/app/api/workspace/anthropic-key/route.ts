@@ -1,4 +1,4 @@
-import { planForWorkspace } from "@truframe/billing";
+import { planForWorkspace } from "@zerocanvas/billing";
 import { z } from "zod";
 import {
   anthropicKeyStatus,

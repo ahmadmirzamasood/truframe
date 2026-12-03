@@ -3,10 +3,10 @@ import worker from "./index.ts";
 
 const env = { ROOM_TOKEN_SECRET: "x".repeat(40) } as unknown as Parameters<typeof worker.fetch>[1];
 
-describe("truframe-agent worker", () => {
+describe("zerocanvas-agent worker", () => {
   it("answers a health check", async () => {
     const res = await worker.fetch(new Request("http://agent/health"), env);
-    expect(await res.json()).toEqual({ worker: "truframe-agent", ok: true });
+    expect(await res.json()).toEqual({ worker: "zerocanvas-agent", ok: true });
   });
 
   it("refuses sockets without a valid room token", async () => {
@@ -16,7 +16,7 @@ describe("truframe-agent worker", () => {
       (await worker.fetch(new Request("http://agent/sessions/p1", { headers: upgrade }), env))
         .status,
     ).toBe(401);
-    const bad = { ...upgrade, "Sec-WebSocket-Protocol": "truframe.v1, abc.def" };
+    const bad = { ...upgrade, "Sec-WebSocket-Protocol": "zerocanvas.v1, abc.def" };
     expect(
       (await worker.fetch(new Request("http://agent/sessions/p1", { headers: bad }), env)).status,
     ).toBe(401);

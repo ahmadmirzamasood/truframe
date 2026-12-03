@@ -1,6 +1,6 @@
-import type { Rect } from "@truframe/layout";
-import { type Node, type ProjectDocument, templateDocument } from "@truframe/model";
-import { applyTransaction, type Op } from "@truframe/ops";
+import type { Rect } from "@zerocanvas/layout";
+import { type Node, type ProjectDocument, templateDocument } from "@zerocanvas/model";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
 import { describe, expect, it } from "vitest";
 import { addAutoLayoutOps, canAddAutoLayout, groupable, groupIntoStackOps } from "./auto-layout.ts";
 import { createNodes } from "./insert.ts";

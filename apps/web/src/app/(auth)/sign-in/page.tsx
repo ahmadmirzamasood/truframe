@@ -1,4 +1,4 @@
-import { enabledOAuthProviders, turnstileSiteKey } from "@truframe/auth";
+import { enabledOAuthProviders, turnstileSiteKey } from "@zerocanvas/auth";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { MagicLinkForm, OAuthButtons, PasswordSignInForm } from "@/components/auth/auth-forms";
@@ -6,7 +6,7 @@ import { safeNext } from "@/lib/safe-next";
 import { getServerContext } from "@/lib/server/context";
 import { getSession } from "@/lib/server/session";
 
-export const metadata: Metadata = { title: "Sign in · Truframe" };
+export const metadata: Metadata = { title: "Sign in · ZeroCanvas" };
 
 const NOTICES: Record<string, string> = {
   oauth:
@@ -27,7 +27,7 @@ export default async function SignInPage(props: {
       <div className="grid gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="text-sm text-muted-foreground">
-          New to Truframe?{" "}
+          New to ZeroCanvas?{" "}
           <a className="underline underline-offset-4" href="/sign-up">
             Create an account
           </a>

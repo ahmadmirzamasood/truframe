@@ -1,4 +1,4 @@
-import { duplicateProjectInput } from "@truframe/protocol";
+import { duplicateProjectInput } from "@zerocanvas/protocol";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { duplicateProject, toDto } from "@/lib/server/projects";
 

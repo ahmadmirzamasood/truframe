@@ -10,7 +10,7 @@ import { openNewProject } from "./helpers";
 const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"]`);
 const inspector = (page: Page) => page.getByRole("tabpanel", { name: "Inspect" });
 const doc = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __truframeDoc: () => unknown }).__truframeDoc());
+  page.evaluate(() => (window as unknown as { __zerocanvasDoc: () => unknown }).__zerocanvasDoc());
 
 async function selectDeep(page: Page, el: Locator) {
   const b = await el.boundingBox();
@@ -116,7 +116,7 @@ test("components: create, instances, main, variants, props, detach", async ({ pa
   await page.getByRole("tab", { name: "Components" }).click();
   await expect(panel.getByRole("listitem", { name: "Button" })).toContainText("1 instance");
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) {
     await page.getByRole("tab", { name: "Inspect" }).click();
     await selectDeep(page, links.first().locator("span"));

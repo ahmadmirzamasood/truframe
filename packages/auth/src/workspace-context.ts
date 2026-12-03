@@ -5,7 +5,7 @@ import {
   type Workspace,
   type WorkspaceRepos,
   workspacesRepo,
-} from "@truframe/db";
+} from "@zerocanvas/db";
 import { PERSONAL_WORKSPACE_NAME } from "./auth.ts";
 
 export type SessionUser = { id: string; email: string; name: string };

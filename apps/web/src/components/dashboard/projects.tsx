@@ -1,9 +1,9 @@
 "use client";
 
-import { TEMPLATES } from "@truframe/model";
-import type { FrameworkId, ProjectDto } from "@truframe/protocol";
-import { RESTORE_WINDOW_DAYS } from "@truframe/protocol";
-import { Button } from "@truframe/ui/components/button";
+import { TEMPLATES } from "@zerocanvas/model";
+import type { FrameworkId, ProjectDto } from "@zerocanvas/protocol";
+import { RESTORE_WINDOW_DAYS } from "@zerocanvas/protocol";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   Dialog,
   DialogClose,
@@ -12,9 +12,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@truframe/ui/components/dialog";
-import { Input } from "@truframe/ui/components/input";
-import { Label } from "@truframe/ui/components/label";
+} from "@zerocanvas/ui/components/dialog";
+import { Input } from "@zerocanvas/ui/components/input";
+import { Label } from "@zerocanvas/ui/components/label";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
@@ -78,7 +78,7 @@ function RenameDialog({
         <form onSubmit={onSubmit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Rename project</DialogTitle>
-            <DialogDescription>The name is only shown in Truframe.</DialogDescription>
+            <DialogDescription>The name is only shown in ZeroCanvas.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-1.5">
             <Label htmlFor={`rename-${project.id}`}>Name</Label>

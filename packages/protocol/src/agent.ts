@@ -1,6 +1,6 @@
 /**
  * AgentSession wire protocol (ARCHITECTURE §9). The editor opens a WebSocket to the agent
- * worker with the same room token it uses for ProjectRoom (`["truframe.v1", token]`), so the
+ * worker with the same room token it uses for ProjectRoom (`["zerocanvas.v1", token]`), so the
  * agent acts with exactly the user's rights on exactly that project.
  */
 import { z } from "zod";

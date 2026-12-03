@@ -1,9 +1,9 @@
-// Not part of the suite: run with TRUFRAME_SCREENSHOTS=<dir> to save PR screenshots.
+// Not part of the suite: run with ZEROCANVAS_SCREENSHOTS=<dir> to save PR screenshots.
 import { expect, test } from "@playwright/test";
 import { openDialog, openNewProject, ownClientIp, signInWithMock, unique } from "./helpers";
 
-const dir = process.env.TRUFRAME_SCREENSHOTS;
-test.skip(!dir, "set TRUFRAME_SCREENSHOTS to a folder to capture screenshots");
+const dir = process.env.ZEROCANVAS_SCREENSHOTS;
+test.skip(!dir, "set ZEROCANVAS_SCREENSHOTS to a folder to capture screenshots");
 
 test("capture auth and dashboard screens", async ({ page, context }) => {
   await ownClientIp(context);

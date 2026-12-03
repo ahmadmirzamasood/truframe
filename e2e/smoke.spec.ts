@@ -5,7 +5,7 @@ test("home page renders with app styles", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Design websites visually. Get real code.",
   );
-  // The shadcn button proves Tailwind + @truframe/ui styles are compiled into the app.
+  // The shadcn button proves Tailwind + @zerocanvas/ui styles are compiled into the app.
   const cta = page.getByRole("link", { name: "Check platform status" });
   await expect(cta).toHaveAttribute("data-slot", "button");
   await expect(cta).toHaveCSS("display", "inline-flex");

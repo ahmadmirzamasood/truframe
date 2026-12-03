@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/model",
+  "name": "@zerocanvas/model",
   "version": "0.0.0",
   "private": true,
   "description": "Design document schema (zod), integrity checks, defaults and templates",
@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@truframe/protocol": "workspace:*"
+    "@zerocanvas/protocol": "workspace:*"
   },
   "dependencies": {
     "zod": "4.6.7"

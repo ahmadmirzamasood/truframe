@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/worker-realtime",
+  "name": "@zerocanvas/worker-realtime",
   "version": "0.0.0",
   "private": true,
   "description": "ProjectRoom Durable Object: doc sync, revisions",
@@ -11,15 +11,15 @@
     "cf-typegen": "wrangler types"
   },
   "devDependencies": {
-    "@truframe/ops": "workspace:*",
+    "@zerocanvas/ops": "workspace:*",
     "wrangler": "4.166.0"
   },
   "dependencies": {
-    "@truframe/billing": "workspace:*",
-    "@truframe/crdt": "workspace:*",
-    "@truframe/db": "workspace:*",
-    "@truframe/model": "workspace:*",
-    "@truframe/protocol": "workspace:*",
+    "@zerocanvas/billing": "workspace:*",
+    "@zerocanvas/crdt": "workspace:*",
+    "@zerocanvas/db": "workspace:*",
+    "@zerocanvas/model": "workspace:*",
+    "@zerocanvas/protocol": "workspace:*",
     "loro-crdt": "1.18.0"
   }
 }

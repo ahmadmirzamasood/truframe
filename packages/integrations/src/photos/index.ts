@@ -29,7 +29,7 @@ export type PhotoSource = {
 };
 
 /** Unsplash's `utm_source` (API guidelines: links back to Unsplash carry referral params). */
-export const UNSPLASH_APP = "truframe";
+export const UNSPLASH_APP = "zerocanvas";
 const referral = (url: string) =>
   `${url}${url.includes("?") ? "&" : "?"}utm_source=${UNSPLASH_APP}&utm_medium=referral`;
 export const UNSPLASH_HOME = referral("https://unsplash.com/");
@@ -116,7 +116,7 @@ export const samplePhotos: PhotoSource = {
       width: 1200,
       height: 800,
       thumbUrl: `data:image/svg+xml,${encodeURIComponent(sampleSvg(from, to))}`,
-      author: "Truframe samples",
+      author: "ZeroCanvas samples",
       authorUrl: referral("https://unsplash.com/"),
       sourceUrl: UNSPLASH_HOME,
     }));

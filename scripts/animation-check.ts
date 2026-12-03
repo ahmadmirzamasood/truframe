@@ -28,7 +28,7 @@ const { values } = parseArgs({
     browsers: { type: "string", default: "chromium,firefox,webkit" },
     frameworks: { type: "string", default: "nextjs,astro" },
     out: { type: "string", default: join(repo, "animation-report") },
-    work: { type: "string", default: join(tmpdir(), "truframe-animation-check") },
+    work: { type: "string", default: join(tmpdir(), "zerocanvas-animation-check") },
     "skip-build": { type: "boolean", default: false },
     "no-lighthouse": { type: "boolean", default: false },
   },

@@ -17,10 +17,10 @@ import {
   type ToolContext,
   toolJsonSchema,
   untrusted,
-} from "@truframe/agent-tools";
-import type { ProjectDocument } from "@truframe/model";
-import { applyTransaction, type Op, type OpLimits } from "@truframe/ops";
-import type { AgentServerMessage, AgentTurnStatus } from "@truframe/protocol";
+} from "@zerocanvas/agent-tools";
+import type { ProjectDocument } from "@zerocanvas/model";
+import { applyTransaction, type Op, type OpLimits } from "@zerocanvas/ops";
+import type { AgentServerMessage, AgentTurnStatus } from "@zerocanvas/protocol";
 import type { ContentBlock, Message, ModelProvider, ToolSpec } from "./provider.ts";
 
 export type TurnBudget = {
@@ -179,7 +179,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
           type: "tool_result",
           tool_use_id: use.id,
           is_error: true,
-          content: `There is no tool named "${use.name}". Only the listed Truframe tools exist.`,
+          content: `There is no tool named "${use.name}". Only the listed ZeroCanvas tools exist.`,
         });
         continue;
       }

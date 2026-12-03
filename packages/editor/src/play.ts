@@ -4,8 +4,8 @@
  * In view layers play as if they had just scrolled in, and loops run twice. The frame's
  * stylesheet already holds the site's `animations.css` and each element's `--tf-*` values.
  */
-import type { NodeAnimation } from "@truframe/compiler-wasm";
-import { childrenOf, type ProjectDocument } from "@truframe/model";
+import type { NodeAnimation } from "@zerocanvas/compiler-wasm";
+import { childrenOf, type ProjectDocument } from "@zerocanvas/model";
 
 /** The elements Play animates for `ids`: each animated layer, or its staggered children. */
 export function playTargets(

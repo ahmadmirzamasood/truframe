@@ -27,7 +27,7 @@ async function keyFrom(secret: string) {
       name: "HKDF",
       hash: "SHA-256",
       salt: new Uint8Array(32),
-      info: enc.encode("truframe integrations v1"),
+      info: enc.encode("zerocanvas integrations v1"),
     },
     base,
     { name: "AES-GCM", length: 256 },

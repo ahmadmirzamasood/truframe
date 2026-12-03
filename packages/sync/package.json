@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/sync",
+  "name": "@zerocanvas/sync",
   "version": "0.0.0",
   "private": true,
   "description": "Editor document store: Loro replica, offline cache, reconnect sync, per-user undo/redo",
@@ -11,10 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@truframe/crdt": "workspace:*",
-    "@truframe/model": "workspace:*",
-    "@truframe/ops": "workspace:*",
-    "@truframe/protocol": "workspace:*",
+    "@zerocanvas/crdt": "workspace:*",
+    "@zerocanvas/model": "workspace:*",
+    "@zerocanvas/ops": "workspace:*",
+    "@zerocanvas/protocol": "workspace:*",
     "loro-crdt": "1.18.0"
   }
 }

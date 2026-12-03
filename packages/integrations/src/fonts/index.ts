@@ -108,7 +108,7 @@ export function googleFonts(fetcher: typeof fetch = fetch): FontProxy {
 /** Local development and tests: no network; the canvas falls back to system fonts. */
 export const localFonts: FontProxy = {
   async css(families) {
-    return `/* Web fonts are off locally (TRUFRAME_INTEGRATIONS_MOCK): ${families.join(", ")} */\n`;
+    return `/* Web fonts are off locally (ZEROCANVAS_INTEGRATIONS_MOCK): ${families.join(", ")} */\n`;
   },
   async file() {
     return null;

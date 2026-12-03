@@ -3,19 +3,19 @@ import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 // `pnpm dev` serves the web app on 3000 (see docs/runbooks/cloudflare-setup.md).
-const baseURL = process.env.TRUFRAME_E2E_BASE_URL ?? "http://localhost:3000";
+const baseURL = process.env.ZEROCANVAS_E2E_BASE_URL ?? "http://localhost:3000";
 // The realtime worker (8787). Override when that port is taken locally; the web app's
-// TRUFRAME_REALTIME_URL must point at the same place.
-const realtimeURL = process.env.TRUFRAME_E2E_REALTIME_URL ?? "http://127.0.0.1:8787";
+// ZEROCANVAS_REALTIME_URL must point at the same place.
+const realtimeURL = process.env.ZEROCANVAS_E2E_REALTIME_URL ?? "http://127.0.0.1:8787";
 // The sites worker (8791): the usercontent origin Preview frames. The web app's
-// TRUFRAME_USERCONTENT_URL must point at the same place.
-const usercontentURL = process.env.TRUFRAME_E2E_USERCONTENT_URL ?? "http://127.0.0.1:8791";
-// The agent worker (8788, P7-4). The web app's TRUFRAME_AGENT_URL must point at the same place.
-const agentURL = process.env.TRUFRAME_E2E_AGENT_URL ?? "http://127.0.0.1:8788";
-// The MCP worker (8789, P7-6). The web app's TRUFRAME_MCP_URL must point at the same place.
-const mcpURL = process.env.TRUFRAME_E2E_MCP_URL ?? "http://127.0.0.1:8789";
+// ZEROCANVAS_USERCONTENT_URL must point at the same place.
+const usercontentURL = process.env.ZEROCANVAS_E2E_USERCONTENT_URL ?? "http://127.0.0.1:8791";
+// The agent worker (8788, P7-4). The web app's ZEROCANVAS_AGENT_URL must point at the same place.
+const agentURL = process.env.ZEROCANVAS_E2E_AGENT_URL ?? "http://127.0.0.1:8788";
+// The MCP worker (8789, P7-6). The web app's ZEROCANVAS_MCP_URL must point at the same place.
+const mcpURL = process.env.ZEROCANVAS_E2E_MCP_URL ?? "http://127.0.0.1:8789";
 // Realtime, agent and MCP share a dev registry: the agent calls ProjectRoom over a DO binding.
-const roomsRegistry = join(tmpdir(), "truframe-e2e-wrangler-registry");
+const roomsRegistry = join(tmpdir(), "zerocanvas-e2e-wrangler-registry");
 
 export default defineConfig({
   testDir: "e2e",
@@ -29,7 +29,7 @@ export default defineConfig({
   use: { baseURL, trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // Against a deployed URL (staging smoke) no local server is started.
-  webServer: process.env.TRUFRAME_E2E_BASE_URL
+  webServer: process.env.ZEROCANVAS_E2E_BASE_URL
     ? undefined
     : [
         {
@@ -37,7 +37,7 @@ export default defineConfig({
           // needed (the health check runs without those workers), and with every worker's
           // `wrangler dev` running, next dev on Windows keeps full-reloading pages
           // (see docs/project/MEMORY.md).
-          command: "pnpm --filter @truframe/web dev",
+          command: "pnpm --filter @zerocanvas/web dev",
           url: `${baseURL}/api/health`,
           reuseExistingServer: !process.env.CI,
           // Show dev server logs so a worker that fails to start is diagnosable in CI.
@@ -48,7 +48,7 @@ export default defineConfig({
           // The realtime worker (ProjectRoom) for editor sync tests. It gets its own dev registry:
           // the web app never calls the DO itself (browsers connect to the worker), and on
           // Windows a shared registry made next dev full-reload much more often.
-          command: "pnpm --filter @truframe/worker-realtime dev",
+          command: "pnpm --filter @zerocanvas/worker-realtime dev",
           env: { WRANGLER_REGISTRY_PATH: roomsRegistry },
           url: `${realtimeURL}/health`,
           reuseExistingServer: !process.env.CI,
@@ -56,8 +56,8 @@ export default defineConfig({
           timeout: 180_000,
         },
         {
-          // The agent worker (AgentSession) with the local mock model (TRUFRAME_AGENT_MOCK=1).
-          command: "pnpm --filter @truframe/worker-agent dev",
+          // The agent worker (AgentSession) with the local mock model (ZEROCANVAS_AGENT_MOCK=1).
+          command: "pnpm --filter @zerocanvas/worker-agent dev",
           env: { WRANGLER_REGISTRY_PATH: roomsRegistry },
           url: `${agentURL}/health`,
           reuseExistingServer: !process.env.CI,
@@ -66,7 +66,7 @@ export default defineConfig({
         },
         {
           // The MCP worker (OAuth + MCP); it calls the agent's AgentTools over a service binding.
-          command: "pnpm --filter @truframe/worker-mcp dev",
+          command: "pnpm --filter @zerocanvas/worker-mcp dev",
           env: { WRANGLER_REGISTRY_PATH: roomsRegistry },
           url: `${mcpURL}/health`,
           reuseExistingServer: !process.env.CI,
@@ -75,8 +75,8 @@ export default defineConfig({
         },
         {
           // The usercontent origin for Preview (P5-7): a static shell, no bindings needed.
-          command: "pnpm --filter @truframe/worker-sites dev",
-          env: { WRANGLER_REGISTRY_PATH: join(tmpdir(), "truframe-e2e-wrangler-registry-sites") },
+          command: "pnpm --filter @zerocanvas/worker-sites dev",
+          env: { WRANGLER_REGISTRY_PATH: join(tmpdir(), "zerocanvas-e2e-wrangler-registry-sites") },
           url: `${usercontentURL}/health`,
           reuseExistingServer: !process.env.CI,
           stdout: "pipe",

@@ -14,8 +14,8 @@ import {
   type StyleOverride,
   type Variable,
   varRefsInProps,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 
 export type VariableType = Variable["type"];
 export type FontValue = Extract<Variable, { type: "font" }>["value"]["desktop"];

@@ -16,8 +16,8 @@ const run = (args: string[]) =>
   execFileSync("pnpm", args, { stdio: "inherit", shell: process.platform === "win32" });
 
 for (const worker of ORDER) {
-  console.log(`\n▶ deploying truframe-${worker}-${env}`);
-  run(["--filter", `@truframe/worker-${worker}`, "exec", "wrangler", "deploy", "--env", env]);
+  console.log(`\n▶ deploying zerocanvas-${worker}-${env}`);
+  run(["--filter", `@zerocanvas/worker-${worker}`, "exec", "wrangler", "deploy", "--env", env]);
 }
-console.log(`\n▶ deploying truframe-web-${env}`);
-run(["--filter", "@truframe/web", `deploy:${env}`]);
+console.log(`\n▶ deploying zerocanvas-web-${env}`);
+run(["--filter", "@zerocanvas/web", `deploy:${env}`]);

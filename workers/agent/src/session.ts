@@ -4,18 +4,18 @@
  * turn to ProjectRoom as one transaction and keeps the inverses for "undo turn".
  */
 import { DurableObject } from "cloudflare:workers";
-import { PLANS } from "@truframe/billing";
-import { createDb, forWorkspace } from "@truframe/db";
-import { openSecret } from "@truframe/integrations";
-import type { ProjectDocument } from "@truframe/model";
-import { applyTransaction, type Op } from "@truframe/ops";
+import { PLANS } from "@zerocanvas/billing";
+import { createDb, forWorkspace } from "@zerocanvas/db";
+import { openSecret } from "@zerocanvas/integrations";
+import type { ProjectDocument } from "@zerocanvas/model";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
 import {
   type AgentChatItem,
   type AgentServerMessage,
   agentClientMessageSchema,
   ROOM_PROTOCOL,
   type RoomClaims,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 import { DEFAULT_MODEL_CALL_BUDGET, DEFAULT_OP_BUDGET, runTurn } from "./loop.ts";
 import { creditMeter, ownKeyMeter } from "./meter.ts";
 import { MockProvider } from "./mock-provider.ts";
@@ -29,7 +29,7 @@ import {
 } from "./provider.ts";
 import { resolveSkills, skillsPrompt } from "./skills.ts";
 
-export const CLAIMS_HEADER = "x-truframe-agent-claims";
+export const CLAIMS_HEADER = "x-zerocanvas-agent-claims";
 const MAX_MESSAGE_BYTES = 64 * 1024;
 const UNDO_DEPTH = 10;
 /** Older turns are dropped from the model's context past this size (characters of JSON). */
@@ -123,7 +123,8 @@ export class AgentSession extends DurableObject<Env> {
 
   private async provider(claims: RoomClaims): Promise<ModelProvider | string> {
     const env = this.env as Env & AgentSecrets;
-    if (env.TRUFRAME_ENV === "local" && env.TRUFRAME_AGENT_MOCK === "1") return new MockProvider();
+    if (env.ZEROCANVAS_ENV === "local" && env.ZEROCANVAS_AGENT_MOCK === "1")
+      return new MockProvider();
     if (PLANS[claims.plan].features.byoAnthropicKey && env.INTEGRATIONS_KEY) {
       const row = await forWorkspace(createDb(env.DB), claims.ws).integrations.get("anthropic");
       const key = row
@@ -294,7 +295,7 @@ export type AgentSecrets = {
   ROOM_TOKEN_SECRET: string;
   INTEGRATIONS_KEY?: string;
   ANTHROPIC_API_KEY?: string;
-  TRUFRAME_AGENT_MOCK?: string;
+  ZEROCANVAS_AGENT_MOCK?: string;
 };
 
 /** Drops the oldest whole turns (each starts with a plain-text user message) past the cap. */

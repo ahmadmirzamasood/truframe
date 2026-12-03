@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { type ProjectDocument, parseDocument } from "@truframe/model";
+import { type ProjectDocument, parseDocument } from "@zerocanvas/model";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { cascadeFor, DEFAULT_SANS, fontSlug, frameStylesheet, parseTokens } from "./css.ts";

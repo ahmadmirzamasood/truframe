@@ -1,7 +1,7 @@
 /**
  * P5-5: Pickers. Web fonts from the catalog with only their weights, and the canvas loads
  * them through the app; icons searched through the proxy and drawn inline; stock photos copied
- * into the project's assets (sample photos locally: no Unsplash key, TRUFRAME_INTEGRATIONS_MOCK).
+ * into the project's assets (sample photos locally: no Unsplash key, ZEROCANVAS_INTEGRATIONS_MOCK).
  */
 import { expect, test } from "@playwright/test";
 import { openNewProject, ownClientIp, signInWithMock, unique } from "./helpers";
@@ -63,6 +63,6 @@ test("pickers: fonts, icons and photos", async ({ page, context, browser }) => {
   expect(imported.status()).toBe(404);
   await other.close();
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/pickers.png` });
 });

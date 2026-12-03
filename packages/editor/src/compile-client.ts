@@ -8,8 +8,8 @@
  * Replies come back in order and each carries a diff against the worker's previous files
  * for that channel, so every successful reply is applied, even when a newer one is queued.
  */
-import type { CompileOutput } from "@truframe/compiler-wasm";
-import type { ProjectDocument } from "@truframe/model";
+import type { CompileOutput } from "@zerocanvas/compiler-wasm";
+import type { ProjectDocument } from "@zerocanvas/model";
 import { applyDiff, type CompileReply, type CompileRequest } from "./compile-diff.ts";
 
 export type ChannelResult =

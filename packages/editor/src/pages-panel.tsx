@@ -5,9 +5,9 @@
  * rename, reorder (drag), duplicate, delete, set the home page, and page settings (slug and
  * SEO). Each action is one transaction.
  */
-import type { Page, ProjectDocument } from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import { Button } from "@truframe/ui/components/button";
+import type { Page, ProjectDocument } from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -15,17 +15,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@truframe/ui/components/dialog";
+} from "@zerocanvas/ui/components/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@truframe/ui/components/dropdown-menu";
-import { Input } from "@truframe/ui/components/input";
-import { Label } from "@truframe/ui/components/label";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/ui/components/dropdown-menu";
+import { Input } from "@zerocanvas/ui/components/input";
+import { Label } from "@zerocanvas/ui/components/label";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   FileIcon,
   FilePlusIcon,

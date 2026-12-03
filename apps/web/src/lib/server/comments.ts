@@ -1,6 +1,6 @@
 import "server-only";
-import type { CommentRow, CommentThread, Member, WorkspaceRepos } from "@truframe/db";
-import { type EmailMessage, renderCommentEmail } from "@truframe/emails";
+import type { CommentRow, CommentThread, Member, WorkspaceRepos } from "@zerocanvas/db";
+import { type EmailMessage, renderCommentEmail } from "@zerocanvas/emails";
 import type {
   CommentMember,
   CommentThreadView,
@@ -8,7 +8,7 @@ import type {
   commentEditInput,
   commentReplyInput,
   newCommentThreadInput,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 import type { z } from "zod";
 import { ApiFailure, notFound } from "./api";
 

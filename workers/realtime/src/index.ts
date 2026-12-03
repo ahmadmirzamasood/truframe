@@ -1,7 +1,7 @@
-import { roomTokenFromProtocols, verifyRoomToken } from "@truframe/protocol";
+import { roomTokenFromProtocols, verifyRoomToken } from "@zerocanvas/protocol";
 import { CLAIMS_HEADER, ProjectRoom } from "./room.ts";
 
-const workerName = "truframe-realtime" as const;
+const workerName = "zerocanvas-realtime" as const;
 
 export { ProjectRoom };
 

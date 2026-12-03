@@ -1,4 +1,4 @@
-// Truframe mcp: Cloudflare config for dev (top level, Miniflare), staging and production.
+// ZeroCanvas mcp: Cloudflare config for dev (top level, Miniflare), staging and production.
 // Bindings are not inherited by environments in wrangler, so each env repeats them.
 // Resource IDs are omitted: `wrangler dev` simulates everything locally, and the first deploy of
 // each env provisions/links resources (see docs/runbooks/cloudflare-setup.md). Commit the IDs
@@ -8,7 +8,7 @@
 // and tokens in OAUTH_KV). Tool calls go to the agent worker's `AgentTools` entrypoint.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "truframe-mcp-dev",
+  "name": "zerocanvas-mcp-dev",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   // global_fetch_strictly_public: Client ID Metadata Documents are fetched from public URLs only.
@@ -21,14 +21,14 @@
     "inspector_port": 9232
   },
   "vars": {
-    "TRUFRAME_ENV": "local",
-    "TRUFRAME_APP_URL": "http://localhost:3000",
-    "TRUFRAME_MCP_URL": "http://127.0.0.1:8789"
+    "ZEROCANVAS_ENV": "local",
+    "ZEROCANVAS_APP_URL": "http://localhost:3000",
+    "ZEROCANVAS_MCP_URL": "http://127.0.0.1:8789"
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "truframe-dev",
+      "database_name": "zerocanvas-dev",
       "migrations_dir": "../../packages/db/migrations"
     }
   ],
@@ -40,22 +40,22 @@
   "services": [
     {
       "binding": "AGENT",
-      "service": "truframe-agent-dev",
+      "service": "zerocanvas-agent-dev",
       "entrypoint": "AgentTools"
     }
   ],
   "env": {
     "staging": {
-      "name": "truframe-mcp-staging",
+      "name": "zerocanvas-mcp-staging",
       "vars": {
-        "TRUFRAME_ENV": "staging",
-        "TRUFRAME_APP_URL": "https://staging.truframe.com",
-        "TRUFRAME_MCP_URL": "https://mcp.staging.truframe.com"
+        "ZEROCANVAS_ENV": "staging",
+        "ZEROCANVAS_APP_URL": "https://staging.zerocanvas.com",
+        "ZEROCANVAS_MCP_URL": "https://mcp.staging.zerocanvas.com"
       },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "truframe-staging",
+          "database_name": "zerocanvas-staging",
           "migrations_dir": "../../packages/db/migrations"
         }
       ],
@@ -67,22 +67,22 @@
       "services": [
         {
           "binding": "AGENT",
-          "service": "truframe-agent-staging",
+          "service": "zerocanvas-agent-staging",
           "entrypoint": "AgentTools"
         }
       ]
     },
     "production": {
-      "name": "truframe-mcp-production",
+      "name": "zerocanvas-mcp-production",
       "vars": {
-        "TRUFRAME_ENV": "production",
-        "TRUFRAME_APP_URL": "https://app.truframe.com",
-        "TRUFRAME_MCP_URL": "https://mcp.truframe.com"
+        "ZEROCANVAS_ENV": "production",
+        "ZEROCANVAS_APP_URL": "https://app.zerocanvas.com",
+        "ZEROCANVAS_MCP_URL": "https://mcp.zerocanvas.com"
       },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "truframe-production",
+          "database_name": "zerocanvas-production",
           "migrations_dir": "../../packages/db/migrations"
         }
       ],
@@ -94,7 +94,7 @@
       "services": [
         {
           "binding": "AGENT",
-          "service": "truframe-agent-production",
+          "service": "zerocanvas-agent-production",
           "entrypoint": "AgentTools"
         }
       ]

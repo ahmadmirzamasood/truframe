@@ -1,7 +1,7 @@
 import "server-only";
-import { limitFor, PLANS, type PlanId } from "@truframe/billing";
-import type { Revision, WorkspaceRepos } from "@truframe/db";
-import type { HistoryLimits, RevisionView } from "@truframe/protocol";
+import { limitFor, PLANS, type PlanId } from "@zerocanvas/billing";
+import type { Revision, WorkspaceRepos } from "@zerocanvas/db";
+import type { HistoryLimits, RevisionView } from "@zerocanvas/protocol";
 import { ApiFailure, notFound } from "./api";
 
 /**

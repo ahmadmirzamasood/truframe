@@ -1,5 +1,5 @@
-import { uuidv7 } from "@truframe/db";
-import { importPhotoInput } from "@truframe/protocol";
+import { uuidv7 } from "@zerocanvas/db";
+import { importPhotoInput } from "@zerocanvas/protocol";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { getServerContext } from "@/lib/server/context";
 import { importPhoto } from "@/lib/server/pickers";

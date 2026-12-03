@@ -15,7 +15,7 @@ const optional = z
  */
 export const authEnvSchema = z
   .object({
-    TRUFRAME_ENV: z.enum(["local", "staging", "production"]).default("local"),
+    ZEROCANVAS_ENV: z.enum(["local", "staging", "production"]).default("local"),
     BETTER_AUTH_URL: z.url(),
     BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
     GOOGLE_CLIENT_ID: optional,
@@ -27,12 +27,12 @@ export const authEnvSchema = z
     RESEND_API_KEY: optional,
     EMAIL_FROM: optional,
     /** `1` replaces Google and GitHub with a local mock provider (e2e). Local only. */
-    TRUFRAME_OAUTH_MOCK: optional,
+    ZEROCANVAS_OAUTH_MOCK: optional,
   })
   .superRefine((env, ctx) => {
-    const deployed = env.TRUFRAME_ENV !== "local";
-    if (deployed && env.TRUFRAME_OAUTH_MOCK === "1") {
-      ctx.addIssue({ code: "custom", message: "TRUFRAME_OAUTH_MOCK is only allowed locally" });
+    const deployed = env.ZEROCANVAS_ENV !== "local";
+    if (deployed && env.ZEROCANVAS_OAUTH_MOCK === "1") {
+      ctx.addIssue({ code: "custom", message: "ZEROCANVAS_OAUTH_MOCK is only allowed locally" });
     }
     if (deployed && !env.BETTER_AUTH_URL.startsWith("https://")) {
       ctx.addIssue({ code: "custom", message: "BETTER_AUTH_URL must be https outside local" });
@@ -79,7 +79,7 @@ export type OAuthProviderId = "google" | "github";
 
 /** Providers the sign-in page should offer (configured or mocked). */
 export function enabledOAuthProviders(env: AuthEnv): OAuthProviderId[] {
-  if (env.TRUFRAME_OAUTH_MOCK === "1") return ["google", "github"];
+  if (env.ZEROCANVAS_OAUTH_MOCK === "1") return ["google", "github"];
   const out: OAuthProviderId[] = [];
   if (env.GOOGLE_CLIENT_ID) out.push("google");
   if (env.GITHUB_CLIENT_ID) out.push("github");

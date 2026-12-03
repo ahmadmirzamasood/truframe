@@ -1,4 +1,4 @@
-import type { ApiError, CreateProjectInput, ProjectDto } from "@truframe/protocol";
+import type { ApiError, CreateProjectInput, ProjectDto } from "@zerocanvas/protocol";
 
 export class ApiRequestError extends Error {
   constructor(
@@ -19,7 +19,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiRequestError("NETWORK", "We couldn't reach Truframe. Check your connection.", 0);
+    throw new ApiRequestError("NETWORK", "We couldn't reach ZeroCanvas. Check your connection.", 0);
   }
   const data = (await res.json().catch(() => null)) as (T & Partial<ApiError>) | null;
   if (!res.ok) {

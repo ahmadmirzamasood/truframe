@@ -45,7 +45,7 @@ const template = join(
   "templates",
   framework === "nextjs" ? "next" : "astro",
 );
-const work = values.dir ?? join(tmpdir(), `truframe-fixtures-${framework}`);
+const work = values.dir ?? join(tmpdir(), `zerocanvas-fixtures-${framework}`);
 const only = values.only?.split(",").filter(Boolean);
 
 // 1×1 images, valid enough for image tooling to read dimensions.

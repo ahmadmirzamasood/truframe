@@ -1,5 +1,5 @@
-import { authAdapterSchema, authUsersRepo, type Db, uuidv7, workspacesRepo } from "@truframe/db";
-import { type AuthEmail, type EmailSender, renderAuthEmail } from "@truframe/emails";
+import { authAdapterSchema, authUsersRepo, type Db, uuidv7, workspacesRepo } from "@zerocanvas/db";
+import { type AuthEmail, type EmailSender, renderAuthEmail } from "@zerocanvas/emails";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
@@ -36,7 +36,7 @@ export const AUTH_RATE_LIMITS = {
 export function createAuth(options: CreateAuthOptions) {
   const { db, env } = options;
   const users = authUsersRepo(db);
-  const local = env.TRUFRAME_ENV === "local";
+  const local = env.ZEROCANVAS_ENV === "local";
 
   const send = async (email: AuthEmail) => {
     const job = renderAuthEmail(email).then((m) => options.email.send(m));
@@ -62,7 +62,7 @@ export function createAuth(options: CreateAuthOptions) {
           }),
         ]
       : []),
-    ...(env.TRUFRAME_OAUTH_MOCK === "1"
+    ...(env.ZEROCANVAS_OAUTH_MOCK === "1"
       ? [genericOAuth({ config: mockOAuthConfig(env.BETTER_AUTH_URL) })]
       : []),
     // Must stay last: applies Set-Cookie from server actions.
@@ -70,7 +70,7 @@ export function createAuth(options: CreateAuthOptions) {
   ];
 
   return betterAuth({
-    appName: "Truframe",
+    appName: "ZeroCanvas",
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.BETTER_AUTH_URL],
@@ -91,7 +91,7 @@ export function createAuth(options: CreateAuthOptions) {
         send({ kind: "verify-email", to: user.email, url }),
     },
     socialProviders:
-      env.TRUFRAME_OAUTH_MOCK === "1"
+      env.ZEROCANVAS_OAUTH_MOCK === "1"
         ? {}
         : {
             ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET

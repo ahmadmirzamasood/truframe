@@ -1,7 +1,7 @@
 /**
  * The model behind the agent. `AnthropicProvider` streams from the Messages API with the
  * Anthropic TypeScript SDK; `ScriptedProvider` replays canned responses (tests, evals and
- * `TRUFRAME_AGENT_MOCK=1` local dev), so nothing in CI ever calls a real model.
+ * `ZEROCANVAS_AGENT_MOCK=1` local dev), so nothing in CI ever calls a real model.
  */
 import Anthropic from "@anthropic-ai/sdk";
 

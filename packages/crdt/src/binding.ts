@@ -23,14 +23,14 @@ import {
   type Node,
   type Page,
   type ProjectDocument,
-} from "@truframe/model";
+} from "@zerocanvas/model";
 import {
   type ApplyResult,
   applyTransaction,
   NULLABLE_NODE_FIELDS,
   type Op,
   type OpLimits,
-} from "@truframe/ops";
+} from "@zerocanvas/ops";
 import type { LoroDoc, LoroMap, LoroMovableList, LoroTree, LoroTreeNode, TreeID } from "loro-crdt";
 
 type Json = Record<string, unknown>;

@@ -361,8 +361,8 @@ export function kitchenSink(): ProjectDocument {
     credit: {
       source: "unsplash",
       author: "Ada Example",
-      authorUrl: "https://unsplash.com/@ada?utm_source=truframe&utm_medium=referral",
-      sourceUrl: "https://unsplash.com/?utm_source=truframe&utm_medium=referral",
+      authorUrl: "https://unsplash.com/@ada?utm_source=zerocanvas&utm_medium=referral",
+      sourceUrl: "https://unsplash.com/?utm_source=zerocanvas&utm_medium=referral",
     },
   };
   return doc;

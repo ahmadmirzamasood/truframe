@@ -1,9 +1,9 @@
 /**
  * What the editor needs from the app that hosts it. The app owns the document store
- * (`@truframe/sync` in apps/web); the editor only reads the document and sends ops.
+ * (`@zerocanvas/sync` in apps/web); the editor only reads the document and sends ops.
  */
-import type { Asset, IconSvg, ProjectDocument } from "@truframe/model";
-import type { Op } from "@truframe/ops";
+import type { Asset, IconSvg, ProjectDocument } from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import type {
   CommentAnchor,
   CommentMember,
@@ -11,7 +11,7 @@ import type {
   CommentView,
   HistoryLimits,
   RevisionView,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 
 export type SyncSummary = {
   status: "loading" | "connecting" | "online" | "offline";
@@ -173,6 +173,6 @@ export type CodeAccess = { copy: boolean; export: boolean; githubPush: boolean }
 
 /** Preview renders in a sandboxed iframe on the usercontent origin (P5-7). */
 export type PreviewHost = {
-  /** The usercontent origin, e.g. `https://usercontent.truframe.site`. */
+  /** The usercontent origin, e.g. `https://usercontent.zerocanvas.site`. */
   origin: string;
 };

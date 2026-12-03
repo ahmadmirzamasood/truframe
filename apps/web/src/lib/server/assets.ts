@@ -10,9 +10,9 @@ import "server-only";
  * 3. `serveFile`: files are served only to members of the project's workspace, with the
  *    sniffed type, `nosniff` and a sandbox CSP, so even an SVG can't run script if opened.
  */
-import type { WorkspaceContext } from "@truframe/auth";
-import { limitFor, planForWorkspace } from "@truframe/billing";
-import { type AssetRow, forWorkspace } from "@truframe/db";
+import type { WorkspaceContext } from "@zerocanvas/auth";
+import { limitFor, planForWorkspace } from "@zerocanvas/billing";
+import { type AssetRow, forWorkspace } from "@zerocanvas/db";
 import {
   cloudflareImages,
   type ImagesBinding,
@@ -21,15 +21,15 @@ import {
   sanitizeSvg,
   sniffUpload,
   variantWidth,
-} from "@truframe/integrations";
-import type { Asset } from "@truframe/model";
+} from "@zerocanvas/integrations";
+import type { Asset } from "@zerocanvas/model";
 import {
   type AssetUsageDto,
   type CreateUploadInput,
   signUploadToken,
   type UploadTicket,
   verifyUploadToken,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 import { ApiFailure, notFound } from "./api";
 import type { ServerContext } from "./context";
 import { parseProjectId } from "./projects";
@@ -49,7 +49,7 @@ function limits(ctx: { workspace: { id: string } }) {
 const size = (n: number) =>
   n >= MB ? `${Math.round((n / MB) * 10) / 10} MB` : `${Math.ceil(n / 1024)} KB`;
 
-/** Upload URLs are signed with a key derived from the auth secret (`@truframe/protocol`). */
+/** Upload URLs are signed with a key derived from the auth secret (`@zerocanvas/protocol`). */
 function uploadSecret(server: ServerContext): string {
   return server.authEnv.BETTER_AUTH_SECRET;
 }

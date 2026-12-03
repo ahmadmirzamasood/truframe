@@ -1,11 +1,11 @@
 /**
- * What a Truframe tool is, shared by AgentSession and the MCP Worker (ARCHITECTURE §9).
+ * What a ZeroCanvas tool is, shared by AgentSession and the MCP Worker (ARCHITECTURE §9).
  * A tool reads the document it is given and returns compact text, and write tools also return
  * ops. Tools never apply anything themselves: the caller validates and applies the ops through
  * ProjectRoom, so a tool can't bypass schema checks, plan limits or the per-turn budget.
  */
-import { type BreakpointId, newId, type ProjectDocument } from "@truframe/model";
-import type { Op } from "@truframe/ops";
+import { type BreakpointId, newId, type ProjectDocument } from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import type { z } from "zod";
 import { JsxError } from "./jsx.ts";
 

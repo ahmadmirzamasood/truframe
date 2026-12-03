@@ -1,5 +1,5 @@
-import { createDocument, defaultBreakpoints } from "@truframe/model";
-import { applyTransaction } from "@truframe/ops";
+import { createDocument, defaultBreakpoints } from "@zerocanvas/model";
+import { applyTransaction } from "@zerocanvas/ops";
 import { describe, expect, it } from "vitest";
 import {
   addOps,

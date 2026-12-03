@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/crdt",
+  "name": "@zerocanvas/crdt",
   "version": "0.0.0",
   "private": true,
   "description": "Loro binding for the design document: layout, ops to Loro mutations, export/import",
@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@truframe/model": "workspace:*",
-    "@truframe/ops": "workspace:*",
+    "@zerocanvas/model": "workspace:*",
+    "@zerocanvas/ops": "workspace:*",
     "loro-crdt": "1.18.0"
   },
   "devDependencies": {

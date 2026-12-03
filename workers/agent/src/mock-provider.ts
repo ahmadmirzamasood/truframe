@@ -1,5 +1,5 @@
 /**
- * A rule-based stand-in for the model, for local dev and e2e (`TRUFRAME_AGENT_MOCK=1`, local
+ * A rule-based stand-in for the model, for local dev and e2e (`ZEROCANVAS_AGENT_MOCK=1`, local
  * only). It understands a few phrases so the Agent tab can be exercised without a key:
  * "add a hero", "make it blue" (with a selection), "publish" (tries a tool that doesn't
  * exist, to show the refusal), and "slow" (waits, so Stop can be tested).

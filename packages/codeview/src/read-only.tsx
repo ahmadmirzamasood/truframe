@@ -5,11 +5,11 @@
  * can't be edited, and where to edit it instead. Copy is a Pro feature; on Free it is only
  * a soft deterrent (the code is still visible), never a security boundary.
  */
-import { Button } from "@truframe/ui/components/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@truframe/ui/components/popover";
+import { Button } from "@zerocanvas/ui/components/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@zerocanvas/ui/components/popover";
 import { GitBranchIcon, LockIcon } from "lucide-react";
 
-/** What the workspace's plan allows with generated code (from `@truframe/billing`). */
+/** What the workspace's plan allows with generated code (from `@zerocanvas/billing`). */
 export type CodeAccess = { copy: boolean; export: boolean; githubPush: boolean };
 
 export function ReadOnlyBadge() {
@@ -36,12 +36,12 @@ export function EditCodeCallToAction({ access }: { access: CodeAccess }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="grid w-80 gap-2 text-xs" aria-label="Editing code">
-        <p className="font-medium text-sm">Edit the code outside Truframe</p>
+        <p className="font-medium text-sm">Edit the code outside ZeroCanvas</p>
         <p className="text-muted-foreground">
-          Truframe writes this code from your design, so it can't be edited here: change the design
-          and the code follows. To work on the code itself, export the project as a ZIP or push it
-          to a GitHub repository and edit it with your own tools. Changes made there don't come back
-          into Truframe.
+          ZeroCanvas writes this code from your design, so it can't be edited here: change the
+          design and the code follows. To work on the code itself, export the project as a ZIP or
+          push it to a GitHub repository and edit it with your own tools. Changes made there don't
+          come back into ZeroCanvas.
         </p>
         <p className="text-muted-foreground">
           {pro

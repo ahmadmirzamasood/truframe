@@ -8,16 +8,16 @@
  * as the canvas) and posts it in; images and web fonts go in as blobs, because the frame can't
  * reach the app's authorized URLs. The frame only reports clicked links back.
  */
-import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@truframe/model";
+import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@zerocanvas/model";
 import {
   PREVIEW_PATH,
   type PreviewRender,
   previewFrameMessage,
   previewPagePath,
-} from "@truframe/protocol";
-import { fontFamilies, renderFrame, type TreeOptions } from "@truframe/renderer";
-import { Button } from "@truframe/ui/components/button";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/protocol";
+import { fontFamilies, renderFrame, type TreeOptions } from "@zerocanvas/renderer";
+import { Button } from "@zerocanvas/ui/components/button";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { XIcon } from "lucide-react";
 import {
   type ReactElement,

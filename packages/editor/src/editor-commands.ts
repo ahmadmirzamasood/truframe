@@ -9,8 +9,8 @@ import {
   type Node,
   newId,
   type ProjectDocument,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import {
   addAutoLayoutOps,
   canAddAutoLayout,

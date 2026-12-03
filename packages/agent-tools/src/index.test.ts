@@ -1,6 +1,6 @@
-import { type ProjectDocument, templateDocument, validateDocument } from "@truframe/model";
-import { kitchenSink } from "@truframe/model/testing";
-import { applyTransaction, type Op } from "@truframe/ops";
+import { type ProjectDocument, templateDocument, validateDocument } from "@zerocanvas/model";
+import { kitchenSink } from "@zerocanvas/model/testing";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
 import { describe, expect, it } from "vitest";
 import {
   buildNodes,

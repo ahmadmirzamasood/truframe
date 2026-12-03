@@ -1,5 +1,5 @@
 /** Tree helpers over the flat node map. */
-import { childrenOf, type Node, type ProjectDocument } from "@truframe/model";
+import { childrenOf, type Node, type ProjectDocument } from "@zerocanvas/model";
 
 export type ParentMap = Map<string, string>;
 

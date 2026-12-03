@@ -43,7 +43,7 @@ export type PlanFeatures = {
   clientReview: boolean;
   tempLinkPassword: boolean;
   byoAnthropicKey: boolean;
-  /** "Made with Truframe" badge on temp links and Vercel deploys. */
+  /** "Made with ZeroCanvas" badge on temp links and Vercel deploys. */
   badge: boolean;
 };
 

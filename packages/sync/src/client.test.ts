@@ -1,8 +1,8 @@
-import { applyTransactionToLoro, documentToLoro, loroToDocument } from "@truframe/crdt";
-import { type Node, templateDocument } from "@truframe/model";
-import { FIXTURE_PROJECT_ID } from "@truframe/model/testing";
-import { canonical } from "@truframe/ops/testing";
-import { fromBase64, type RoomServerMessage, toBase64 } from "@truframe/protocol";
+import { applyTransactionToLoro, documentToLoro, loroToDocument } from "@zerocanvas/crdt";
+import { type Node, templateDocument } from "@zerocanvas/model";
+import { FIXTURE_PROJECT_ID } from "@zerocanvas/model/testing";
+import { canonical } from "@zerocanvas/ops/testing";
+import { fromBase64, type RoomServerMessage, toBase64 } from "@zerocanvas/protocol";
 import { LoroDoc, VersionVector } from "loro-crdt";
 import { describe, expect, it } from "vitest";
 import { DocClient, type SocketLike } from "./client.ts";

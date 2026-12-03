@@ -46,7 +46,7 @@ test("code view is read-only, explains how to edit code, and Free can't copy", a
   const popover = page.getByRole("dialog", { name: "Editing code" });
   await expect(popover).toContainText("export the project as a ZIP or push it");
   await expect(popover).toContainText("Code export and GitHub push are part of Pro.");
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/code-read-only.png` });
   await page.keyboard.press("Escape");
   await expect(popover).toBeHidden();

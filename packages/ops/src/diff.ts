@@ -20,7 +20,7 @@ import {
   type Node,
   type Page,
   type ProjectDocument,
-} from "@truframe/model";
+} from "@zerocanvas/model";
 import { NODE_FIELDS, NULLABLE_NODE_FIELDS, type Op } from "./ops.ts";
 
 /** JSON with sorted keys: equal values compare equal whatever their key order. */

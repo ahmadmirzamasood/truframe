@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/db",
+  "name": "@zerocanvas/db",
   "version": "0.0.0",
   "private": true,
   "description": "Drizzle schema, migrations and workspace-scoped repos (D1)",
