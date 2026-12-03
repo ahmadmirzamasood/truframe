@@ -14,7 +14,7 @@ use crate::tree::{component, node};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebFont {
     pub family: String,
-    /// `--tf-font-<slug>`
+    /// `--zc-font-<slug>`
     pub variable: String,
     pub weights: BTreeSet<u16>,
 }
@@ -67,7 +67,7 @@ pub fn web_fonts(project: &Project) -> Result<Vec<WebFont>, CompileError> {
                 weights.insert(400);
             }
             WebFont {
-                variable: format!("--tf-font-{}", family_slug(&family)),
+                variable: format!("--zc-font-{}", family_slug(&family)),
                 family,
                 weights,
             }

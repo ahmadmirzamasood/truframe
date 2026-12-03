@@ -1,6 +1,6 @@
-import { forWorkspace, workspacesRepo } from "@truframe/db";
-import { createTestDb, insertTestUser, type TestDb } from "@truframe/db/testing";
-import type { EmailMessage } from "@truframe/emails";
+import { forWorkspace, workspacesRepo } from "@zerocanvas/db";
+import { createTestDb, insertTestUser, type TestDb } from "@zerocanvas/db/testing";
+import type { EmailMessage } from "@zerocanvas/emails";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));

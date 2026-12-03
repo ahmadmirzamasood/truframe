@@ -1,11 +1,11 @@
-import { enabledOAuthProviders, turnstileSiteKey } from "@truframe/auth";
+import { enabledOAuthProviders, turnstileSiteKey } from "@zerocanvas/auth";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { OAuthButtons, SignUpForm } from "@/components/auth/auth-forms";
 import { getServerContext } from "@/lib/server/context";
 import { getSession } from "@/lib/server/session";
 
-export const metadata: Metadata = { title: "Create account · Truframe" };
+export const metadata: Metadata = { title: "Create account · ZeroCanvas" };
 
 export default async function SignUpPage() {
   if (await getSession()) redirect("/dashboard");

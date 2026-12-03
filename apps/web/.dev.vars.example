@@ -1,6 +1,6 @@
 # Copy to .dev.vars for local development. Never commit .dev.vars.
 NEXTJS_ENV=development
-TRUFRAME_ENV=local
+ZEROCANVAS_ENV=local
 
 # --- Auth (docs/runbooks/auth-setup.md). Local values only; real ones are Workers secrets. ---
 BETTER_AUTH_URL=http://localhost:3000
@@ -10,8 +10,8 @@ BETTER_AUTH_SECRET=local-dev-only-secret-not-for-deploys-0123456789
 TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 # 1 = mock Google/GitHub sign-in at /api/dev/oauth/authorize (local only; refused elsewhere).
-TRUFRAME_OAUTH_MOCK=1
-# Real OAuth apps (optional locally; clear TRUFRAME_OAUTH_MOCK to use them).
+ZEROCANVAS_OAUTH_MOCK=1
+# Real OAuth apps (optional locally; clear ZEROCANVAS_OAUTH_MOCK to use them).
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GITHUB_CLIENT_ID=
@@ -22,23 +22,23 @@ EMAIL_FROM=
 
 # --- Realtime (ProjectRoom). Must equal ROOM_TOKEN_SECRET in workers/realtime/.dev.vars. ---
 ROOM_TOKEN_SECRET=local-dev-only-room-token-secret-0123456789
-TRUFRAME_REALTIME_URL=ws://127.0.0.1:8787
+ZEROCANVAS_REALTIME_URL=ws://127.0.0.1:8787
 
 # --- Pickers (P5-5). 1 = offline icons and no web fonts on the canvas (local only).
-TRUFRAME_INTEGRATIONS_MOCK=1
+ZEROCANVAS_INTEGRATIONS_MOCK=1
 # Unsplash Access Key (server only). Empty: generated sample photos.
 UNSPLASH_ACCESS_KEY=
 
 # --- Preview (P5-7). The usercontent origin (workers/sites, port 8791). Must be another host
 # than the app: cookies are scoped by host, not port, so 127.0.0.1 rather than localhost.
-TRUFRAME_USERCONTENT_URL=http://127.0.0.1:8791
+ZEROCANVAS_USERCONTENT_URL=http://127.0.0.1:8791
 
 # --- Integrations (P7-2). Seals stored third-party keys; must equal INTEGRATIONS_KEY in
 # workers/agent/.dev.vars. Real ones are Workers secrets.
 INTEGRATIONS_KEY=local-dev-only-integrations-key-0123456789
 
 # --- Agent (P7-4). The agent worker (workers/agent, port 8788); it accepts the room token.
-TRUFRAME_AGENT_URL=ws://127.0.0.1:8788
+ZEROCANVAS_AGENT_URL=ws://127.0.0.1:8788
 
 # --- MCP (P7-6). The MCP worker (workers/mcp, port 8789): the consent page sends users back there.
-TRUFRAME_MCP_URL=http://127.0.0.1:8789
+ZEROCANVAS_MCP_URL=http://127.0.0.1:8789

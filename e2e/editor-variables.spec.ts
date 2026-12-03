@@ -9,9 +9,9 @@ type Doc = {
   variables: Record<string, { name: string; cssName: string; value: Record<string, unknown> }>;
 };
 
-const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"] > [data-tf-frame]`);
+const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"] > [data-zc-frame]`);
 const doc = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __truframeDoc: () => Doc }).__truframeDoc());
+  page.evaluate(() => (window as unknown as { __zerocanvasDoc: () => Doc }).__zerocanvasDoc());
 /** A custom property as the canvas frame resolves it (from the compiler's tokens.css). */
 const cssVar = (page: Page, bp: string, name: string) =>
   frame(page, bp).evaluate((el, n) => getComputedStyle(el).getPropertyValue(n).trim(), name);
@@ -41,7 +41,7 @@ test("variables panel: create, edit, rename, duplicate and delete", async ({ pag
   await expect(code).toContainText("@media (width < 1200px)");
   await expect(code).toContainText("--brand-highlight: #00aa55;");
   await expect(code).toContainText("--color-brand-highlight: var(--brand-highlight);");
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/variables-dialog.png` });
   await dialog.getByRole("button", { name: "Create variable" }).click();
   await expect(dialog).toBeHidden();

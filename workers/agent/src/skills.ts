@@ -3,7 +3,7 @@
  * loaded from the workspace's own rows (Pro) and sanitized again on use, in case a row was
  * written before a sanitizer change. Unknown ids are ignored.
  */
-import { BUILTIN_SKILLS, type Skill, sanitizeSkillText, skillsPrompt } from "@truframe/skills";
+import { BUILTIN_SKILLS, type Skill, sanitizeSkillText, skillsPrompt } from "@zerocanvas/skills";
 
 export type UserSkillLoader = (
   id: string,

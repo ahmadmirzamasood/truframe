@@ -1,4 +1,4 @@
-import { createDocument } from "@truframe/model";
+import { createDocument } from "@zerocanvas/model";
 import { beforeAll, describe, expect, it } from "vitest";
 import { compile, compileJson, compilerOutputVersion, initCompilerFromDisk } from "./node.ts";
 

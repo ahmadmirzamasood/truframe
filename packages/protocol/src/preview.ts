@@ -10,7 +10,7 @@ export const PREVIEW_PATH = "/preview";
 
 /** Editor → iframe. Files are blobs keyed by the URL the markup uses for them. */
 export type PreviewRender = {
-  type: "tf-preview:render";
+  type: "zc-preview:render";
   html: string;
   /** @font-face rules; their file URLs are keys of `files` too. */
   css: string;
@@ -21,11 +21,11 @@ export type PreviewRender = {
 
 /** A link inside the preview: a site path, or an outside URL the editor may open. */
 export const previewFrameMessage = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("tf-preview:ready") }),
+  z.strictObject({ type: z.literal("zc-preview:ready") }),
   /** Escape pressed inside the frame (focus there hides keys from the editor). */
-  z.strictObject({ type: z.literal("tf-preview:escape") }),
+  z.strictObject({ type: z.literal("zc-preview:escape") }),
   z.strictObject({
-    type: z.literal("tf-preview:navigate"),
+    type: z.literal("zc-preview:navigate"),
     path: z
       .string()
       .max(2048)
@@ -33,7 +33,7 @@ export const previewFrameMessage = z.discriminatedUnion("type", [
       .regex(/^\/(?!\/)[^\s]*$/),
   }),
   z.strictObject({
-    type: z.literal("tf-preview:open"),
+    type: z.literal("zc-preview:open"),
     url: z
       .string()
       .max(2048)

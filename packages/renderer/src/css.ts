@@ -2,9 +2,9 @@
  * Canvas stylesheet. The compiler's `css` output holds per-layer declarations per breakpoint
  * (tablet and mobile hold only changes). The generated site applies them with media queries;
  * the canvas shows every breakpoint at once, so each frame gets its own cascade instead:
- * desktop → tablet → mobile, scoped to `[data-tf-frame="<breakpoint>"]`.
+ * desktop → tablet → mobile, scoped to `[data-zc-frame="<breakpoint>"]`.
  */
-import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@truframe/model";
+import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@zerocanvas/model";
 
 export type NodeCss = { desktop: string; tablet?: string; mobile?: string };
 
@@ -13,7 +13,7 @@ export type NodeAnimation = { classes: string; vars: string; tablet: boolean; mo
 
 /**
  * Animation rules for a frame (P6A-4): the site's own `animations.css` (keyframes and the
- * `tf-*` classes, inside its reduced-motion query), then each element's `--tf-*` values, and
+ * `zc-*` classes, inside its reduced-motion query), then each element's `--zc-*` values, and
  * `animation: none` where the animation is switched off at this frame's breakpoint. Elements
  * only animate while they carry the classes: always in Preview, on ▶ Play on the canvas.
  */
@@ -28,10 +28,10 @@ function animationRules(
   const out = sheet ? [sheet] : [];
   for (const id of ids) {
     const a = animations[id] as NodeAnimation;
-    const el = `${scope} :is([data-tf-node="${id}"],[data-tf-c="${id}"])`;
+    const el = `${scope} :is([data-zc-node="${id}"],[data-zc-c="${id}"])`;
     if (a.vars) out.push(`${el}{${a.vars}}`);
     if ((breakpoint === "tablet" && !a.tablet) || (breakpoint === "mobile" && !a.mobile))
-      out.push(`${el}.tf-anim{animation:none}`);
+      out.push(`${el}.zc-anim{animation:none}`);
   }
   return out;
 }
@@ -89,7 +89,7 @@ export function parseTokens(
   return out;
 }
 
-/** The compiler's slug for a font family (`--tf-font-<slug>`): `names.rs` `kebab`. */
+/** The compiler's slug for a font family (`--zc-font-<slug>`): `names.rs` `kebab`. */
 export function fontSlug(family: string): string {
   let out = "";
   let prevLowerOrDigit = false;
@@ -120,11 +120,11 @@ export function fontFamilies(doc: ProjectDocument): string[] {
   return [...families].sort();
 }
 
-export const frameScope = (breakpoint: BreakpointId) => `[data-tf-frame="${breakpoint}"]`;
+export const frameScope = (breakpoint: BreakpointId) => `[data-zc-frame="${breakpoint}"]`;
 
 /**
  * The stylesheet for one frame: preflight, variable values at this breakpoint, then each
- * layer's declarations down the cascade. Component layers are matched by `data-tf-c`.
+ * layer's declarations down the cascade. Component layers are matched by `data-zc-c`.
  */
 export function frameStylesheet(
   doc: ProjectDocument,
@@ -141,10 +141,10 @@ export function frameStylesheet(
   const scope = frameScope(breakpoint);
   const cascade = cascadeFor(doc, breakpoint);
   const out = [preflight(scope)];
-  // Web fonts: the framework's font loader sets `--tf-font-<slug>` on the site; the canvas
+  // Web fonts: the framework's font loader sets `--zc-font-<slug>` on the site; the canvas
   // names the family directly (the editor loads it). System stacks come from tokens.css.
   const fonts = fontFamilies(doc).map(
-    (f) => `--tf-font-${fontSlug(f)}: "${f.replaceAll('"', "")}";`,
+    (f) => `--zc-font-${fontSlug(f)}: "${f.replaceAll('"', "")}";`,
   );
   if (fonts.length) out.push(`${scope}{${fonts.join("")}}`);
   const tokens = output.tokens ? parseTokens(doc, output.tokens) : {};
@@ -156,7 +156,7 @@ export function frameStylesheet(
       const d = decls[bp];
       if (!d) continue;
       // Component layers first so an instance's own (outer) declarations follow them.
-      if (componentNodes.has(id)) out.push(`${scope} [data-tf-c="${id}"]{${d}}`);
+      if (componentNodes.has(id)) out.push(`${scope} [data-zc-c="${id}"]{${d}}`);
     }
     // An instance's own variant and overrides: its component layers, scoped under it.
     for (const [inst, layers] of Object.entries(output.instanceCss ?? {})) {
@@ -167,14 +167,14 @@ export function frameStylesheet(
         if (!d) continue;
         const sel =
           id === rootId
-            ? `${scope} [data-tf-node="${inst}"][data-tf-c="${id}"]`
-            : `${scope} [data-tf-node="${inst}"] [data-tf-c="${id}"]`;
+            ? `${scope} [data-zc-node="${inst}"][data-zc-c="${id}"]`
+            : `${scope} [data-zc-node="${inst}"] [data-zc-c="${id}"]`;
         out.push(`${sel}{${d}}`);
       }
     }
     for (const [id, decls] of Object.entries(css)) {
       const d = decls[bp];
-      if (d && !componentNodes.has(id)) out.push(`${scope} [data-tf-node="${id}"]{${d}}`);
+      if (d && !componentNodes.has(id)) out.push(`${scope} [data-zc-node="${id}"]{${d}}`);
     }
   }
   out.push(...animationRules(scope, breakpoint, output.animations ?? {}, output.animationsCss));

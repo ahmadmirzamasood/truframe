@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/worker-mcp",
+  "name": "@zerocanvas/worker-mcp",
   "version": "0.0.0",
   "private": true,
   "description": "Remote MCP server and OAuth",
@@ -11,16 +11,16 @@
     "cf-typegen": "wrangler types"
   },
   "devDependencies": {
-    "@truframe/model": "workspace:*",
+    "@zerocanvas/model": "workspace:*",
     "wrangler": "4.166.0"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "1.4.0",
     "@modelcontextprotocol/server": "2.4.0",
-    "@truframe/agent-tools": "workspace:*",
-    "@truframe/billing": "workspace:*",
-    "@truframe/db": "workspace:*",
-    "@truframe/protocol": "workspace:*",
+    "@zerocanvas/agent-tools": "workspace:*",
+    "@zerocanvas/billing": "workspace:*",
+    "@zerocanvas/db": "workspace:*",
+    "@zerocanvas/protocol": "workspace:*",
     "zod": "4.6.7"
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Test helper: a real local D1 (Miniflare, in memory) with every migration applied.
- * Import from `@truframe/db/testing` in tests only; never from app or worker code.
+ * Import from `@zerocanvas/db/testing` in tests only; never from app or worker code.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

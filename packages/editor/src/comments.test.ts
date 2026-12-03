@@ -1,6 +1,6 @@
-import { childrenOf, type ProjectDocument, templateDocument } from "@truframe/model";
-import { applyTransaction, type Op } from "@truframe/ops";
-import type { CommentThreadView } from "@truframe/protocol";
+import { childrenOf, type ProjectDocument, templateDocument } from "@zerocanvas/model";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
+import type { CommentThreadView } from "@zerocanvas/protocol";
 import { describe, expect, it } from "vitest";
 import {
   bodyParts,

@@ -85,6 +85,6 @@ test("page inspector: selection colors, guides per breakpoint, export", async ({
   expect((await other.request.get(`/api/projects/${pid}/exports/image`)).status()).toBe(404);
   await other.close();
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/page-extras.png` });
 });

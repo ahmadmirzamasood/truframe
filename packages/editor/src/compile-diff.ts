@@ -3,8 +3,8 @@
  * diff that keeps them small: after the first compile only files that changed cross the
  * thread boundary (the two lockfiles alone are ~270 KB and never change).
  */
-import type { CompileOutput } from "@truframe/compiler-wasm";
-import type { ProjectDocument } from "@truframe/model";
+import type { CompileOutput } from "@zerocanvas/compiler-wasm";
+import type { ProjectDocument } from "@zerocanvas/model";
 
 /** Each channel (the real document, the main-component view) keeps its own last files. */
 export type CompileRequest = { channel: string; seq: number; doc: ProjectDocument };

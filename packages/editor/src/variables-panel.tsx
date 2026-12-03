@@ -6,9 +6,9 @@
  * Edit dialog sets a value per breakpoint (Tablet and Mobile follow Desktop until set) and shows
  * the code it writes to `tokens.css`. Each save is one transaction.
  */
-import { type BreakpointId, newId, type ProjectDocument, type Variable } from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import { Button } from "@truframe/ui/components/button";
+import { type BreakpointId, newId, type ProjectDocument, type Variable } from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -16,17 +16,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@truframe/ui/components/dialog";
+} from "@zerocanvas/ui/components/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@truframe/ui/components/dropdown-menu";
-import { Input } from "@truframe/ui/components/input";
-import { Label } from "@truframe/ui/components/label";
-import { Tabs, TabsList, TabsTrigger } from "@truframe/ui/components/tabs";
+} from "@zerocanvas/ui/components/dropdown-menu";
+import { Input } from "@zerocanvas/ui/components/input";
+import { Label } from "@zerocanvas/ui/components/label";
+import { Tabs, TabsList, TabsTrigger } from "@zerocanvas/ui/components/tabs";
 import { MoreHorizontalIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { type FormEvent, useId, useMemo, useRef, useState } from "react";
 import { ColorField, NumberField, SelectField } from "./inspector/fields.tsx";

@@ -3,7 +3,7 @@
  * content in the URL fragment (never sent to a server) and a content key in the query so a
  * changed embed reloads (a fragment-only change wouldn't).
  */
-import type { EmbedNode } from "@truframe/model";
+import type { EmbedNode } from "@zerocanvas/model";
 
 export function base64Url(text: string): string {
   const bytes = new TextEncoder().encode(text);

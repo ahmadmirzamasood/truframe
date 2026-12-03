@@ -11,7 +11,7 @@ test("insert tools add Stack, Grid, Text, Image, Button and Icon layers", async 
   context,
 }) => {
   await openNewProject(page, context, { name: "Insert", templateId: "blank" });
-  const body = desktop(page).locator("main[data-tf-node]");
+  const body = desktop(page).locator("main[data-zc-node]");
   await expect(body).toBeAttached();
   await expect(body.locator(":scope > *")).toHaveCount(0);
 
@@ -45,7 +45,7 @@ test("insert tools add Stack, Grid, Text, Image, Button and Icon layers", async 
   await expect(grid.locator(":scope > *")).toHaveCount(3);
 
   // Every frame shows the new layers, and each insert was one undo step.
-  await expect(page.locator('[data-frame="mobile"] main[data-tf-node] div')).toHaveCount(3);
+  await expect(page.locator('[data-frame="mobile"] main[data-zc-node] div')).toHaveCount(3);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(button.locator(":scope > span")).toHaveCount(1);
   await expect(button.locator("img")).toHaveCount(0);

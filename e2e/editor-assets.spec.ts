@@ -21,11 +21,11 @@ const doc = (page: Page) =>
   page.evaluate(() =>
     (
       window as unknown as {
-        __truframeDoc: () => {
+        __zerocanvasDoc: () => {
           assets: Record<string, { name: string; folder?: string; alt?: string }>;
         };
       }
-    ).__truframeDoc(),
+    ).__zerocanvasDoc(),
   );
 
 test("assets panel: upload, insert, edit, replace and delete", async ({ page, context }) => {
@@ -125,6 +125,6 @@ test("assets panel: upload, insert, edit, replace and delete", async ({ page, co
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(frame(page, "desktop").locator("img")).toHaveCount(1);
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/assets.png` });
 });

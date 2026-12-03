@@ -1,4 +1,4 @@
-# Truframe Billing and Limits (proposal)
+# ZeroCanvas Billing and Limits (proposal)
 
 > Status: **proposal**; the Free + Vercel rule is decided, the rest is for the owner to confirm. Numbers are starting points to validate in beta against real costs. Agents: all limits are read from one config (`packages/billing/plans.ts`), never hard-coded in features; enforcement is server-side only.
 
@@ -7,7 +7,7 @@
 | | **Free** | **Pro** | **Team** (Later) |
 |---|---|---|---|
 | Price | $0 | **$24 / month**, or **$19 / month billed yearly** | per seat, with roles and shared libraries |
-| Who | Try Truframe, small personal sites | Freelancers, agencies, indie devs | Studios and companies |
+| Who | Try ZeroCanvas, small personal sites | Freelancers, agencies, indie devs | Studios and companies |
 
 ## 2. Feature matrix
 
@@ -24,10 +24,10 @@
 | Comments (team) | Yes | Yes |
 | Client comments + Approve on temporary links | No | Yes |
 | Preview (all breakpoints) | Yes | Yes |
-| Temporary links | 1 active, 7-day expiry, Truframe badge | 25 active, expiry up to 90 days, password, no badge |
+| Temporary links | 1 active, 7-day expiry, ZeroCanvas badge | 25 active, expiry up to 90 days, password, no badge |
 | **Code export (ZIP download)** | No | Yes |
 | **Push to GitHub** | No | Yes |
-| **Publish to Vercel** | 1 project, direct deploy (no GitHub), "Made with Truframe" badge | Unlimited, via GitHub or direct, no badge |
+| **Publish to Vercel** | 1 project, direct deploy (no GitHub), "Made with ZeroCanvas" badge | Unlimited, via GitHub or direct, no badge |
 | Image export PNG / JPEG / WebP | 1× and 2× | 1× to 4×, batch export of all breakpoints |
 | History | 7 days, 3 named versions | 1 year, unlimited named versions |
 | Asset storage | 250 MB, 100 files, 5 MB per file | 25 GB, 10,000 files, 50 MB per file |
@@ -38,14 +38,14 @@
 | External MCP access | Yes, limited (see §3) | Yes |
 | Support | Community | Email, 2 business days |
 
-**Decided 2026-11-23: Free + Vercel.** Free users can publish 1 project to Vercel by direct deploy (no GitHub) with a small "Made with Truframe" badge. GitHub push and ZIP export stay Pro. This was accepted knowing that source can technically be pulled from a Vercel deployment.
+**Decided 2026-11-23: Free + Vercel.** Free users can publish 1 project to Vercel by direct deploy (no GitHub) with a small "Made with ZeroCanvas" badge. GitHub push and ZIP export stay Pro. This was accepted knowing that source can technically be pulled from a Vercel deployment.
 
 ## 3. Agent credits and MCP calls
 
 Two different things are metered:
 
-1. **Agent credits.** These cover Truframe's built-in agent, where Truframe pays the model provider. **1 credit = 1 agent turn using up to 20k input + 2k output tokens.** Larger turns cost more credits, rounded up. A turn's internal tool calls are included; they are not counted as MCP calls.
-2. **MCP calls.** These cover external agents (Claude Code, Cursor and others) calling Truframe's remote MCP server. The user pays their own model costs. Each tool call counts as 1.
+1. **Agent credits.** These cover ZeroCanvas's built-in agent, where ZeroCanvas pays the model provider. **1 credit = 1 agent turn using up to 20k input + 2k output tokens.** Larger turns cost more credits, rounded up. A turn's internal tool calls are included; they are not counted as MCP calls.
+2. **MCP calls.** These cover external agents (Claude Code, Cursor and others) calling ZeroCanvas's remote MCP server. The user pays their own model costs. Each tool call counts as 1.
 
 | Limit | Free | Pro |
 |---|---|---|
@@ -68,7 +68,7 @@ Rules:
 
 ## 4. Payments provider
 
-**Recommended: Polar** (merchant of record). It handles global sales tax/VAT, subscriptions, a customer portal, usage-based billing and webhooks. A merchant of record also works for a company outside Stripe's supported countries. Stripe does not onboard Pakistan-registered businesses directly, which matters if Truframe is registered there.
+**Recommended: Polar** (merchant of record). It handles global sales tax/VAT, subscriptions, a customer portal, usage-based billing and webhooks. A merchant of record also works for a company outside Stripe's supported countries. Stripe does not onboard Pakistan-registered businesses directly, which matters if ZeroCanvas is registered there.
 Alternatives: Paddle or Lemon Squeezy (also merchants of record); Stripe if the company is registered in a supported country (e.g. a US LLC via Stripe Atlas).
 
 Implementation notes:

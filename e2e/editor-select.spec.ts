@@ -7,7 +7,7 @@ import { openNewProject } from "./helpers";
 
 const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"]`);
 const sections = (page: Page, bp = "desktop") =>
-  frame(page, bp).locator("main[data-tf-node] > section");
+  frame(page, bp).locator("main[data-zc-node] > section");
 
 async function box(l: Locator) {
   const b = await l.boundingBox();
@@ -33,10 +33,10 @@ test("select, drag to reorder, resize, measure and delete on the canvas", async 
   await page.keyboard.press("Shift+Digit1");
   const names = async () =>
     sections(page).evaluateAll((els) =>
-      els.map((e) => e.className.split(" ")[0] ?? e.getAttribute("data-tf-node")),
+      els.map((e) => e.className.split(" ")[0] ?? e.getAttribute("data-zc-node")),
     );
   const ids = await sections(page).evaluateAll((els) =>
-    els.map((e) => e.getAttribute("data-tf-node")),
+    els.map((e) => e.getAttribute("data-zc-node")),
   );
 
   // Click selects the section (top level first); its size shows under it.
@@ -53,17 +53,17 @@ test("select, drag to reorder, resize, measure and delete on the canvas", async 
   await expect(page.getByTestId("drop-indicator")).toBeVisible();
   await page.mouse.up();
   await expect
-    .poll(() => sections(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-tf-node"))))
+    .poll(() => sections(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-zc-node"))))
     .toEqual([ids[2], ids[0], ids[1]]);
   // Every frame shows the new order.
   await expect
     .poll(() =>
-      sections(page, "mobile").evaluateAll((els) => els.map((e) => e.getAttribute("data-tf-node"))),
+      sections(page, "mobile").evaluateAll((els) => els.map((e) => e.getAttribute("data-zc-node"))),
     )
     .toEqual([ids[2], ids[0], ids[1]]);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect
-    .poll(() => sections(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-tf-node"))))
+    .poll(() => sections(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-zc-node"))))
     .toEqual(ids);
   expect(await names()).toHaveLength(3);
 

@@ -6,7 +6,7 @@
 import { embedShell } from "./embed.ts";
 import { appOrigin, previewShell } from "./preview.ts";
 
-const workerName = "truframe-sites" as const;
+const workerName = "zerocanvas-sites" as const;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

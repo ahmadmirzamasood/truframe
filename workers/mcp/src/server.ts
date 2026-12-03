@@ -6,10 +6,10 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/server";
-import { TOOLS } from "@truframe/agent-tools";
-import { planForWorkspace } from "@truframe/billing";
-import { createDb, forWorkspace, workspacesRepo } from "@truframe/db";
-import type { McpGrantProps, RoomClaims } from "@truframe/protocol";
+import { TOOLS } from "@zerocanvas/agent-tools";
+import { planForWorkspace } from "@zerocanvas/billing";
+import { createDb, forWorkspace, workspacesRepo } from "@zerocanvas/db";
+import type { McpGrantProps, RoomClaims } from "@zerocanvas/protocol";
 import { z } from "zod";
 import { meterMcpCall } from "./meter.ts";
 
@@ -40,8 +40,8 @@ const error = (text: string) => ({ content: [{ type: "text" as const, text }], i
 
 const projectId = z.string().min(1).max(64).describe("Project id from list_projects");
 
-export function createTruframeServer(ctx: McpContext): McpServer {
-  const server = new McpServer({ name: "truframe", version: "1.0.0" });
+export function createZeroCanvasServer(ctx: McpContext): McpServer {
+  const server = new McpServer({ name: "zerocanvas", version: "1.0.0" });
   const db = createDb(ctx.env.DB as unknown as Parameters<typeof createDb>[0]);
   const { props } = ctx;
 

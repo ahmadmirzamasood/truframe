@@ -3,7 +3,7 @@
  * document (one undo step each); presets fill the from state; stagger is offered on frames.
  */
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import type { Animation } from "@truframe/model";
+import type { Animation } from "@zerocanvas/model";
 import { openNewProject } from "./helpers";
 
 const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"]`);
@@ -29,13 +29,13 @@ async function blur(page: Page) {
 
 /** The animation of the layer whose element matches `selector` in the desktop frame. */
 async function animationOf(page: Page, selector: string): Promise<Animation | undefined> {
-  const id = await frame(page, "desktop").locator(selector).first().getAttribute("data-tf-node");
+  const id = await frame(page, "desktop").locator(selector).first().getAttribute("data-zc-node");
   return page.evaluate((nodeId) => {
     const doc = (
       window as unknown as {
-        __truframeDoc: () => { nodes: Record<string, { animation?: unknown }> };
+        __zerocanvasDoc: () => { nodes: Record<string, { animation?: unknown }> };
       }
-    ).__truframeDoc();
+    ).__zerocanvasDoc();
     return doc.nodes[nodeId ?? ""]?.animation as never;
   }, id);
 }
@@ -138,14 +138,14 @@ test("the Animation section edits every animation setting", async ({ page, conte
   await gridSection.getByRole("button", { name: "Add animation" }).click();
   await gridSection.getByLabel("Stagger children").check();
   await fill(gridSection.getByLabel("Stagger between children"), "120");
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await p.screenshot({ path: `${shots}/animation-section.png` });
   const stagger = await page.evaluate(() => {
     const doc = (
       window as unknown as {
-        __truframeDoc: () => { nodes: Record<string, { animation?: Animation }> };
+        __zerocanvasDoc: () => { nodes: Record<string, { animation?: Animation }> };
       }
-    ).__truframeDoc();
+    ).__zerocanvasDoc();
     return Object.values(doc.nodes)
       .map((n) => n.animation?.staggerChildren)
       .filter(Boolean);

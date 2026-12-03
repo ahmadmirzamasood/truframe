@@ -1,7 +1,12 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "stream",
-  "globalEnv": ["CI", "TRUFRAME_E2E_BASE_URL", "TRUFRAME_E2E_REALTIME_URL", "TRUFRAME_SCREENSHOTS"],
+  "globalEnv": [
+    "CI",
+    "ZEROCANVAS_E2E_BASE_URL",
+    "ZEROCANVAS_E2E_REALTIME_URL",
+    "ZEROCANVAS_SCREENSHOTS"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

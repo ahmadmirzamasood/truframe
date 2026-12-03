@@ -3,7 +3,7 @@
  * quota per workspace, both checked and counted in one D1 statement each (`incrementWithinLimit`),
  * so parallel calls can't slip past. A screenshot counts as several calls.
  */
-import { METRICS, PLANS, type PlanId, usagePeriod } from "@truframe/billing";
+import { METRICS, PLANS, type PlanId, usagePeriod } from "@zerocanvas/billing";
 
 export type UsageStore = {
   incrementWithinLimit(

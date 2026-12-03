@@ -3,7 +3,7 @@
  * The editor's compile worker (ARCHITECTURE §6.3): compiles off the main thread so typing
  * and dragging never wait on codegen, and answers with only the files that changed.
  */
-import { compile, loadCompiler } from "@truframe/compiler-wasm/browser";
+import { compile, loadCompiler } from "@zerocanvas/compiler-wasm/browser";
 import { type CompileReply, type CompileRequest, diffFiles } from "./compile-diff.ts";
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;

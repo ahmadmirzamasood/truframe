@@ -3,8 +3,8 @@
  * twice during P3). The budget is 30 ms per page (P3-6, `node scripts/bench-compiler.ts`);
  * the limits here are loose so a slow CI runner doesn't flake.
  */
-import { validateDocument } from "@truframe/model";
-import { benchmarkPage } from "@truframe/model/testing/benchmark";
+import { validateDocument } from "@zerocanvas/model";
+import { benchmarkPage } from "@zerocanvas/model/testing/benchmark";
 import { beforeAll, describe, expect, it } from "vitest";
 import { compileJson, initCompilerFromDisk } from "./node.ts";
 

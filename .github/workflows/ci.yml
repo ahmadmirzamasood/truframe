@@ -104,7 +104,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Fixtures must match the TS generator, pass the TS validator, and round-trip through Rust.
       - run: pnpm exec vitest run packages/model/src/parity.test.ts
-      - run: cargo test -p truframe-compiler --test parity --locked
+      - run: cargo test -p zerocanvas-compiler --test parity --locked
 
   build:
     name: Build (Next.js, OpenNext, workers)
@@ -126,8 +126,8 @@ jobs:
       - run: pnpm compiler:build
       - run: pnpm build
       # Proves the Cloudflare bundle builds and every staging binding resolves, without credentials.
-      - run: pnpm --filter @truframe/web cf:build
-      - run: pnpm --filter @truframe/web exec wrangler deploy --dry-run --env staging --outdir dist
+      - run: pnpm --filter @zerocanvas/web cf:build
+      - run: pnpm --filter @zerocanvas/web exec wrangler deploy --dry-run --env staging --outdir dist
 
   generated:
     name: Generated projects (${{ matrix.framework }})
@@ -223,7 +223,7 @@ jobs:
       # the canvas frame. Miniflare downloads its own Chrome on first use.
       - run: pnpm exec vitest run workers/agent/src/screenshot.browser.test.ts
         env:
-          TRUFRAME_BROWSER_TESTS: "1"
+          ZEROCANVAS_BROWSER_TESTS: "1"
       # Phase 4 exit: the landing page e2e/exit-landing.spec.ts built in the UI, compiled and
       # built as a Next.js site, must match the editor's canvas screenshots (≤ 1% of pixels).
       - run: node scripts/parity.ts --doc test-results/exit-landing/doc.json --canvas test-results/exit-landing --dir "$RUNNER_TEMP/exit-site" --report parity-exit
@@ -270,7 +270,7 @@ jobs:
       - name: Smoke test staging
         if: vars.STAGING_URL != ''
         env:
-          TRUFRAME_E2E_BASE_URL: ${{ vars.STAGING_URL }}
+          ZEROCANVAS_E2E_BASE_URL: ${{ vars.STAGING_URL }}
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm e2e

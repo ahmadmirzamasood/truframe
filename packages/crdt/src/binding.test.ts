@@ -1,8 +1,8 @@
-import { type ProjectDocument, validateDocument } from "@truframe/model";
-import { kitchenSink } from "@truframe/model/testing";
-import { validFixtures } from "@truframe/model/testing/parity";
-import { applyTransaction } from "@truframe/ops";
-import { canonical, choice, startDocs, transactionOps } from "@truframe/ops/testing";
+import { type ProjectDocument, validateDocument } from "@zerocanvas/model";
+import { kitchenSink } from "@zerocanvas/model/testing";
+import { validFixtures } from "@zerocanvas/model/testing/parity";
+import { applyTransaction } from "@zerocanvas/ops";
+import { canonical, choice, startDocs, transactionOps } from "@zerocanvas/ops/testing";
 import fc from "fast-check";
 import { LoroDoc } from "loro-crdt";
 import { describe, expect, it } from "vitest";

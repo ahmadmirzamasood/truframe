@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Connects the Design View (`@truframe/editor`) to the synced document store (P2-6): room
+ * Connects the Design View (`@zerocanvas/editor`) to the synced document store (P2-6): room
  * connection, offline cache and undo/redo live here; the editor only reads and sends ops.
  */
 import {
@@ -15,9 +15,9 @@ import {
   type HistoryHost,
   type PickerHost,
   type SkillOption,
-} from "@truframe/editor";
-import { catalogFont, GOOGLE_FONTS } from "@truframe/integrations";
-import type { DocClient, DocState } from "@truframe/sync";
+} from "@zerocanvas/editor";
+import { catalogFont, GOOGLE_FONTS } from "@zerocanvas/integrations";
+import type { DocClient, DocState } from "@zerocanvas/sync";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -33,7 +33,7 @@ function agentHost(projectId: string, builtin: SkillOption[]): AgentHost {
     async connect() {
       const { token, agentUrl } = await roomToken(projectId);
       if (!agentUrl) throw new Error("The agent isn't configured");
-      return new WebSocket(agentUrl, ["truframe.v1", token]);
+      return new WebSocket(agentUrl, ["zerocanvas.v1", token]);
     },
     async skills() {
       const res = await fetch("/api/skills");
@@ -215,7 +215,7 @@ function historyHost(
       if (!res.ok) return { ok: false, message: "That version couldn't be opened. Try again." };
       const bytes = new Uint8Array(await res.arrayBuffer());
       try {
-        const { snapshotToDocument } = await import("@truframe/sync");
+        const { snapshotToDocument } = await import("@zerocanvas/sync");
         return { ok: true, doc: snapshotToDocument(bytes) };
       } catch {
         return { ok: false, message: "That version couldn't be read." };
@@ -263,7 +263,7 @@ export function ProjectEditor({
     const onOnline = () => client.current?.reconnect();
     const onOffline = () => client.current?.disconnect();
     // Loads Loro (about 1.2 MB of WASM) only on this route.
-    void import("@truframe/sync").then(async ({ DocClient, indexedDbCache }) => {
+    void import("@zerocanvas/sync").then(async ({ DocClient, indexedDbCache }) => {
       if (stopped) return;
       const c = new DocClient({
         projectId,
@@ -273,17 +273,17 @@ export function ProjectEditor({
       client.current = c;
       // Local development and e2e only: lets tests read the document they built in the UI,
       // and apply ops directly (performance tests build large pages this way). A production
-      // build gets them only when built with NEXT_PUBLIC_TRUFRAME_TEST_HOOKS=1 (local perf runs).
+      // build gets them only when built with NEXT_PUBLIC_ZEROCANVAS_TEST_HOOKS=1 (local perf runs).
       if (
         process.env.NODE_ENV !== "production" ||
-        process.env.NEXT_PUBLIC_TRUFRAME_TEST_HOOKS === "1"
+        process.env.NEXT_PUBLIC_ZEROCANVAS_TEST_HOOKS === "1"
       ) {
         const w = window as unknown as {
-          __truframeDoc?: () => unknown;
-          __truframeApply?: (ops: unknown) => unknown;
+          __zerocanvasDoc?: () => unknown;
+          __zerocanvasApply?: (ops: unknown) => unknown;
         };
-        w.__truframeDoc = () => c.state().doc;
-        w.__truframeApply = (ops) => c.apply(ops as Parameters<typeof c.apply>[0]);
+        w.__zerocanvasDoc = () => c.state().doc;
+        w.__zerocanvasApply = (ops) => c.apply(ops as Parameters<typeof c.apply>[0]);
       }
       const offState = c.subscribe(setState);
       const offNotify = c.onNotify((topic) => {

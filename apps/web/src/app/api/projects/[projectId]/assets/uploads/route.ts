@@ -1,4 +1,4 @@
-import { createUploadInput } from "@truframe/protocol";
+import { createUploadInput } from "@zerocanvas/protocol";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { issueUpload } from "@/lib/server/assets";
 import { getServerContext } from "@/lib/server/context";

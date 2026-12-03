@@ -13,9 +13,9 @@ import {
   type Node,
   type Page,
   type ProjectDocument,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   ChevronRightIcon,
   ComponentIcon,
@@ -426,7 +426,7 @@ const LayerRow = memo(function LayerRow(props: RowProps) {
 
 /** Locks are an editing aid kept per browser and project; they don't change the site. */
 export function useLocks(projectId: string | undefined) {
-  const key = projectId ? `tf-locks:${projectId}` : null;
+  const key = projectId ? `zc-locks:${projectId}` : null;
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     if (!key) return;

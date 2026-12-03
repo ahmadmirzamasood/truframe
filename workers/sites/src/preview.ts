@@ -5,14 +5,14 @@
  * own), allows only this inline script, blob:/data: media and inline styles, and no network,
  * so rendered content can't call anywhere. Only `appOrigin` may frame it or talk to it.
  *
- * The script takes rendered pages from the editor (`tf-preview:render`), swaps file URLs for
+ * The script takes rendered pages from the editor (`zc-preview:render`), swaps file URLs for
  * blob URLs created here, and reports clicked links back instead of navigating.
  */
 
 const script = (appOrigin: string) => `(() => {
   const APP = ${JSON.stringify(appOrigin)};
   let urls = [];
-  const fonts = document.getElementById("tf-fonts");
+  const fonts = document.getElementById("zc-fonts");
   // In view animations (P6A-4): the generated site's IntersectionObserver fallback, so
   // Preview plays them as the site does.
   let io = null;
@@ -22,25 +22,25 @@ const script = (appOrigin: string) => `(() => {
     const view = CSS.supports("animation-timeline: view()");
     io = new IntersectionObserver((entries) => {
       for (const { target: el, isIntersecting } of entries) {
-        const once = el.classList.contains("tf-view-once");
+        const once = el.classList.contains("zc-view-once");
         if (isIntersecting) {
-          el.classList.add("tf-in");
+          el.classList.add("zc-in");
           if (once) io.unobserve(el);
-        } else if (!once && el.classList.contains("tf-in")) {
-          el.classList.remove("tf-in");
+        } else if (!once && el.classList.contains("zc-in")) {
+          el.classList.remove("zc-in");
           el.style.animation = "none";
           void el.offsetWidth;
           el.style.animation = "";
         }
       }
     }, { threshold: 0.15 });
-    const selector = view ? ".tf-view-once" : ".tf-view-once, .tf-view";
+    const selector = view ? ".zc-view-once" : ".zc-view-once, .zc-view";
     for (const el of document.querySelectorAll(selector)) io.observe(el);
   };
   addEventListener("message", (e) => {
     if (e.source !== parent || e.origin !== APP) return;
     const m = e.data;
-    if (!m || m.type !== "tf-preview:render" || typeof m.html !== "string") return;
+    if (!m || m.type !== "zc-preview:render" || typeof m.html !== "string") return;
     for (const u of urls) URL.revokeObjectURL(u);
     urls = [];
     let html = m.html;
@@ -67,22 +67,22 @@ const script = (appOrigin: string) => `(() => {
     if (href.startsWith("#")) return;
     e.preventDefault();
     const page = href.startsWith("/") && !href.startsWith("//");
-    const type = page ? "tf-preview:navigate" : "tf-preview:open";
-    parent.postMessage(type === "tf-preview:navigate" ? { type, path: href } : { type, url: href }, APP);
+    const type = page ? "zc-preview:navigate" : "zc-preview:open";
+    parent.postMessage(type === "zc-preview:navigate" ? { type, path: href } : { type, url: href }, APP);
   });
   addEventListener("keydown", (e) => {
-    if (e.key === "Escape") parent.postMessage({ type: "tf-preview:escape" }, APP);
+    if (e.key === "Escape") parent.postMessage({ type: "zc-preview:escape" }, APP);
   });
-  parent.postMessage({ type: "tf-preview:ready" }, APP);
+  parent.postMessage({ type: "zc-preview:ready" }, APP);
 })();`;
 
 /** The app origin from config: https outside local, an origin only (no path). */
-export function appOrigin(env: { TRUFRAME_ENV?: string; TRUFRAME_APP_ORIGIN?: string }) {
+export function appOrigin(env: { ZEROCANVAS_ENV?: string; ZEROCANVAS_APP_ORIGIN?: string }) {
   try {
-    const u = new URL(env.TRUFRAME_APP_ORIGIN ?? "");
+    const u = new URL(env.ZEROCANVAS_APP_ORIGIN ?? "");
     const secure =
-      u.protocol === "https:" || (env.TRUFRAME_ENV === "local" && u.protocol === "http:");
-    return secure && u.origin === env.TRUFRAME_APP_ORIGIN ? u.origin : null;
+      u.protocol === "https:" || (env.ZEROCANVAS_ENV === "local" && u.protocol === "http:");
+    return secure && u.origin === env.ZEROCANVAS_APP_ORIGIN ? u.origin : null;
   } catch {
     return null;
   }
@@ -95,7 +95,7 @@ async function sha256(text: string): Promise<string> {
 
 export async function previewShell(appOrigin: string, selfOrigin: string): Promise<Response> {
   const js = script(appOrigin);
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview</title><style>body{margin:0;background:#fff}</style><style id="tf-fonts"></style></head><body><script>${js}</script></body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview</title><style>body{margin:0;background:#fff}</style><style id="zc-fonts"></style></head><body><script>${js}</script></body></html>`;
   const csp = [
     "sandbox allow-scripts",
     "default-src 'none'",

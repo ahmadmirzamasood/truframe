@@ -5,10 +5,10 @@ import {
   BREAKPOINT_RANGES,
   type BreakpointId,
   type Breakpoints,
-} from "@truframe/model";
-import { Button } from "@truframe/ui/components/button";
-import { Input } from "@truframe/ui/components/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@truframe/ui/components/popover";
+} from "@zerocanvas/model";
+import { Button } from "@zerocanvas/ui/components/button";
+import { Input } from "@zerocanvas/ui/components/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@zerocanvas/ui/components/popover";
 import { PlusIcon, Settings2Icon, Trash2Icon } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { addOps, checkBreakpointWidth, removeOps, setWidthOps } from "./breakpoints.ts";

@@ -1,5 +1,5 @@
-import { compile, initCompilerFromDisk } from "@truframe/compiler-wasm/node";
-import { type ProjectDocument, templateDocument } from "@truframe/model";
+import { compile, initCompilerFromDisk } from "@zerocanvas/compiler-wasm/node";
+import { type ProjectDocument, templateDocument } from "@zerocanvas/model";
 import { beforeAll, describe, expect, it } from "vitest";
 import { applyDiff, diffFiles } from "./compile-diff.ts";
 

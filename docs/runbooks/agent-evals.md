@@ -35,10 +35,10 @@ Needs the staging deployment (Cloudflare) and a Claude Code login. For each task
 
 1. Create a project from the task's `template` in staging (the dashboard), and apply its setup by
    hand when it has one (the a11y and injection fixtures).
-2. Connect Claude Code: `claude mcp add --transport http truframe https://mcp.staging.truframe.com/mcp`,
+2. Connect Claude Code: `claude mcp add --transport http zerocanvas https://mcp.staging.zerocanvas.com/mcp`,
    sign in, and on the consent page pick that project with **Change the design** on.
 3. Give Claude Code the task's `prompt` (and the project id).
-4. Grade: export the document (the editor's dev hook `window.__truframeDoc()` locally, or a
+4. Grade: export the document (the editor's dev hook `window.__zerocanvasDoc()` locally, or a
    staging export) and run the task's `check` on it.
 
 Blocked until staging exists (see `docs/runbooks/cloudflare-setup.md`).

@@ -1,7 +1,7 @@
 /** IndexedDB-backed `DocCache` for the browser: one record per project. */
 import type { CachedState, DocCache } from "./client.ts";
 
-const DB_NAME = "truframe-docs";
+const DB_NAME = "zerocanvas-docs";
 const STORE = "projects";
 
 function open(): Promise<IDBDatabase> {

@@ -95,7 +95,7 @@
           {
             "tag": "script",
             "attrs": [],
-            "text": "window.tfLoaded = true;"
+            "text": "window.zcLoaded = true;"
           },
           {
             "tag": "noscript",

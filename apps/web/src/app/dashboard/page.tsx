@@ -1,4 +1,4 @@
-import { limitFor, PLANS, planForWorkspace } from "@truframe/billing";
+import { limitFor, PLANS, planForWorkspace } from "@zerocanvas/billing";
 import type { Metadata } from "next";
 import { SignOutButton } from "@/components/auth/auth-forms";
 import { NewProjectDialog } from "@/components/dashboard/new-project-dialog";
@@ -10,7 +10,7 @@ import { requireWorkspace } from "@/lib/server/session";
 // build workers at once and fail with SQLITE_BUSY).
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Dashboard · Truframe" };
+export const metadata: Metadata = { title: "Dashboard · ZeroCanvas" };
 
 export default async function DashboardPage() {
   const { user, workspace, repos } = await requireWorkspace();
@@ -22,7 +22,7 @@ export default async function DashboardPage() {
     <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-8 px-4 py-8">
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="font-semibold">Truframe</span>
+          <span className="font-semibold">ZeroCanvas</span>
           <span className="rounded-md border px-2 py-0.5 text-xs text-muted-foreground">
             {workspace.name}
           </span>

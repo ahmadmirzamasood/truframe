@@ -1,6 +1,6 @@
 import "server-only";
-import { resolveWorkspace, WorkspaceAccessError, type WorkspaceContext } from "@truframe/auth";
-import type { ApiErrorCode } from "@truframe/protocol";
+import { resolveWorkspace, WorkspaceAccessError, type WorkspaceContext } from "@zerocanvas/auth";
+import type { ApiErrorCode } from "@zerocanvas/protocol";
 import { ZodError } from "zod";
 import { getServerContext } from "./context";
 
@@ -60,7 +60,7 @@ export function withWorkspace<P>(
       if (!SAFE_METHODS.has(request.method)) {
         const origin = request.headers.get("origin");
         if (origin !== new URL(authEnv.BETTER_AUTH_URL).origin) {
-          return apiError("FORBIDDEN_ORIGIN", "Requests must come from the Truframe app.", 403);
+          return apiError("FORBIDDEN_ORIGIN", "Requests must come from the ZeroCanvas app.", 403);
         }
       }
       const session = await auth.api.getSession({ headers: request.headers });

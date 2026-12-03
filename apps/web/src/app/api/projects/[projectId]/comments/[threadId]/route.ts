@@ -1,4 +1,4 @@
-import { commentThreadPatch } from "@truframe/protocol";
+import { commentThreadPatch } from "@zerocanvas/protocol";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { setThreadResolved } from "@/lib/server/comments";
 

@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   weight: ["700", "800"],
-  variable: "--tf-font-inter",
+  variable: "--zc-font-inter",
 });
 
 export default function RootLayout({ children }: { children: ReactNode }) {

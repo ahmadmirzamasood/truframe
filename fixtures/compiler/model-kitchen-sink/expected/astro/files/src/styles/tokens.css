@@ -3,7 +3,7 @@
 :root {
   --colors-brand: #ff0000;
   --spacing-md: 24px;
-  --text-body-family: var(--tf-font-inter);
+  --text-body-family: var(--zc-font-inter);
   --text-body-size: 16px;
   --text-body-weight: 400;
   --text-body-line-height: 1.5;

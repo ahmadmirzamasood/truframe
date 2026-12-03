@@ -2,7 +2,7 @@
  * Property test (P2-3): random op sequences keep the document valid, a failed transaction
  * changes nothing, and every transaction's inverse restores the previous document exactly.
  */
-import { type ProjectDocument, validateDocument } from "@truframe/model";
+import { type ProjectDocument, validateDocument } from "@zerocanvas/model";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { applyTransaction } from "./apply.ts";

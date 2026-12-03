@@ -4,7 +4,7 @@
  * it: local apply, React update, worker compile, diff back, CodeMirror update.
  *
  * The budget is for what users run: a production build (`next build` with
- * NEXT_PUBLIC_TRUFRAME_TEST_HOOKS=1, then `next start`, and TRUFRAME_E2E_PRODUCTION=1 here).
+ * NEXT_PUBLIC_ZEROCANVAS_TEST_HOOKS=1, then `next start`, and ZEROCANVAS_E2E_PRODUCTION=1 here).
  * Under `next dev` React logs every re-render with a prop diff, which makes the same work
  * 2–4× slower and noisy (314–509 ms p50 on the dev machine), so dev runs (CI) only guard
  * against regressions: before Layers rows were memoized and identical versions shared, the
@@ -14,11 +14,11 @@ import { expect, test } from "@playwright/test";
 import { openNewProject } from "./helpers";
 
 type Win = Window & {
-  __truframeDoc: () => {
+  __zerocanvasDoc: () => {
     pages: { root: string }[];
     nodes: Record<string, unknown>;
   };
-  __truframeApply: (ops: unknown[]) => unknown;
+  __zerocanvasApply: (ops: unknown[]) => unknown;
 };
 
 test("design → code under 300 ms p50 on a 300-layer page, compiled in a worker", async ({
@@ -34,7 +34,7 @@ test("design → code under 300 ms p50 on a 300-layer page, compiled in a worker
   // 30 sections × (section, heading, 4 × (card, text)) = 300 layers, one transaction.
   const added = await page.evaluate(() => {
     const w = window as unknown as Win;
-    const doc = w.__truframeDoc();
+    const doc = w.__zerocanvasDoc();
     const root = doc.pages[0]?.root ?? "";
     const id = () => crypto.randomUUID();
     const text = (name: string, t: string, tag = "p") => ({
@@ -74,7 +74,7 @@ test("design → code under 300 ms p50 on a 300-layer page, compiled in a worker
       nodes.push(section);
     }
     const wrapper = frame("Bench", sections);
-    const failure = w.__truframeApply([
+    const failure = w.__zerocanvasApply([
       { op: "insertNodes", parentId: root, index: 0, nodes: [wrapper, ...nodes] },
     ]);
     if (failure) throw new Error(JSON.stringify(failure));
@@ -90,7 +90,7 @@ test("design → code under 300 ms p50 on a 300-layer page, compiled in a worker
 
   const times = await page.evaluate(async () => {
     const w = window as unknown as Win;
-    const doc = w.__truframeDoc();
+    const doc = w.__zerocanvasDoc();
     const target = Object.entries(doc.nodes).find(
       ([, n]) => (n as { content?: { text: string }[] }).content?.[0]?.text === "Perf 0",
     )?.[0];
@@ -100,7 +100,7 @@ test("design → code under 300 ms p50 on a 300-layer page, compiled in a worker
     for (let i = 1; i <= 21; i++) {
       const want = `Perf ${i}`;
       const t0 = performance.now();
-      w.__truframeApply([
+      w.__zerocanvasApply([
         { op: "setNodeFields", nodeId: target, fields: { content: [{ text: want }] } },
       ]);
       await new Promise<void>((resolve) => {
@@ -120,5 +120,5 @@ test("design → code under 300 ms p50 on a 300-layer page, compiled in a worker
   console.log(
     `design→code on 300+ layers: p50 ${p50.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms, all ${times.map((t) => t.toFixed(0)).join(" ")}`,
   );
-  expect(p50).toBeLessThan(process.env.TRUFRAME_E2E_PRODUCTION === "1" ? 300 : 900);
+  expect(p50).toBeLessThan(process.env.ZEROCANVAS_E2E_PRODUCTION === "1" ? 300 : 900);
 });

@@ -28,7 +28,7 @@ import {
   type PropKey,
   type Props,
   type TextSpan,
-} from "@truframe/model";
+} from "@zerocanvas/model";
 
 export const JSX_MAX_CHARS = 100_000;
 export const JSX_MAX_NODES = 500;

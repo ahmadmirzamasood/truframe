@@ -1,4 +1,4 @@
-# Truframe Integrations
+# ZeroCanvas Integrations
 
 > Agent-facing. Every integration lives in `packages/integrations/<name>` behind a small interface. OAuth tokens are encrypted at rest (see `docs/engineering/SECURITY.md`), scoped to a workspace, and revocable from Settings → Integrations.
 
@@ -20,7 +20,7 @@
 
 ## Next (post-launch, by expected demand)
 1. **Netlify** and **Cloudflare Workers** publishing (same Publish interface as Vercel).
-2. **Custom domains** for Truframe-hosted sites.
+2. **Custom domains** for ZeroCanvas-hosted sites.
 3. **Figma** import (frames → stacks, styles → variables) via Figma REST API.
 4. **Analytics**: Vercel Analytics toggle in generated code; Plausible / Umami snippet option.
 5. **Forms**: built-in form handling (Workers + D1) or Formspree; email notifications via Resend.

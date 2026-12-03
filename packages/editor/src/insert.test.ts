@@ -1,11 +1,11 @@
-import { compile, initCompilerFromDisk } from "@truframe/compiler-wasm/node";
+import { compile, initCompilerFromDisk } from "@zerocanvas/compiler-wasm/node";
 import {
   childrenOf,
   type ProjectDocument,
   templateDocument,
   validateDocument,
-} from "@truframe/model";
-import { applyTransaction } from "@truframe/ops";
+} from "@zerocanvas/model";
+import { applyTransaction } from "@zerocanvas/ops";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createNodes, INSERT_TOOLS, insertOps, insertTarget } from "./insert.ts";
 

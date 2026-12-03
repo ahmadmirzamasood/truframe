@@ -1,4 +1,4 @@
-import { photoSearchQuery } from "@truframe/protocol";
+import { photoSearchQuery } from "@zerocanvas/protocol";
 import { json, withWorkspace } from "@/lib/server/api";
 import { getServerContext } from "@/lib/server/context";
 import { searchPhotos } from "@/lib/server/pickers";

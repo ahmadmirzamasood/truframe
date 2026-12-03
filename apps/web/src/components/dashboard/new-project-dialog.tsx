@@ -1,8 +1,8 @@
 "use client";
 
-import { TEMPLATES, type TemplateMeta } from "@truframe/model";
-import { FRAMEWORK_IDS, type FrameworkId } from "@truframe/protocol";
-import { Button } from "@truframe/ui/components/button";
+import { TEMPLATES, type TemplateMeta } from "@zerocanvas/model";
+import { FRAMEWORK_IDS, type FrameworkId } from "@zerocanvas/protocol";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   Dialog,
   DialogClose,
@@ -12,9 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@truframe/ui/components/dialog";
-import { Input } from "@truframe/ui/components/input";
-import { Label } from "@truframe/ui/components/label";
+} from "@zerocanvas/ui/components/dialog";
+import { Input } from "@zerocanvas/ui/components/input";
+import { Label } from "@zerocanvas/ui/components/label";
 import { type FormEvent, useState } from "react";
 import { projectsApi } from "@/lib/api-client";
 import { ErrorText, FRAMEWORK_LABEL, useMutation } from "./projects";
@@ -58,7 +58,7 @@ export function NewProjectDialog() {
           <DialogHeader>
             <DialogTitle>New project</DialogTitle>
             <DialogDescription>
-              Pick the framework Truframe generates. You can't change it later.
+              Pick the framework ZeroCanvas generates. You can't change it later.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-1.5">

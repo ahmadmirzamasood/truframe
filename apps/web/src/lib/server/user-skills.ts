@@ -1,7 +1,7 @@
 import "server-only";
-import { limitFor, type PlanId } from "@truframe/billing";
-import type { SkillRow, WorkspaceRepos } from "@truframe/db";
-import { sanitizeSkillText, type UserSkillInput } from "@truframe/skills";
+import { limitFor, type PlanId } from "@zerocanvas/billing";
+import type { SkillRow, WorkspaceRepos } from "@zerocanvas/db";
+import { sanitizeSkillText, type UserSkillInput } from "@zerocanvas/skills";
 import { ApiFailure } from "./api";
 
 /**

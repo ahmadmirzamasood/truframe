@@ -306,11 +306,11 @@ fn typography_cases() {
         ),
         (
             json!({ "fontFamily": "Inter" }),
-            "font-(family-name:--tf-font-inter)",
+            "font-(family-name:--zc-font-inter)",
         ),
         (
             json!({ "fontFamily": "Playfair Display" }),
-            "font-(family-name:--tf-font-playfair-display)",
+            "font-(family-name:--zc-font-playfair-display)",
         ),
         (
             json!({ "font": { "var": "heading" } }),

@@ -1,4 +1,4 @@
-import { userSkillInput } from "@truframe/skills";
+import { userSkillInput } from "@zerocanvas/skills";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { previewSkill } from "@/lib/server/user-skills";
 

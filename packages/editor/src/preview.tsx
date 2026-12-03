@@ -8,16 +8,16 @@
  * as the canvas) and posts it in; images and web fonts go in as blobs, because the frame can't
  * reach the app's authorized URLs. The frame only reports clicked links back.
  */
-import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@truframe/model";
+import { activeBreakpoints, type BreakpointId, type ProjectDocument } from "@zerocanvas/model";
 import {
   PREVIEW_PATH,
   type PreviewRender,
   previewFrameMessage,
   previewPagePath,
-} from "@truframe/protocol";
-import { fontFamilies, renderFrame, type TreeOptions } from "@truframe/renderer";
-import { Button } from "@truframe/ui/components/button";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/protocol";
+import { fontFamilies, renderFrame, type TreeOptions } from "@zerocanvas/renderer";
+import { Button } from "@zerocanvas/ui/components/button";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { XIcon } from "lucide-react";
 import {
   type ReactElement,
@@ -142,7 +142,7 @@ export function PreviewOverlay(props: {
         }),
       );
       return {
-        type: "tf-preview:render",
+        type: "zc-preview:render",
         html,
         css: fontCss,
         lang: doc.settings.lang,
@@ -171,12 +171,12 @@ export function PreviewOverlay(props: {
       if (!bp || e.origin !== "null") return;
       const m = previewFrameMessage.safeParse(e.data);
       if (!m.success) return;
-      if (m.data.type === "tf-preview:ready") {
+      if (m.data.type === "zc-preview:ready") {
         ready.current.add(e.source as Window);
         send.current(bp);
-      } else if (m.data.type === "tf-preview:escape") {
+      } else if (m.data.type === "zc-preview:escape") {
         close.current();
-      } else if (m.data.type === "tf-preview:navigate") {
+      } else if (m.data.type === "zc-preview:navigate") {
         const path = previewPagePath(m.data.path);
         const target = doc.pages.find((p) => previewPagePath(p.path) === path);
         if (target) {

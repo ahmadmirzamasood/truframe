@@ -5,9 +5,9 @@
  * or the agent) and a summary, preview of any revision, restore (a new revision, never a
  * rewrite), and compare between two versions.
  */
-import type { HistoryLimits, RevisionView } from "@truframe/protocol";
-import { Button } from "@truframe/ui/components/button";
-import { cn } from "@truframe/ui/lib/utils";
+import type { HistoryLimits, RevisionView } from "@zerocanvas/protocol";
+import { Button } from "@zerocanvas/ui/components/button";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   BotIcon,
   GitCompareIcon,
@@ -189,8 +189,8 @@ export function HistoryPanel(props: HistoryPanelProps) {
         ) : null}
         {!props.loading && !props.revisions.length ? (
           <p className="px-2 py-4 text-sm text-muted-foreground">
-            No saved versions yet. Truframe saves one every few minutes while you edit, and one for
-            each agent turn.
+            No saved versions yet. ZeroCanvas saves one every few minutes while you edit, and one
+            for each agent turn.
           </p>
         ) : null}
         {sessions.map((s) => (

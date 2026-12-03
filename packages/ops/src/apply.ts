@@ -12,10 +12,10 @@ import {
   type ProjectDocument,
   propsSchema,
   validateDocument,
-} from "@truframe/model";
+} from "@zerocanvas/model";
 import { NULLABLE_NODE_FIELDS, type Op, opSchema } from "./ops.ts";
 
-/** Limits the caller resolves from the workspace's plan (`@truframe/billing`). */
+/** Limits the caller resolves from the workspace's plan (`@zerocanvas/billing`). */
 export type OpLimits = { pagesPerProject: number };
 
 export type OpErrorCode = "INVALID_OP" | "NOT_FOUND" | "INVALID_DOCUMENT" | "LIMIT_REACHED";

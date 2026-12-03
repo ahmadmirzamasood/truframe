@@ -1,4 +1,4 @@
-//! Truframe compiler: design document → generated Next.js or Astro project.
+//! ZeroCanvas compiler: design document → generated Next.js or Astro project.
 //!
 //! [`compile`] is a pure function of the document: the same document always gives
 //! byte-identical files (ARCHITECTURE §6.1). It returns the project files, the source range of
@@ -49,7 +49,7 @@ pub struct NodeCss {
 }
 
 /// What the canvas needs to replay a layer's animation (P6A-4): its base classes
-/// (`tf-anim tf-view-once`), its `--tf-*` declarations and where it is switched on.
+/// (`zc-anim zc-view-once`), its `--zc-*` declarations and where it is switched on.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct NodeAnimation {
     pub classes: String,

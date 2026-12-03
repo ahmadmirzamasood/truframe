@@ -13,7 +13,7 @@ import { openNewProject } from "./helpers";
 const OUT = join("test-results", "exit-landing");
 
 const inspector = (page: Page) => page.getByRole("tabpanel", { name: "Inspect" });
-const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"] [data-tf-frame]`);
+const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"] [data-zc-frame]`);
 
 async function insert(page: Page, tool: string) {
   await page
@@ -203,7 +203,7 @@ test("Phase 4 exit: a 3-section landing page built with the UI on every breakpoi
   await expect(page.getByTestId("zoom-level")).toHaveText("100%");
   mkdirSync(OUT, { recursive: true });
   const doc = (await page.evaluate(() =>
-    (window as unknown as { __truframeDoc: () => unknown }).__truframeDoc(),
+    (window as unknown as { __zerocanvasDoc: () => unknown }).__zerocanvasDoc(),
   )) as {
     pages: { id: string }[];
   };

@@ -55,9 +55,9 @@ test("code view: Next.js project, read-only, file tree and search", async ({ pag
     .getByRole("button", { name: /^app\/page\.tsx line \d+:/ })
     .click();
   await expect(page.getByTestId("code-path")).toHaveText("app/page.tsx");
-  await expect(codeView(page).locator(".cm-tf-revealed")).toHaveText("The simplest way");
+  await expect(codeView(page).locator(".cm-zc-revealed")).toHaveText("The simplest way");
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/code-view-nextjs.png` });
 });
 
@@ -77,6 +77,6 @@ test("code view: Astro project", async ({ page, context }) => {
   await tree(page).getByRole("treeitem", { name: "Base.astro", exact: true }).click();
   await expect(content(page)).toContainText("<html");
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/code-view-astro.png` });
 });

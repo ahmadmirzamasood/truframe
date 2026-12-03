@@ -1,6 +1,6 @@
-import { type ProjectDocument, templateDocument } from "@truframe/model";
-import { applyTransaction, type Op } from "@truframe/ops";
-import type { RevisionView } from "@truframe/protocol";
+import { type ProjectDocument, templateDocument } from "@zerocanvas/model";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
+import type { RevisionView } from "@zerocanvas/protocol";
 import { describe, expect, it } from "vitest";
 import { compareDocuments, groupSessions, SESSION_GAP_MS } from "./history.ts";
 

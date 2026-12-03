@@ -1,5 +1,5 @@
-import { planForWorkspace } from "@truframe/billing";
-import { revisionNameInput } from "@truframe/protocol";
+import { planForWorkspace } from "@zerocanvas/billing";
+import { revisionNameInput } from "@zerocanvas/protocol";
 import { json, readJson, withWorkspace } from "@/lib/server/api";
 import { nameRevision } from "@/lib/server/history";
 

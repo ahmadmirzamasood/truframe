@@ -1,5 +1,5 @@
 // Writes the compiler golden inputs to fixtures/compiler/<name>/input.json.
-// Then regenerate the expected output: UPDATE_GOLDENS=1 cargo test -p truframe-compiler --test goldens
+// Then regenerate the expected output: UPDATE_GOLDENS=1 cargo test -p zerocanvas-compiler --test goldens
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateDocument } from "../packages/model/src/index.ts";

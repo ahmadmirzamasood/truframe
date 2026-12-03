@@ -5,14 +5,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@truframe/ui/components/dropdown-menu";
+} from "@zerocanvas/ui/components/dropdown-menu";
 /**
  * Inspector controls (PRD F29 conventions): scrub-able number fields with units, segmented
  * buttons, selects, color + opacity, and the red override dot with "Reset to inherited".
  * Every control commits once (Enter, blur, select, or the end of a scrub), so each edit is one
  * transaction.
  */
-import { cn } from "@truframe/ui/lib/utils";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { MinusIcon, PlusIcon, RotateCcwIcon, Unlink2Icon, VariableIcon } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { hexAlpha, withAlpha } from "./model.ts";

@@ -4,14 +4,14 @@
  * local Browser Rendering binding (inside the agent worker, Wrangler harness) and by Playwright
  * Chromium as the canvas parity check does. The PNGs must differ by < 1% per page and breakpoint.
  *
- * Needs a browser Miniflare can launch: runs when TRUFRAME_BROWSER_TESTS=1 (CI job
+ * Needs a browser Miniflare can launch: runs when ZEROCANVAS_BROWSER_TESTS=1 (CI job
  * canvas-parity, or Docker locally). On this project's Windows machines Wrangler's downloaded
  * Chrome can't be started (MEMORY 2026-11-29).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
-import { activeBreakpoints, parseDocument } from "@truframe/model";
+import { activeBreakpoints, parseDocument } from "@zerocanvas/model";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -21,7 +21,7 @@ import { pngSize, screenshotHtml } from "./screenshot.ts";
 const MAX_DIFF = 0.01;
 const FIXTURES = ["template-landing", "hero-responsive", "borders-and-effects", "grid-gallery"];
 const root = join(import.meta.dirname, "..", "..", "..");
-const enabled = process.env.TRUFRAME_BROWSER_TESTS === "1";
+const enabled = process.env.ZEROCANVAS_BROWSER_TESTS === "1";
 
 function golden(name: string) {
   const dir = join(root, "fixtures", "compiler", name);
@@ -129,7 +129,7 @@ describe("screenshot HTML", () => {
       pageId: doc.pages[0]?.id as string,
       breakpoint: "mobile",
     });
-    expect(html).toContain('data-tf-frame="mobile"');
+    expect(html).toContain('data-zc-frame="mobile"');
     expect(html).toContain("--");
     expect(html).not.toMatch(/<script/i);
   });

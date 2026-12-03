@@ -3,9 +3,9 @@
  * (`crates/compiler/src/tree.rs`) so the compiler's per-node canvas CSS lays the canvas out
  * exactly like the generated site: same tags, same nesting, same wrappers.
  *
- * Every element that renders a layer carries `data-tf-node` (the layer id); elements drawn
- * from a component's own layers carry `data-tf-c` (the component layer id) instead, plus
- * `data-tf-node` on the instance root.
+ * Every element that renders a layer carries `data-zc-node` (the layer id); elements drawn
+ * from a component's own layers carry `data-zc-c` (the component layer id) instead, plus
+ * `data-zc-node` on the instance root.
  */
 import type {
   Component,
@@ -15,7 +15,7 @@ import type {
   ProjectDocument,
   SvgElement,
   TextSpan,
-} from "@truframe/model";
+} from "@zerocanvas/model";
 
 export type RChild = RElement | string;
 export type RElement = {
@@ -34,7 +34,7 @@ export type TreeOptions = {
    */
   embedUrl?: (source: EmbedSource) => string | null;
   /**
-   * Animation classes of a layer as on the site (`tf-anim tf-view-once`), for Preview, which
+   * Animation classes of a layer as on the site (`zc-anim zc-view-once`), for Preview, which
    * plays animations for real (P6A-4). The canvas leaves them off and adds them on ▶ Play.
    */
   animationClass?: (id: string) => string | undefined;
@@ -116,7 +116,7 @@ class Builder {
     if (!n) return null;
     const overlay = ctx.overlay?.get(id) ?? {};
     if (overlay.removed) return null;
-    const mark: RElement["attrs"] = ctx.component ? { "data-tf-c": id } : { "data-tf-node": id };
+    const mark: RElement["attrs"] = ctx.component ? { "data-zc-c": id } : { "data-zc-node": id };
     if (overlay.hidden) mark.hidden = "hidden";
     const anim = this.options.animationClass?.(id);
     if (anim) mark.className = anim;
@@ -161,8 +161,8 @@ class Builder {
           const src = this.options.embedUrl(n.source);
           return el(n.tag, mark, [
             src
-              ? el("iframe", { ...frame, src, sandbox: EMBED_SANDBOX, "data-tf-embed": "" })
-              : el("div", { "data-tf-embed": "", style: `${FILL};${EMBED_PLACEHOLDER}` }, [
+              ? el("iframe", { ...frame, src, sandbox: EMBED_SANDBOX, "data-zc-embed": "" })
+              : el("div", { "data-zc-embed": "", style: `${FILL};${EMBED_PLACEHOLDER}` }, [
                   "Embed (shown in Preview and on the site)",
                 ]),
           ]);
@@ -213,7 +213,7 @@ class Builder {
 
   private instance(n: InstanceNode): RElement | null {
     const c = this.doc.components[n.componentId];
-    if (!c) return el(n.tag, { "data-tf-node": n.id });
+    if (!c) return el(n.tag, { "data-zc-node": n.id });
     // Props drive content, images, hrefs and visibility of the component's layers. An
     // instance with per-layer overrides is inlined by the compiler, where a false visibility
     // prop hides the layer instead of omitting it, and hrefs stay the component's.
@@ -247,7 +247,7 @@ class Builder {
     }
     const root = this.node(c.root, { component: c, overlay });
     if (!root) return null;
-    root.attrs["data-tf-node"] = n.id;
+    root.attrs["data-zc-node"] = n.id;
     const anim = this.options.animationClass?.(n.id);
     if (anim) root.attrs.className = [root.attrs.className, anim].filter(Boolean).join(" ");
     return root;

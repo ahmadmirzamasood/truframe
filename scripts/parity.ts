@@ -5,7 +5,7 @@
 //
 // For each fixture it builds the golden Next.js project (scripts/build-fixtures.ts, kept in
 // `--sites`), then for every page and breakpoint takes two full-height screenshots at the
-// breakpoint width: the built site, and `@truframe/renderer`'s frame for the same document
+// breakpoint width: the built site, and `@zerocanvas/renderer`'s frame for the same document
 // and compiler CSS (the canvas without the camera). Both come from one local static server, so
 // assets resolve the same way. A pair fails when more than `--max-diff` of its pixels differ
 // (pixelmatch, anti-aliasing tolerant). Diff images go to `--report`.
@@ -89,7 +89,7 @@ const { values } = parseArgs({
   },
 });
 const maxDiff = Number(values["max-diff"] ?? "0.01");
-const report = values.report ?? join(tmpdir(), "truframe-parity-report");
+const report = values.report ?? join(tmpdir(), "zerocanvas-parity-report");
 mkdirSync(report, { recursive: true });
 
 type Output = {
@@ -254,7 +254,7 @@ async function run(cases: Case[]) {
 
 function fixtureCases(): Case[] {
   const names = values.only?.split(",").filter(Boolean) ?? PARITY_FIXTURES;
-  const sites = values.sites ?? join(tmpdir(), "truframe-parity-sites");
+  const sites = values.sites ?? join(tmpdir(), "zerocanvas-parity-sites");
   if (!values["skip-build"]) {
     const args = [
       "scripts/build-fixtures.ts",
@@ -293,7 +293,7 @@ async function documentCase(): Promise<Case> {
   const { compile, initCompilerFromDisk } = await import("../packages/compiler-wasm/src/node.ts");
   initCompilerFromDisk();
   const out = compile(doc, "nextjs");
-  const work = values.dir ?? join(tmpdir(), "truframe-parity-document");
+  const work = values.dir ?? join(tmpdir(), "zerocanvas-parity-document");
   mkdirSync(work, { recursive: true });
   for (const entry of readdirSync(work))
     if (entry !== "node_modules") rmSync(join(work, entry), { recursive: true, force: true });

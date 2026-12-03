@@ -3,7 +3,7 @@
 //! list in `expected/<framework>/output.json`. Generated TS/TSX must parse (oxc).
 //!
 //! Inputs: `node scripts/compiler-fixtures.ts`. Expected output after a reviewed change:
-//! `UPDATE_GOLDENS=1 cargo test -p truframe-compiler --test goldens`.
+//! `UPDATE_GOLDENS=1 cargo test -p zerocanvas-compiler --test goldens`.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -12,8 +12,8 @@ use std::path::{Path, PathBuf};
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use truframe_compiler::model::Project;
-use truframe_compiler::{Framework, Output, compile_for};
+use zerocanvas_compiler::model::Project;
+use zerocanvas_compiler::{Framework, Output, compile_for};
 
 /// Frameworks with goldens.
 const FRAMEWORKS: &[Framework] = &[Framework::Next, Framework::Astro];

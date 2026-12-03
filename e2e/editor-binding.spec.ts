@@ -103,7 +103,7 @@ test("bound layers follow their variables", async ({ page, context }) => {
   await expect(buttons.nth(0)).toHaveCSS("background-color", "rgb(22, 163, 74)");
   await expect(h1).toHaveCSS("color", "rgb(220, 38, 38)");
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) {
     await page.getByRole("tab", { name: "Inspect" }).click();
     await selectDeep(page, buttons.nth(0).locator("span"));

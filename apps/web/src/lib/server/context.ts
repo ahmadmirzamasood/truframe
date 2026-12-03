@@ -1,8 +1,8 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { type AuthEnv, createAuth, parseAuthEnv } from "@truframe/auth";
-import { createDb, type Db } from "@truframe/db";
-import { createEmailSender, type EmailMessage, type EmailSender } from "@truframe/emails";
+import { type AuthEnv, createAuth, parseAuthEnv } from "@zerocanvas/auth";
+import { createDb, type Db } from "@zerocanvas/db";
+import { createEmailSender, type EmailMessage, type EmailSender } from "@zerocanvas/emails";
 import { cache } from "react";
 
 /** Dev outbox in KV so e2e (and you) can read emails sent locally. Local env only. */
@@ -29,16 +29,16 @@ export const getServerContext = cache(async (): Promise<ServerContext> => {
   const authEnv = parseAuthEnv(env as unknown as Record<string, unknown>);
   const db = createDb(env.DB);
   const email = createEmailSender({
-    env: authEnv.TRUFRAME_ENV,
+    env: authEnv.ZEROCANVAS_ENV,
     resendApiKey: authEnv.RESEND_API_KEY,
     from: authEnv.EMAIL_FROM,
-    devOutbox: authEnv.TRUFRAME_ENV === "local" ? (m) => storeDevMail(env.CONFIG, m) : undefined,
+    devOutbox: authEnv.ZEROCANVAS_ENV === "local" ? (m) => storeDevMail(env.CONFIG, m) : undefined,
   });
   const auth = createAuth({
     db,
     env: authEnv,
     email,
-    waitUntil: authEnv.TRUFRAME_ENV === "local" ? undefined : (p) => ctx.waitUntil(p),
+    waitUntil: authEnv.ZEROCANVAS_ENV === "local" ? undefined : (p) => ctx.waitUntil(p),
   });
   return { env, authEnv, db, auth, email };
 });

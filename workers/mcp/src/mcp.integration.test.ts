@@ -8,10 +8,10 @@
  * can't write; the per-minute rate limit and the monthly quota hold; every write is audited.
  */
 import { join } from "node:path";
-import { createDb, type D1Binding, forWorkspace, workspacesRepo } from "@truframe/db";
-import { insertTestUser } from "@truframe/db/testing";
-import type { ProjectDocument } from "@truframe/model";
-import { signMcpConsentGrant, verifyMcpConsentRequest } from "@truframe/protocol";
+import { createDb, type D1Binding, forWorkspace, workspacesRepo } from "@zerocanvas/db";
+import { insertTestUser } from "@zerocanvas/db/testing";
+import type { ProjectDocument } from "@zerocanvas/model";
+import { signMcpConsentGrant, verifyMcpConsentRequest } from "@zerocanvas/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestHarness } from "wrangler";
 
@@ -26,7 +26,7 @@ const server = createTestHarness({
     {
       configPath: "mcp/wrangler.jsonc",
       secrets: { ROOM_TOKEN_SECRET: SECRET },
-      vars: { TRUFRAME_MCP_URL: MCP, TRUFRAME_APP_URL: APP },
+      vars: { ZEROCANVAS_MCP_URL: MCP, ZEROCANVAS_APP_URL: APP },
     },
     { configPath: "agent/wrangler.jsonc", secrets: { ROOM_TOKEN_SECRET: SECRET } },
     { configPath: "realtime/wrangler.jsonc", secrets: { ROOM_TOKEN_SECRET: SECRET } },
@@ -204,7 +204,7 @@ async function call(token: string, name: string, args: Record<string, unknown>) 
 }
 
 async function roomDoc(pid: string): Promise<ProjectDocument> {
-  const agentEnv = (await server.getWorker("truframe-agent-dev").getEnv()) as unknown as {
+  const agentEnv = (await server.getWorker("zerocanvas-agent-dev").getEnv()) as unknown as {
     PROJECT_ROOM: DurableObjectNamespace;
   };
   const stub = agentEnv.PROJECT_ROOM.getByName(pid) as unknown as {

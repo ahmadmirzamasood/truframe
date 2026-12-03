@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/worker-jobs",
+  "name": "@zerocanvas/worker-jobs",
   "version": "0.0.0",
   "private": true,
   "description": "Queue consumers: build, publish, export, email, webhooks",
@@ -11,8 +11,8 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@truframe/billing": "workspace:*",
-    "@truframe/db": "workspace:*"
+    "@zerocanvas/billing": "workspace:*",
+    "@zerocanvas/db": "workspace:*"
   },
   "devDependencies": {
     "wrangler": "4.166.0"

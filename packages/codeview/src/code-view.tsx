@@ -5,7 +5,7 @@
  * time in CodeMirror, and plain-text search across every file. Nothing here writes back:
  * the files come from the compiler and change only when the design changes.
  */
-import { cn } from "@truframe/ui/lib/utils";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   ChevronDownIcon,
   ChevronRightIcon,

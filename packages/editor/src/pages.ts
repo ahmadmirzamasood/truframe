@@ -11,8 +11,8 @@ import {
   type Page,
   type ProjectDocument,
   pagePathSchema,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 
 export function slugify(name: string): string {
   const s = name

@@ -2,7 +2,7 @@
  * React output for the renderer. Plain `createElement` (no JSX) so the same module also runs
  * under Node's type stripping (the parity script renders it with `renderToStaticMarkup`).
  */
-import type { BreakpointId, ProjectDocument } from "@truframe/model";
+import type { BreakpointId, ProjectDocument } from "@zerocanvas/model";
 import { type CSSProperties, createElement, type ReactNode, useMemo } from "react";
 import { frameStylesheet, type NodeAnimation, type NodeCss } from "./css.ts";
 import { buildPageTree, type RChild, type RElement, type TreeOptions } from "./tree.ts";
@@ -76,7 +76,7 @@ function frameElement(
   return createElement(
     "div",
     // `lang` as on the site's <html>: browsers pick fallback fonts by language.
-    { "data-tf-frame": breakpoint, lang: doc.settings.lang, style: { width } },
+    { "data-zc-frame": breakpoint, lang: doc.settings.lang, style: { width } },
     createElement("style", null, sheet),
     tree ? toReact(tree) : null,
   );

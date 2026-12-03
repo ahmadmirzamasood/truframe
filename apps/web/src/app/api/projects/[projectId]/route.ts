@@ -1,4 +1,4 @@
-import { renameProjectInput } from "@truframe/protocol";
+import { renameProjectInput } from "@zerocanvas/protocol";
 import { json, notFound, readJson, withWorkspace } from "@/lib/server/api";
 import { deleteProject, parseProjectId, renameProject, toDto } from "@/lib/server/projects";
 

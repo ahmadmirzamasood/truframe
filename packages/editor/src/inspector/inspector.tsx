@@ -16,10 +16,10 @@ import {
   type PropKey,
   type Props,
   TAGS,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import { Button } from "@truframe/ui/components/button";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
+import { Button } from "@zerocanvas/ui/components/button";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   AlignCenterIcon,
   AlignJustifyIcon,
@@ -1132,7 +1132,7 @@ function Accessibility(props: { ctx: Ctx }) {
 /** Rendered layer sizes from the canvas frames (offset sizes ignore the canvas zoom). */
 const measureOnCanvas: MeasureLayer = (nodeId, bp) => {
   const el = document.querySelector<HTMLElement>(
-    `[data-frame="${bp}"] [data-tf-node="${CSS.escape(nodeId)}"]`,
+    `[data-frame="${bp}"] [data-zc-node="${CSS.escape(nodeId)}"]`,
   );
   return el ? { w: el.offsetWidth, h: el.offsetHeight } : null;
 };

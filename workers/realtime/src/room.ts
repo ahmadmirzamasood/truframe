@@ -11,11 +11,11 @@
  * row in D1.
  */
 import { DurableObject } from "cloudflare:workers";
-import { PLANS } from "@truframe/billing";
-import { applyTransactionToLoro, documentToLoro, loroToDocument } from "@truframe/crdt";
-import { createDb, forWorkspace } from "@truframe/db";
-import { type ProjectDocument, templateDocument } from "@truframe/model";
-import { countOps, describeCounts, type OpCounts } from "@truframe/ops";
+import { PLANS } from "@zerocanvas/billing";
+import { applyTransactionToLoro, documentToLoro, loroToDocument } from "@zerocanvas/crdt";
+import { createDb, forWorkspace } from "@zerocanvas/db";
+import { type ProjectDocument, templateDocument } from "@zerocanvas/model";
+import { countOps, describeCounts, type OpCounts } from "@zerocanvas/ops";
 import {
   fromBase64,
   ROOM_MAX_MESSAGE_BYTES,
@@ -25,11 +25,11 @@ import {
   roomClaimsSchema,
   roomClientMessageSchema,
   toBase64,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 import { LoroDoc, VersionVector } from "loro-crdt";
 
 /** Header the realtime worker sets after verifying the room token. Never trusted from clients. */
-export const CLAIMS_HEADER = "x-truframe-room-claims";
+export const CLAIMS_HEADER = "x-zerocanvas-room-claims";
 
 const DEFAULT_COMPACT_EVERY = 200;
 const COMPACT_AFTER_MS = 5 * 60 * 1000;
@@ -150,7 +150,7 @@ export class ProjectRoom extends DurableObject<Env> {
 
   /**
    * Agent access (P7-2). AgentSession calls these over RPC after verifying the user's room
-   * token; only Truframe workers hold the binding. The agent gets the same rights as the
+   * token; only ZeroCanvas workers hold the binding. The agent gets the same rights as the
    * user, on this project only.
    */
   async agentDocument(claims: RoomClaims): Promise<ProjectDocument> {

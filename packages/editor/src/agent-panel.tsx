@@ -6,11 +6,11 @@
  * agent's changes arrive through the project room like anyone's edits; while it works, the
  * layers it touches are highlighted on the canvas (`onTouching`).
  */
-import type { ProjectDocument } from "@truframe/model";
-import type { AgentClientMessage, AgentServerMessage } from "@truframe/protocol";
-import { Button } from "@truframe/ui/components/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@truframe/ui/components/popover";
-import { cn } from "@truframe/ui/lib/utils";
+import type { ProjectDocument } from "@zerocanvas/model";
+import type { AgentClientMessage, AgentServerMessage } from "@zerocanvas/protocol";
+import { Button } from "@zerocanvas/ui/components/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@zerocanvas/ui/components/popover";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import {
   CheckIcon,
   Loader2Icon,

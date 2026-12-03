@@ -666,9 +666,9 @@ pub fn decls(input: &BpInput, env: &Env) -> BTreeMap<Slot, Decl> {
         put(
             Slot::FontFamily,
             Decl::one(
-                format!("font-(family-name:--tf-font-{slug})"),
+                format!("font-(family-name:--zc-font-{slug})"),
                 "font-family",
-                format!("var(--tf-font-{slug}, {})", family_css(family)),
+                format!("var(--zc-font-{slug}, {})", family_css(family)),
             ),
         );
     } else if let Some(v) = &font_var {
@@ -1077,7 +1077,7 @@ pub fn system_stack(family: &str) -> Option<&'static str> {
         .map(|(_, stack)| *stack)
 }
 
-/// `Playfair Display` → `playfair-display` (the `--tf-font-<slug>` variable).
+/// `Playfair Display` → `playfair-display` (the `--zc-font-<slug>` variable).
 pub fn family_slug(family: &str) -> String {
     let k = kebab(family);
     if k.is_empty() { "custom".into() } else { k }

@@ -1,6 +1,6 @@
-import { authUsersRepo } from "@truframe/db";
-import { createTestDb, type TestDb } from "@truframe/db/testing";
-import type { EmailMessage } from "@truframe/emails";
+import { authUsersRepo } from "@zerocanvas/db";
+import { createTestDb, type TestDb } from "@zerocanvas/db/testing";
+import type { EmailMessage } from "@zerocanvas/emails";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Auth, createAuth } from "./auth.ts";
 import { parseAuthEnv } from "./env.ts";
@@ -17,10 +17,10 @@ beforeAll(async () => {
   auth = createAuth({
     db: t.db,
     env: parseAuthEnv({
-      TRUFRAME_ENV: "local",
+      ZEROCANVAS_ENV: "local",
       BETTER_AUTH_URL: BASE,
       BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-0123",
-      TRUFRAME_OAUTH_MOCK: "1",
+      ZEROCANVAS_OAUTH_MOCK: "1",
     }),
     email: { send: async (m) => void outbox.push(m) },
   });
@@ -203,7 +203,7 @@ describe("Turnstile", () => {
     const guarded = createAuth({
       db: t.db,
       env: parseAuthEnv({
-        TRUFRAME_ENV: "local",
+        ZEROCANVAS_ENV: "local",
         BETTER_AUTH_URL: BASE,
         BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-0123",
         TURNSTILE_SITE_KEY: "1x00000000000000000000AA",

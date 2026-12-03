@@ -33,9 +33,9 @@ run("cargo", [
   "--target",
   "wasm32-unknown-unknown",
   "-p",
-  "truframe-compiler",
+  "zerocanvas-compiler",
 ]);
-const wasm = join(root, "target", "wasm32-unknown-unknown", "release", "truframe_compiler.wasm");
+const wasm = join(root, "target", "wasm32-unknown-unknown", "release", "zerocanvas_compiler.wasm");
 const outDir = join(root, "packages", "compiler-wasm", "pkg");
 run("wasm-bindgen", ["--target", "web", "--out-dir", outDir, "--out-name", "compiler", wasm]);
 const size = statSync(join(outDir, "compiler_bg.wasm")).size;

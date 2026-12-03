@@ -1,4 +1,4 @@
-import type { BreakpointId } from "@truframe/model";
+import type { BreakpointId } from "@zerocanvas/model";
 
 export const BREAKPOINT_LABEL: Record<BreakpointId, string> = {
   desktop: "Desktop",

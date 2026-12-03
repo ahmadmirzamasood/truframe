@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/ui",
+  "name": "@zerocanvas/ui",
   "version": "0.0.0",
   "private": true,
   "description": "Shared shadcn/ui components",

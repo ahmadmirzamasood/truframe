@@ -6,8 +6,8 @@ import {
   type ProjectDocument,
   TEMPLATES,
   templateDocument,
-} from "@truframe/model";
-import { FIXTURE_PROJECT_ID, kitchenSink } from "@truframe/model/testing";
+} from "@zerocanvas/model";
+import { FIXTURE_PROJECT_ID, kitchenSink } from "@zerocanvas/model/testing";
 import fc from "fast-check";
 import { applyTransaction, type OpLimits } from "./apply.ts";
 import type { Op } from "./ops.ts";

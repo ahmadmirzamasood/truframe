@@ -1,5 +1,5 @@
 /** Read tools (ARCHITECTURE §9): compact text views of the project. They never change it. */
-import { BREAKPOINT_IDS, idSchema, type Node, type Variable } from "@truframe/model";
+import { BREAKPOINT_IDS, idSchema, type Node, type Variable } from "@zerocanvas/model";
 import { z } from "zod";
 import {
   clip,

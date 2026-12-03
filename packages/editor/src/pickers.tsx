@@ -2,9 +2,9 @@
  * Icon and photo pickers (P5-5). Results come from the app's proxies (`PickerHost`); icon
  * drawings are data, drawn here as React elements, so nothing from a search runs as markup.
  */
-import type { Asset, IconSvg, SvgElement } from "@truframe/model";
-import { Input } from "@truframe/ui/components/input";
-import { cn } from "@truframe/ui/lib/utils";
+import type { Asset, IconSvg, SvgElement } from "@zerocanvas/model";
+import { Input } from "@zerocanvas/ui/components/input";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { createElement, type FormEvent, type ReactNode, useState } from "react";
 import type { IconOption, PhotoOption, PickerHost } from "./host.ts";
 

@@ -12,9 +12,9 @@
  * - The confirmed snapshot and the pending transactions are cached (IndexedDB in the browser),
  *   so a reload or an offline start shows the last state immediately.
  */
-import { loroToDocument } from "@truframe/crdt";
-import type { ProjectDocument } from "@truframe/model";
-import { applyTransaction, type Op, type OpError, type OpLimits } from "@truframe/ops";
+import { loroToDocument } from "@zerocanvas/crdt";
+import type { ProjectDocument } from "@zerocanvas/model";
+import { applyTransaction, type Op, type OpError, type OpLimits } from "@zerocanvas/ops";
 import {
   fromBase64,
   ROOM_PROTOCOL,
@@ -22,7 +22,7 @@ import {
   type RoomNotifyTopic,
   type RoomServerMessage,
   toBase64,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 import { LoroDoc } from "loro-crdt";
 
 /** `label` makes the transaction its own History revision (restores, P8-2). */

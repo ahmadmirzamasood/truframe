@@ -161,7 +161,7 @@ export const assets = sqliteTable(
 
 /**
  * Third-party credentials per workspace (ARCHITECTURE §11): the BYO Anthropic key (P7-2), later
- * GitHub and Vercel. `encryptedToken` is sealed by `@truframe/integrations` (AES-GCM) before it
+ * GitHub and Vercel. `encryptedToken` is sealed by `@zerocanvas/integrations` (AES-GCM) before it
  * reaches the database; this package never sees plaintext.
  */
 export const integrations = sqliteTable(
@@ -180,7 +180,7 @@ export const integrations = sqliteTable(
   (t) => [primaryKey({ columns: [t.workspaceId, t.provider] })],
 );
 
-/** User skills (Pro, P7-5). `body` is stored already sanitized (`@truframe/skills`). */
+/** User skills (Pro, P7-5). `body` is stored already sanitized (`@zerocanvas/skills`). */
 export const skills = sqliteTable(
   "skills",
   {

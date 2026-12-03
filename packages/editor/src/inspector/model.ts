@@ -10,8 +10,8 @@ import {
   type ProjectDocument,
   type PropKey,
   type Props,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 
 /** The value at `bp` after the desktop → tablet → mobile cascade. */
 export function effective<K extends PropKey>(

@@ -1,5 +1,5 @@
-import { loroToDocument } from "@truframe/crdt";
-import type { ProjectDocument } from "@truframe/model";
+import { loroToDocument } from "@zerocanvas/crdt";
+import type { ProjectDocument } from "@zerocanvas/model";
 import { LoroDoc } from "loro-crdt";
 
 /** A revision's stored Loro snapshot as a document (History preview and restore, P8-2). */

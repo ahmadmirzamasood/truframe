@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import worker from "./index.ts";
 import { appOrigin } from "./preview.ts";
 
-const env = { TRUFRAME_ENV: "local", TRUFRAME_APP_ORIGIN: "http://localhost:3000" } as Env;
+const env = { ZEROCANVAS_ENV: "local", ZEROCANVAS_APP_ORIGIN: "http://localhost:3000" } as Env;
 const get = (path: string, e: Env = env) =>
   worker.fetch(new Request(`http://127.0.0.1:8791${path}`), e);
 
-describe("truframe-sites worker", () => {
+describe("zerocanvas-sites worker", () => {
   it("answers a health check", async () => {
     const res = await get("/health");
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ worker: "truframe-sites", ok: true });
+    expect(await res.json()).toEqual({ worker: "zerocanvas-sites", ok: true });
   });
 
   it("serves the preview shell sandboxed, framable only by the app, with no network", async () => {
@@ -54,11 +54,11 @@ describe("truframe-sites worker", () => {
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     // The content comes from the fragment only: nothing from the query is echoed.
     expect(await (await get("/embed?k=%3Cscript%3E")).text()).not.toContain("<script>alert");
-    expect((await get("/embed", { TRUFRAME_ENV: "staging" } as Env)).status).toBe(503);
+    expect((await get("/embed", { ZEROCANVAS_ENV: "staging" } as Env)).status).toBe(503);
   });
 
   it("refuses to serve the preview without a valid app origin", async () => {
-    const res = await get("/preview", { TRUFRAME_ENV: "staging" } as Env);
+    const res = await get("/preview", { ZEROCANVAS_ENV: "staging" } as Env);
     expect(res.status).toBe(503);
   });
 
@@ -71,17 +71,17 @@ describe("truframe-sites worker", () => {
 describe("appOrigin", () => {
   it.each([
     [
-      { TRUFRAME_ENV: "local", TRUFRAME_APP_ORIGIN: "http://localhost:3000" },
+      { ZEROCANVAS_ENV: "local", ZEROCANVAS_APP_ORIGIN: "http://localhost:3000" },
       "http://localhost:3000",
     ],
     [
-      { TRUFRAME_ENV: "production", TRUFRAME_APP_ORIGIN: "https://app.truframe.com" },
-      "https://app.truframe.com",
+      { ZEROCANVAS_ENV: "production", ZEROCANVAS_APP_ORIGIN: "https://app.zerocanvas.com" },
+      "https://app.zerocanvas.com",
     ],
-    [{ TRUFRAME_ENV: "production", TRUFRAME_APP_ORIGIN: "http://app.truframe.com" }, null],
-    [{ TRUFRAME_ENV: "local", TRUFRAME_APP_ORIGIN: "http://localhost:3000/" }, null],
-    [{ TRUFRAME_ENV: "local", TRUFRAME_APP_ORIGIN: "*" }, null],
-    [{ TRUFRAME_ENV: "local" }, null],
+    [{ ZEROCANVAS_ENV: "production", ZEROCANVAS_APP_ORIGIN: "http://app.zerocanvas.com" }, null],
+    [{ ZEROCANVAS_ENV: "local", ZEROCANVAS_APP_ORIGIN: "http://localhost:3000/" }, null],
+    [{ ZEROCANVAS_ENV: "local", ZEROCANVAS_APP_ORIGIN: "*" }, null],
+    [{ ZEROCANVAS_ENV: "local" }, null],
   ])("%o → %s", (env, expected) => {
     expect(appOrigin(env)).toBe(expected);
   });

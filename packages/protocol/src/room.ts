@@ -5,11 +5,11 @@
  * workspace. The realtime worker verifies it before a WebSocket reaches the ProjectRoom. The
  * token is `<base64url(JSON claims)>.<base64url(HMAC-SHA256)>`, signed with
  * `ROOM_TOKEN_SECRET`, which both workers hold. Browsers send it as the second WebSocket
- * subprotocol (`["truframe.v1", token]`), so it never appears in URLs or access logs.
+ * subprotocol (`["zerocanvas.v1", token]`), so it never appears in URLs or access logs.
  */
 import { z } from "zod";
 
-export const ROOM_PROTOCOL = "truframe.v1";
+export const ROOM_PROTOCOL = "zerocanvas.v1";
 export const ROOM_TOKEN_TTL_SECONDS = 5 * 60;
 /** Largest WebSocket message a room accepts. */
 export const ROOM_MAX_MESSAGE_BYTES = 1024 * 1024;
@@ -110,7 +110,7 @@ export async function verifyRoomToken(
   return { ok: true, claims: parsed.data };
 }
 
-/** Reads the token from `Sec-WebSocket-Protocol: truframe.v1, <token>`. */
+/** Reads the token from `Sec-WebSocket-Protocol: zerocanvas.v1, <token>`. */
 export function roomTokenFromProtocols(header: string | null): string | null {
   const parts = (header ?? "").split(",").map((p) => p.trim());
   return parts[0] === ROOM_PROTOCOL && parts[1] ? parts[1] : null;

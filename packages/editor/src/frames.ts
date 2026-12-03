@@ -2,8 +2,8 @@
  * Breakpoint frames on the canvas (PRD F4/F6): one frame per active breakpoint for the active
  * page, side by side, widest first, top-aligned, each at its breakpoint width.
  */
-import type { Rect } from "@truframe/layout";
-import { activeBreakpoints, type BreakpointId, type Breakpoints } from "@truframe/model";
+import type { Rect } from "@zerocanvas/layout";
+import { activeBreakpoints, type BreakpointId, type Breakpoints } from "@zerocanvas/model";
 
 /** World-space gap between frames. Labels sit above each frame, outside it. */
 export const FRAME_GAP = 120;

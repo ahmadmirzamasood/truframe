@@ -1,5 +1,5 @@
-import { compile, initCompilerFromDisk } from "@truframe/compiler-wasm/node";
-import { templateDocument } from "@truframe/model";
+import { compile, initCompilerFromDisk } from "@zerocanvas/compiler-wasm/node";
+import { templateDocument } from "@zerocanvas/model";
 import { beforeAll, describe, expect, it } from "vitest";
 import { codeClasses } from "./use-compiled.ts";
 

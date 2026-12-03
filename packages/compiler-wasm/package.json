@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/compiler-wasm",
+  "name": "@zerocanvas/compiler-wasm",
   "version": "0.0.0",
   "private": true,
   "description": "The Rust compiler (crates/compiler) as WASM, with a typed JS wrapper",
@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@truframe/model": "workspace:*"
+    "@zerocanvas/model": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/node": "4.3.5",

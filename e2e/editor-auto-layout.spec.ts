@@ -69,7 +69,7 @@ test("auto layout: infer a stack from a Free frame, group a selection into a sta
   // Full-width sections stay full width inside the new stack.
   expect(Math.abs(g1.width - s1.width)).toBeLessThanOrEqual(2);
 
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/auto-layout.png` });
 
   await page.keyboard.press("Control+z");

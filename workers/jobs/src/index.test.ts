@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import worker from "./index.ts";
 
-describe("truframe-jobs worker", () => {
+describe("zerocanvas-jobs worker", () => {
   it("answers a health check", async () => {
     const res = await worker.fetch();
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ worker: "truframe-jobs", ok: true });
+    expect(await res.json()).toEqual({ worker: "zerocanvas-jobs", ok: true });
   });
 });
 
-describe("truframe-jobs queue consumer", () => {
+describe("zerocanvas-jobs queue consumer", () => {
   it("acks every message", async () => {
     const acked: string[] = [];
     const messages = ["a", "b"].map((id) => ({ id, ack: () => acked.push(id) }));

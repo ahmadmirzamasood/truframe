@@ -1,12 +1,12 @@
-# AGENTS.md: instructions for agents building Truframe
+# AGENTS.md: instructions for agents building ZeroCanvas
 
 > Read this first, every session. Then read `docs/project/MEMORY.md` (decisions and learnings), `docs/project/PLAN.md` (where we are) and `docs/project/TASKS.md` (what to do next). Before writing code, read the sections of `docs/product/PRD.md`, `docs/engineering/ARCHITECTURE.md`, `docs/engineering/SECURITY.md`, `docs/product/BILLING.md`, and `docs/product/INTEGRATIONS.md` that your task names.
 
-## What Truframe is (30 seconds)
-A hosted visual website builder. Users design on a canvas (Design View) and Truframe compiles a real Next.js or Astro project, shown live in a read-only Code View (one way: design → code). Users preview on Desktop/Tablet/Mobile, share temporary links for client approval, and publish to Vercel (via GitHub if connected). An agent with selectable Skills can design and code; external agents use our MCP server. The Truframe app is Next.js on Cloudflare; the design⇄code compiler is Rust → WASM; the document is a Loro CRDT in a Durable Object.
+## What ZeroCanvas is (30 seconds)
+A hosted visual website builder. Users design on a canvas (Design View) and ZeroCanvas compiles a real Next.js or Astro project, shown live in a read-only Code View (one way: design → code). Users preview on Desktop/Tablet/Mobile, share temporary links for client approval, and publish to Vercel (via GitHub if connected). An agent with selectable Skills can design and code; external agents use our MCP server. The ZeroCanvas app is Next.js on Cloudflare; the design⇄code compiler is Rust → WASM; the document is a Loro CRDT in a Durable Object.
 
 ## Clean-room rule (mandatory)
-Truframe takes **ideas** from Doop (AGPL-3.0); copying its code would force Truframe under AGPL.
+ZeroCanvas takes **ideas** from Doop (AGPL-3.0); copying its code would force ZeroCanvas under AGPL.
 - **Never** open, fetch, clone, search or paste from the Doop repository or its `.context/` specs, and don't ask a tool to look at how Doop does something.
 - Build only from our docs. If you need more detail, design it and write it into `docs/engineering/ARCHITECTURE.md`.
 - Never use the name "doop" anywhere in code, identifiers, packages or UI.
@@ -14,7 +14,7 @@ Truframe takes **ideas** from Doop (AGPL-3.0); copying its code would force Truf
 
 ## How to work
 1. **Pick a task** from `docs/project/TASKS.md`: the first unchecked task of the current phase unless the human named one. Mark it `[~] <branch>`.
-2. **Branch** `tf/<task-id>-<slug>`. Never commit to `main`.
+2. **Branch** `zc/<task-id>-<slug>`. Never commit to `main`.
 3. **Plan briefly** in the PR description: what, which files, how you'll prove *Done when*.
 4. **Tests first** for pure logic (model, ops, layout, compiler, billing limits).
 5. **Implement** the smallest change that meets *Done when*.
@@ -28,7 +28,7 @@ pnpm i                          # install JS deps
 pnpm dev                        # Next.js app + workers via wrangler (local D1/R2/DO with Miniflare)
 pnpm build                      # all JS packages + compiler WASM
 pnpm compiler:build             # cargo build + wasm-bindgen → packages/compiler-wasm
-cargo test -p truframe-compiler # Rust unit + insta snapshot tests
+cargo test -p zerocanvas-compiler # Rust unit + insta snapshot tests
 pnpm lint / pnpm format         # Biome (+ cargo fmt, cargo clippy -D warnings)
 pnpm typecheck
 pnpm test                       # Vitest

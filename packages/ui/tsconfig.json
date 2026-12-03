@@ -4,7 +4,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "paths": {
-      "@truframe/ui/*": ["./src/*"]
+      "@zerocanvas/ui/*": ["./src/*"]
     }
   },
   "include": ["src"]

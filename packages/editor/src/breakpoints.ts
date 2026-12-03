@@ -8,8 +8,8 @@ import {
   type BreakpointId,
   type Breakpoints,
   DEFAULT_BREAKPOINT_WIDTHS,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 
 const LABEL: Record<BreakpointId, string> = {
   desktop: "Desktop",

@@ -1,5 +1,5 @@
 {
-  "name": "@truframe/renderer",
+  "name": "@zerocanvas/renderer",
   "version": "0.0.0",
   "private": true,
   "description": "Model to DOM for canvas and Preview",
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@truframe/model": "workspace:*"
+    "@zerocanvas/model": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

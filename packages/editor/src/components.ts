@@ -14,8 +14,8 @@ import {
   type ProjectDocument,
   type Props,
   type StyleOverride,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import { parentMap } from "./tree.ts";
 
 export type PropType = Component["props"][number]["type"];

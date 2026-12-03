@@ -1,13 +1,13 @@
 import "server-only";
-import type { WorkspaceContext } from "@truframe/auth";
-import { LimitError, limitFor, planForWorkspace } from "@truframe/billing";
-import { LIMIT_REACHED, type LimitReached, type Project } from "@truframe/db";
+import type { WorkspaceContext } from "@zerocanvas/auth";
+import { LimitError, limitFor, planForWorkspace } from "@zerocanvas/billing";
+import { LIMIT_REACHED, type LimitReached, type Project } from "@zerocanvas/db";
 import {
   type CreateProjectInput,
   type ProjectDto,
   projectIdSchema,
   RESTORE_WINDOW_DAYS,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 import { ApiFailure, notFound } from "./api";
 
 /** The caller's plan limit on active projects (Free: 3). */

@@ -2,8 +2,8 @@
  * History state (P8-2): the revision list, refetched when the room records a new revision,
  * and revision documents, kept once loaded (a revision never changes).
  */
-import type { ProjectDocument } from "@truframe/model";
-import type { HistoryLimits, RevisionView } from "@truframe/protocol";
+import type { ProjectDocument } from "@zerocanvas/model";
+import type { HistoryLimits, RevisionView } from "@zerocanvas/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HistoryHost } from "./host.ts";
 

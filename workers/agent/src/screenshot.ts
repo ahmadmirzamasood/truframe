@@ -4,10 +4,10 @@
  * breakpoint width. Uploaded images are inlined as data URLs from R2, so the browser needs no
  * credentials and never reaches the app.
  */
-import type { Screenshot, ScreenshotInput } from "@truframe/agent-tools";
-import type { CompileOutput } from "@truframe/compiler-wasm";
-import type { ProjectDocument } from "@truframe/model";
-import { renderFrame } from "@truframe/renderer";
+import type { Screenshot, ScreenshotInput } from "@zerocanvas/agent-tools";
+import type { CompileOutput } from "@zerocanvas/compiler-wasm";
+import type { ProjectDocument } from "@zerocanvas/model";
+import { renderFrame } from "@zerocanvas/renderer";
 import { renderToStaticMarkup } from "react-dom/server";
 
 /** The tallest page part a screenshot covers; the model rarely needs more. */

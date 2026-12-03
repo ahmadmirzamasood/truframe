@@ -12,54 +12,54 @@ const pkg = (
   dir: string,
   declared: string[] = [],
   imported: string[] = declared,
-): WorkspacePackage => ({ name: `@truframe/${name}`, dir, declared, imported });
+): WorkspacePackage => ({ name: `@zerocanvas/${name}`, dir, declared, imported });
 
 const base = [
   pkg("model", "packages/model"),
-  pkg("ops", "packages/ops", ["@truframe/model"]),
+  pkg("ops", "packages/ops", ["@zerocanvas/model"]),
   pkg("layout", "packages/layout"),
   pkg("protocol", "packages/protocol"),
   pkg("billing", "packages/billing"),
   pkg("ui", "packages/ui"),
-  pkg("editor", "packages/editor", ["@truframe/ui", "@truframe/ops"]),
-  pkg("web", "apps/web", ["@truframe/editor"]),
-  pkg("worker-jobs", "workers/jobs", ["@truframe/billing"]),
+  pkg("editor", "packages/editor", ["@zerocanvas/ui", "@zerocanvas/ops"]),
+  pkg("web", "apps/web", ["@zerocanvas/editor"]),
+  pkg("worker-jobs", "workers/jobs", ["@zerocanvas/billing"]),
 ];
 
 describe("kindOf", () => {
   it("classifies packages", () => {
-    expect(kindOf({ name: "@truframe/ops", dir: "packages/ops" })).toBe("core");
-    expect(kindOf({ name: "@truframe/editor", dir: "packages/editor" })).toBe("ui");
-    expect(kindOf({ name: "@truframe/web", dir: "apps/web" })).toBe("app");
-    expect(kindOf({ name: "@truframe/worker-mcp", dir: "workers/mcp" })).toBe("worker");
-    expect(kindOf({ name: "@truframe/db", dir: "packages/db" })).toBe("package");
+    expect(kindOf({ name: "@zerocanvas/ops", dir: "packages/ops" })).toBe("core");
+    expect(kindOf({ name: "@zerocanvas/editor", dir: "packages/editor" })).toBe("ui");
+    expect(kindOf({ name: "@zerocanvas/web", dir: "apps/web" })).toBe("app");
+    expect(kindOf({ name: "@zerocanvas/worker-mcp", dir: "workers/mcp" })).toBe("worker");
+    expect(kindOf({ name: "@zerocanvas/db", dir: "packages/db" })).toBe("package");
   });
 });
 
 describe("extractImports", () => {
   it("finds static, type, dynamic, re-export and require specifiers and strips subpaths", () => {
     const src = `
-      import { a } from "@truframe/model";
-      import type { B } from '@truframe/ops/types';
-      export * from "@truframe/layout";
-      import "@truframe/protocol/side-effect";
-      const c = await import("@truframe/billing");
-      const d = require("@truframe/db");
+      import { a } from "@zerocanvas/model";
+      import type { B } from '@zerocanvas/ops/types';
+      export * from "@zerocanvas/layout";
+      import "@zerocanvas/protocol/side-effect";
+      const c = await import("@zerocanvas/billing");
+      const d = require("@zerocanvas/db");
       import x from "react";
     `;
     expect(extractImports(src)).toEqual([
-      "@truframe/billing",
-      "@truframe/db",
-      "@truframe/layout",
-      "@truframe/model",
-      "@truframe/ops",
-      "@truframe/protocol",
+      "@zerocanvas/billing",
+      "@zerocanvas/db",
+      "@zerocanvas/layout",
+      "@zerocanvas/model",
+      "@zerocanvas/ops",
+      "@zerocanvas/protocol",
     ]);
   });
 
   it("ignores non-workspace specifiers", () => {
-    expect(packageOfSpecifier("@truframeish/x")).toBeNull();
-    expect(packageOfSpecifier("@truframe/ops/deep/file")).toBe("@truframe/ops");
+    expect(packageOfSpecifier("@zerocanvasish/x")).toBeNull();
+    expect(packageOfSpecifier("@zerocanvas/ops/deep/file")).toBe("@zerocanvas/ops");
   });
 });
 
@@ -70,8 +70,8 @@ describe("checkDependencyRule", () => {
 
   it("rejects core packages depending on non-core packages", () => {
     const v = checkDependencyRule([
-      ...base.filter((p) => p.name !== "@truframe/model"),
-      pkg("model", "packages/model", ["@truframe/billing"]),
+      ...base.filter((p) => p.name !== "@zerocanvas/model"),
+      pkg("model", "packages/model", ["@zerocanvas/billing"]),
     ]);
     expect(v.map((x) => x.message)).toEqual([
       expect.stringContaining("core packages (model, ops, layout, protocol) may only depend"),
@@ -81,17 +81,20 @@ describe("checkDependencyRule", () => {
   it("rejects workers importing UI packages", () => {
     const v = checkDependencyRule([
       ...base,
-      pkg("worker-agent", "workers/agent", ["@truframe/ui"]),
+      pkg("worker-agent", "workers/agent", ["@zerocanvas/ui"]),
     ]);
     expect(v).toEqual([
-      { pkg: "@truframe/worker-agent", message: "workers must not import UI package @truframe/ui" },
+      {
+        pkg: "@zerocanvas/worker-agent",
+        message: "workers must not import UI package @zerocanvas/ui",
+      },
     ]);
   });
 
   it("rejects anything importing a worker or app", () => {
     const v = checkDependencyRule([
       ...base,
-      pkg("renderer", "packages/renderer", ["@truframe/worker-jobs"]),
+      pkg("renderer", "packages/renderer", ["@zerocanvas/worker-jobs"]),
     ]);
     expect(v[0]?.message).toContain("deploy units");
   });
@@ -99,21 +102,21 @@ describe("checkDependencyRule", () => {
   it("rejects undeclared imports", () => {
     const v = checkDependencyRule([
       ...base,
-      pkg("skills", "packages/skills", [], ["@truframe/billing"]),
+      pkg("skills", "packages/skills", [], ["@zerocanvas/billing"]),
     ]);
     expect(v[0]).toEqual({
-      pkg: "@truframe/skills",
-      message: "imports @truframe/billing but does not declare it in package.json",
+      pkg: "@zerocanvas/skills",
+      message: "imports @zerocanvas/billing but does not declare it in package.json",
     });
   });
 
   it("rejects cycles", () => {
     const v = checkDependencyRule([
-      pkg("a", "packages/a", ["@truframe/b"]),
-      pkg("b", "packages/b", ["@truframe/a"]),
+      pkg("a", "packages/a", ["@zerocanvas/b"]),
+      pkg("b", "packages/b", ["@zerocanvas/a"]),
     ]);
     expect(v.map((x) => x.message)).toContain(
-      "dependency cycle: @truframe/a → @truframe/b → @truframe/a",
+      "dependency cycle: @zerocanvas/a → @zerocanvas/b → @zerocanvas/a",
     );
   });
 });

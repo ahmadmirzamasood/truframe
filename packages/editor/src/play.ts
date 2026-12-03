@@ -2,10 +2,10 @@
  * ▶ Play on the canvas (P6A-4). Canvas frames don't animate while you design; Play adds a
  * layer's animation classes to its elements in every frame for one run, then takes them off.
  * In view layers play as if they had just scrolled in, and loops run twice. The frame's
- * stylesheet already holds the site's `animations.css` and each element's `--tf-*` values.
+ * stylesheet already holds the site's `animations.css` and each element's `--zc-*` values.
  */
-import type { NodeAnimation } from "@truframe/compiler-wasm";
-import { childrenOf, type ProjectDocument } from "@truframe/model";
+import type { NodeAnimation } from "@zerocanvas/compiler-wasm";
+import { childrenOf, type ProjectDocument } from "@zerocanvas/model";
 
 /** The elements Play animates for `ids`: each animated layer, or its staggered children. */
 export function playTargets(
@@ -26,17 +26,17 @@ export function playTargets(
 
 /** The classes Play puts on: the site's, with In view replaced by a plain run. */
 export function playClasses(a: NodeAnimation): string[] {
-  return a.classes.split(" ").map((c) => (c === "tf-view" || c === "tf-view-once" ? "tf-load" : c));
+  return a.classes.split(" ").map((c) => (c === "zc-view" || c === "zc-view-once" ? "zc-load" : c));
 }
 
-/** Milliseconds one run takes, from the element's `--tf-*` values (defaults as in CSS). */
+/** Milliseconds one run takes, from the element's `--zc-*` values (defaults as in CSS). */
 export function playDuration(a: NodeAnimation): number {
   const ms = (name: string, fallback: number) => {
     const m = new RegExp(`${name}:\\s*(-?[\\d.]+)ms`).exec(a.vars);
     return m ? Number(m[1]) : fallback;
   };
-  const runs = a.classes.split(" ").includes("tf-loop") ? 2 : 1;
-  return ms("--tf-delay", 0) + ms("--tf-duration", 600) * runs;
+  const runs = a.classes.split(" ").includes("zc-loop") ? 2 : 1;
+  return ms("--zc-delay", 0) + ms("--zc-duration", 600) * runs;
 }
 
 const running = new WeakMap<Element, ReturnType<typeof setTimeout>>();
@@ -54,7 +54,7 @@ export function play(
     const classes = playClasses(a);
     const time = playDuration(a);
     longest = Math.max(longest, time);
-    const selector = `[data-tf-frame] :is([data-tf-node="${id}"],[data-tf-c="${id}"])`;
+    const selector = `[data-zc-frame] :is([data-zc-node="${id}"],[data-zc-c="${id}"])`;
     for (const el of root.querySelectorAll<HTMLElement>(selector)) {
       const prev = running.get(el);
       if (prev) clearTimeout(prev);

@@ -1,5 +1,5 @@
-import { kitchenSink } from "@truframe/model/testing";
-import { applyTransaction } from "@truframe/ops";
+import { kitchenSink } from "@zerocanvas/model/testing";
+import { applyTransaction } from "@zerocanvas/ops";
 import { describe, expect, it } from "vitest";
 import { resolveAnimation, setAnimationInput, setAnimationOps } from "./set-animation.ts";
 

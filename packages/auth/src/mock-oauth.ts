@@ -2,7 +2,7 @@
  * Local-only stand-in for Google and GitHub OAuth, used by e2e and `pnpm dev` without real
  * OAuth apps. Better Auth runs its real OAuth flow (state, PKCE, callback, account linking);
  * only the provider is replaced. The "authorization code" is the chosen profile, encoded, so
- * it is forgeable by design: `parseAuthEnv` refuses TRUFRAME_OAUTH_MOCK outside local.
+ * it is forgeable by design: `parseAuthEnv` refuses ZEROCANVAS_OAUTH_MOCK outside local.
  */
 import type { GenericOAuthConfig } from "better-auth/plugins";
 import { z } from "zod";

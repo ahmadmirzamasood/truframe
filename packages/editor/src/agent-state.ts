@@ -2,7 +2,7 @@
  * The Agent tab's state (P7-4), as a pure reducer over AgentSession messages
  * (`packages/protocol/src/agent.ts`), so the UI rules are unit-tested without a socket.
  */
-import type { AgentChatItem, AgentServerMessage, AgentTurnStatus } from "@truframe/protocol";
+import type { AgentChatItem, AgentServerMessage, AgentTurnStatus } from "@zerocanvas/protocol";
 
 export type AgentItem =
   | { kind: "user"; text: string }

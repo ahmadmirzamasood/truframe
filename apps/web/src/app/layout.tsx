@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Truframe",
+  title: "ZeroCanvas",
   description: "Design websites visually and get real Next.js or Astro code.",
 };
 

@@ -9,7 +9,7 @@ const codeView = (page: Page) => page.getByTestId("code-view");
 /** The highlighted element; CodeMirror draws a multi-line mark as one span per line. */
 const revealed = (page: Page) =>
   expect.poll(async () =>
-    (await codeView(page).locator(".cm-tf-revealed").allTextContents()).join("\n"),
+    (await codeView(page).locator(".cm-zc-revealed").allTextContents()).join("\n"),
   );
 const layers = (page: Page) => page.getByRole("tree", { name: "Desktop layers" });
 
@@ -43,7 +43,7 @@ test("reveal in code and reveal in design", async ({ page, context }) => {
     .getByRole("button", { name: /^Trusted by teams at/ })
     .click();
   await revealed(page).toMatch(/^<p className="text-el-2[\s\S]*Trusted by teams at\s*<\/p>$/);
-  await expect(codeView(page).locator(".cm-tf-revealed").first()).toBeInViewport();
+  await expect(codeView(page).locator(".cm-zc-revealed").first()).toBeInViewport();
 
   // Reveal in design: click in the code; that layer is selected.
   await codeView(page)
@@ -53,7 +53,7 @@ test("reveal in code and reveal in design", async ({ page, context }) => {
   await expect(heading).toHaveAttribute("aria-selected", "true");
   await revealed(page).toContain("<h1");
   await expect(page.getByRole("tabpanel", { name: "Inspect" })).toContainText("Text");
-  const shots = process.env.TRUFRAME_SCREENSHOTS;
+  const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await page.screenshot({ path: `${shots}/code-reveal.png` });
 
   await runCommand(page, "Reveal in design");

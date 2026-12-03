@@ -1,15 +1,15 @@
 /**
  * `AgentTools`: one tool call at a time over RPC, for the MCP Worker (P7-6). It runs the same
  * tools, with the same compiler and screenshot context, as AgentSession, and commits a write
- * call's ops to ProjectRoom as one transaction. Callers (only Truframe workers hold the service
+ * call's ops to ProjectRoom as one transaction. Callers (only ZeroCanvas workers hold the service
  * binding) pass room claims they have already authorized; the room checks them again.
  */
 import { WorkerEntrypoint } from "cloudflare:workers";
-import { type Screenshot, toolByName, untrusted } from "@truframe/agent-tools";
-import { PLANS } from "@truframe/billing";
-import type { ProjectDocument } from "@truframe/model";
-import { applyTransaction } from "@truframe/ops";
-import type { RoomClaims } from "@truframe/protocol";
+import { type Screenshot, toolByName, untrusted } from "@zerocanvas/agent-tools";
+import { PLANS } from "@zerocanvas/billing";
+import type { ProjectDocument } from "@zerocanvas/model";
+import { applyTransaction } from "@zerocanvas/ops";
+import type { RoomClaims } from "@zerocanvas/protocol";
 
 export type ToolCallResult = {
   text: string;

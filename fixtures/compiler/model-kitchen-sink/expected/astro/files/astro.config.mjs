@@ -7,7 +7,7 @@ export default defineConfig({
     {
       provider: fontProviders.google(),
       name: "Inter",
-      cssVariable: "--tf-font-inter",
+      cssVariable: "--zc-font-inter",
       weights: [400, 700],
       subsets: ["latin"],
     },

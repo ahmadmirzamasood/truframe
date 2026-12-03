@@ -5,7 +5,7 @@ import { openNewProject } from "./helpers";
 const sections = (page: Page) =>
   page
     .locator('[data-frame="desktop"] main > section')
-    .evaluateAll((els) => els.map((e) => e.getAttribute("data-tf-node")));
+    .evaluateAll((els) => els.map((e) => e.getAttribute("data-zc-node")));
 
 test("command palette, shortcut sheet and keyboard commands", async ({ page, context }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });

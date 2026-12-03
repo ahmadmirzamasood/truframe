@@ -2,7 +2,7 @@
 
 /**
  * Custom code (P6-5, PRD §5): an Embed layer's HTML or URL, and a page's head/body code.
- * Both are the only ways to add markup that Truframe doesn't generate. Embed code runs only
+ * Both are the only ways to add markup that ZeroCanvas doesn't generate. Embed code runs only
  * in sandboxed frames; page code never runs in the editor, only on the built site.
  */
 import {
@@ -12,9 +12,9 @@ import {
   parseSnippet,
   printSnippet,
   sanitizeEmbedHtml,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { useEffect, useId, useState } from "react";
 import { Row, Section, Segmented } from "./fields.tsx";
 

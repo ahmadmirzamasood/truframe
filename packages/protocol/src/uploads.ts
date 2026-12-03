@@ -8,7 +8,7 @@
 import { z } from "zod";
 
 export const UPLOAD_TOKEN_TTL_SECONDS = 10 * 60;
-const LABEL = "truframe-upload-token-v1";
+const LABEL = "zerocanvas-upload-token-v1";
 
 export const uploadClaimsSchema = z.strictObject({
   v: z.literal(1),

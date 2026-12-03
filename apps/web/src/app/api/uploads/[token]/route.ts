@@ -1,4 +1,4 @@
-import { uuidv7 } from "@truframe/db";
+import { uuidv7 } from "@zerocanvas/db";
 import { ApiFailure, apiError, json } from "@/lib/server/api";
 import { receiveUpload } from "@/lib/server/assets";
 import { getServerContext } from "@/lib/server/context";

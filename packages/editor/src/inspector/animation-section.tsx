@@ -16,8 +16,8 @@ import {
   type Node,
   type ProjectDocument,
   presetOf,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import { PlayIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { NumberField, Row, Section, Segmented, SelectField } from "./fields.tsx";

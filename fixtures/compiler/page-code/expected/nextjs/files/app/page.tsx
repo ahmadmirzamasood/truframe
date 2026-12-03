@@ -9,7 +9,7 @@ export default function HomePage() {
   return (
     <>
       <Script
-        id="tf-home-head-1"
+        id="zc-home-head-1"
         strategy="afterInteractive"
         data-domain="example.com"
         src="https://plausible.io/js/script.js"
@@ -24,9 +24,9 @@ export default function HomePage() {
         <h1 className="title">Page code</h1>
       </main>
       <Script
-        id="tf-home-body-1"
+        id="zc-home-body-1"
         strategy="lazyOnload"
-        dangerouslySetInnerHTML={{ __html: "window.tfLoaded = true;" }}
+        dangerouslySetInnerHTML={{ __html: "window.zcLoaded = true;" }}
       />
       <noscript
         dangerouslySetInnerHTML={{ __html: "<img src=\"https://px.example.com/1.gif\" alt=\"\">" }}

@@ -14,8 +14,8 @@ import {
   animationSchema,
   defaultAnimation,
   idSchema,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import { z } from "zod";
 
 const presetIds = ANIMATION_PRESETS.map((p) => p.id) as [

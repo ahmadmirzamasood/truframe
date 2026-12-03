@@ -38,10 +38,10 @@ pub fn families(project: &Project) -> BTreeSet<String> {
     out
 }
 
-/// The value of `--tf-font-<slug>` for a family: a web font's variable is set by the
+/// The value of `--zc-font-<slug>` for a family: a web font's variable is set by the
 /// framework's font loader, so only system stacks are declared here.
 fn family_value(family: &str) -> String {
-    format!("var(--tf-font-{})", family_slug(family))
+    format!("var(--zc-font-{})", family_slug(family))
 }
 
 fn font_decls(css: &str, f: &FontValue, base: Option<&FontValue>) -> Vec<String> {
@@ -93,7 +93,7 @@ pub fn tokens_css(project: &Project) -> String {
 
     for f in families(project) {
         if let Some(stack) = system_stack(&f) {
-            blocks[0].push(format!("--tf-font-{}: {stack};", family_slug(&f)));
+            blocks[0].push(format!("--zc-font-{}: {stack};", family_slug(&f)));
         }
     }
 
@@ -209,7 +209,7 @@ pub fn global_css(project: &Project, tokens_import: &str, animations: bool) -> S
         css.push_str(&format!("@custom-variant mobile (@media {q});\n"));
     }
     // PRD F28: a visible focus ring for keyboard users, in the element's text color, outside
-    // the element. Truframe's Accessibility Checks test its contrast on the parent background.
+    // the element. ZeroCanvas's Accessibility Checks test its contrast on the parent background.
     css.push_str(concat!(
         "\n@layer base {\n",
         "  :focus-visible {\n",

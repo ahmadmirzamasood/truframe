@@ -46,7 +46,7 @@ export function Layout(props: {
       <Preview>{props.preview}</Preview>
       <Body style={body}>
         <Container style={card}>
-          <Text style={{ ...textStyle, fontWeight: 600, margin: "0 0 16px" }}>Truframe</Text>
+          <Text style={{ ...textStyle, fontWeight: 600, margin: "0 0 16px" }}>ZeroCanvas</Text>
           <Heading as="h1" style={{ color: "#18181b", fontSize: "22px", margin: "0 0 16px" }}>
             {props.heading}
           </Heading>

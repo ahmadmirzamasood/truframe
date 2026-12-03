@@ -15,8 +15,8 @@ import {
   propValueSchema,
   type TextSpan,
   type Variable,
-} from "@truframe/model";
-import type { Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import { z } from "zod";
 import { nodeOrFail, pageOrFail, parentsOf, subtreeIds } from "./doc.ts";
 import { buildNodes, normalizeProp, parseJsx } from "./jsx.ts";

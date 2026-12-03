@@ -1,16 +1,16 @@
 "use client";
 
-import { unionRects } from "@truframe/layout";
-import type { BreakpointId, Breakpoints } from "@truframe/model";
-import { Button } from "@truframe/ui/components/button";
+import { unionRects } from "@zerocanvas/layout";
+import type { BreakpointId, Breakpoints } from "@zerocanvas/model";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@truframe/ui/components/dropdown-menu";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/ui/components/dropdown-menu";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -84,8 +84,8 @@ export function Canvas(props: {
     if (!el || !props.contentReady) return;
     const measure = () => {
       const next: Partial<Record<BreakpointId, number>> = {};
-      for (const f of el.querySelectorAll<HTMLElement>("[data-frame] > [data-tf-frame]"))
-        next[f.dataset.tfFrame as BreakpointId] = Math.max(MIN_FRAME_HEIGHT, f.offsetHeight);
+      for (const f of el.querySelectorAll<HTMLElement>("[data-frame] > [data-zc-frame]"))
+        next[f.dataset.zcFrame as BreakpointId] = Math.max(MIN_FRAME_HEIGHT, f.offsetHeight);
       setHeights((prev) =>
         Object.keys(next).length === Object.keys(prev).length &&
         Object.entries(next).every(([k, v]) => prev[k as BreakpointId] === v)
@@ -95,7 +95,7 @@ export function Canvas(props: {
     };
     measure();
     const observer = new ResizeObserver(measure);
-    for (const f of el.querySelectorAll("[data-frame] > [data-tf-frame]")) observer.observe(f);
+    for (const f of el.querySelectorAll("[data-frame] > [data-zc-frame]")) observer.observe(f);
     return () => observer.disconnect();
   });
   const frames = layoutFrames(props.breakpoints, heights);

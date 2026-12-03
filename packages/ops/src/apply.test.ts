@@ -1,5 +1,5 @@
-import { type Node, type ProjectDocument, templateDocument } from "@truframe/model";
-import { FIXTURE_PROJECT_ID, kitchenSink } from "@truframe/model/testing";
+import { type Node, type ProjectDocument, templateDocument } from "@zerocanvas/model";
+import { FIXTURE_PROJECT_ID, kitchenSink } from "@zerocanvas/model/testing";
 import { describe, expect, it } from "vitest";
 import { type ApplyResult, applyTransaction } from "./apply.ts";
 import type { Op } from "./ops.ts";

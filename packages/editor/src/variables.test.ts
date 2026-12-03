@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { compile, initCompilerFromDisk } from "@truframe/compiler-wasm/node";
+import { compile, initCompilerFromDisk } from "@zerocanvas/compiler-wasm/node";
 import {
   activeBreakpoints,
   type BreakpointId,
@@ -7,8 +7,8 @@ import {
   PROP_KEYS,
   type ProjectDocument,
   parseDocument,
-} from "@truframe/model";
-import { applyTransaction, type Op } from "@truframe/ops";
+} from "@zerocanvas/model";
+import { applyTransaction, type Op } from "@zerocanvas/ops";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   createVariableOps,

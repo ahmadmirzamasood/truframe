@@ -7,7 +7,7 @@ import type { Guides } from "./inspector/inspector.tsx";
  */
 export function useGuides(projectId: string | undefined): [Guides, (g: Guides) => void] {
   const [guides, setGuides] = useState<Guides>({});
-  const key = projectId ? `truframe:guides:${projectId}` : null;
+  const key = projectId ? `zerocanvas:guides:${projectId}` : null;
   useEffect(() => {
     if (!key) return;
     try {

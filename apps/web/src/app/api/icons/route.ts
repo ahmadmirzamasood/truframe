@@ -1,4 +1,4 @@
-import { iconSearchQuery } from "@truframe/protocol";
+import { iconSearchQuery } from "@zerocanvas/protocol";
 import { json, withWorkspace } from "@/lib/server/api";
 import { getServerContext } from "@/lib/server/context";
 import { searchIcons } from "@/lib/server/pickers";

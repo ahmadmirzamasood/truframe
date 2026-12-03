@@ -4,11 +4,11 @@
  * persistence, R2 snapshots and D1 revisions.
  */
 import { join } from "node:path";
-import { loroToDocument } from "@truframe/crdt";
-import { createDb, type D1Binding, forWorkspace, workspacesRepo } from "@truframe/db";
-import { insertTestUser } from "@truframe/db/testing";
-import { diffOps } from "@truframe/ops";
-import { canonical } from "@truframe/ops/testing";
+import { loroToDocument } from "@zerocanvas/crdt";
+import { createDb, type D1Binding, forWorkspace, workspacesRepo } from "@zerocanvas/db";
+import { insertTestUser } from "@zerocanvas/db/testing";
+import { diffOps } from "@zerocanvas/ops";
+import { canonical } from "@zerocanvas/ops/testing";
 import {
   fromBase64,
   ROOM_PROTOCOL,
@@ -16,7 +16,7 @@ import {
   type RoomServerMessage,
   signRoomToken,
   toBase64,
-} from "@truframe/protocol";
+} from "@zerocanvas/protocol";
 import { LoroDoc } from "loro-crdt";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestHarness } from "wrangler";

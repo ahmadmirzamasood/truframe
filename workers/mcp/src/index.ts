@@ -1,5 +1,5 @@
 /**
- * Truframe's remote MCP server (PRD F24, ARCHITECTURE §9, P7-6): streamable HTTP at `/mcp`,
+ * ZeroCanvas's remote MCP server (PRD F24, ARCHITECTURE §9, P7-6): streamable HTTP at `/mcp`,
  * behind OAuth 2.1 (`@cloudflare/workers-oauth-provider`, PKCE, short-lived access tokens with
  * rotating refresh tokens). This worker is both the authorization server and the resource.
  *
@@ -17,15 +17,15 @@ import {
   OAuthProvider,
 } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { limitFor, planForWorkspace } from "@truframe/billing";
-import { createDb, workspacesRepo } from "@truframe/db";
+import { limitFor, planForWorkspace } from "@zerocanvas/billing";
+import { createDb, workspacesRepo } from "@zerocanvas/db";
 import {
   type McpGrantProps,
   type McpScope,
   signMcpConsentRequest,
   verifyMcpConsentGrant,
-} from "@truframe/protocol";
-import { type AgentToolsRpc, createTruframeServer } from "./server.ts";
+} from "@zerocanvas/protocol";
+import { type AgentToolsRpc, createZeroCanvasServer } from "./server.ts";
 
 type McpEnv = Env & { ROOM_TOKEN_SECRET: string; OAUTH_PROVIDER: OAuthHelpers };
 
@@ -60,7 +60,7 @@ async function authorize(request: Request, env: McpEnv): Promise<Response> {
     },
     env.ROOM_TOKEN_SECRET,
   );
-  const consent = new URL("/mcp/consent", env.TRUFRAME_APP_URL);
+  const consent = new URL("/mcp/consent", env.ZEROCANVAS_APP_URL);
   consent.searchParams.set("request", token);
   return withHeaders(Response.redirect(consent.toString(), 302), tx.headers);
 }
@@ -117,7 +117,7 @@ const defaultHandler = {
     const { pathname } = new URL(request.url);
     try {
       if (pathname === "/" || pathname === "/health")
-        return Response.json({ worker: "truframe-mcp", ok: true });
+        return Response.json({ worker: "zerocanvas-mcp", ok: true });
       if (pathname === "/authorize") return await authorize(request, env);
       if (pathname === "/authorize/callback") return await callback(request, env);
     } catch (e) {
@@ -140,7 +140,7 @@ const apiHandler = {
     const scopes = props.scopes.filter((s) => ctx.auth.scope.includes(s));
     if (!scopes.includes("read")) return new Response("insufficient_scope", { status: 403 });
     const handler = createMcpHandler(() =>
-      createTruframeServer({
+      createZeroCanvasServer({
         env: { DB: env.DB, AGENT: env.AGENT as unknown as AgentToolsRpc },
         props: { ...props, scopes },
         clientId: ctx.auth.clientId ?? "unknown",
@@ -150,7 +150,7 @@ const apiHandler = {
   },
 };
 
-const base = (globalEnv as unknown as { TRUFRAME_MCP_URL: string }).TRUFRAME_MCP_URL;
+const base = (globalEnv as unknown as { ZEROCANVAS_MCP_URL: string }).ZEROCANVAS_MCP_URL;
 
 export default new OAuthProvider<McpEnv>({
   apiRoute: "/mcp",

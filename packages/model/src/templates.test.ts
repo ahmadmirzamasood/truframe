@@ -1,4 +1,4 @@
-import { TEMPLATE_IDS } from "@truframe/protocol";
+import { TEMPLATE_IDS } from "@zerocanvas/protocol";
 import { describe, expect, it } from "vitest";
 import { checkIntegrity, documentSchema } from "./document.ts";
 import { TEMPLATES, templateDocument } from "./templates.ts";

@@ -3,9 +3,9 @@
  * `inferStack` (`packages/layout`); this turns its answer into the ops of one transaction, so
  * each command is one undo step. Boxes are the rendered boxes at the editing breakpoint.
  */
-import { type InferredStack, inferStack, type Rect } from "@truframe/layout";
-import { type BreakpointId, childrenOf, type Node, type ProjectDocument } from "@truframe/model";
-import type { Op } from "@truframe/ops";
+import { type InferredStack, inferStack, type Rect } from "@zerocanvas/layout";
+import { type BreakpointId, childrenOf, type Node, type ProjectDocument } from "@zerocanvas/model";
+import type { Op } from "@zerocanvas/ops";
 import { effectiveProp, isAbsolute } from "./gestures.ts";
 import { type ParentMap, parentMap } from "./tree.ts";
 

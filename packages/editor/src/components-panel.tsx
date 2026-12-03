@@ -5,8 +5,8 @@
  * the selected layer, click a row to place an instance, or use the row menu to edit the main
  * component, rename it or delete it (its instances are detached first).
  */
-import type { ProjectDocument } from "@truframe/model";
-import { Button } from "@truframe/ui/components/button";
+import type { ProjectDocument } from "@zerocanvas/model";
+import { Button } from "@zerocanvas/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -14,15 +14,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@truframe/ui/components/dialog";
+} from "@zerocanvas/ui/components/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@truframe/ui/components/dropdown-menu";
-import { cn } from "@truframe/ui/lib/utils";
+} from "@zerocanvas/ui/components/dropdown-menu";
+import { cn } from "@zerocanvas/ui/lib/utils";
 import { ComponentIcon, MoreHorizontalIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { instancesOf } from "./components.ts";

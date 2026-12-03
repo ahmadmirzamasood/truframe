@@ -37,7 +37,7 @@ describe("table import lint rule", () => {
       "apps/web/src",
       [
         'import { eq } from "drizzle-orm";',
-        'import { projects } from "@truframe/db/src/schema/app.ts";',
+        'import { projects } from "@zerocanvas/db/src/schema/app.ts";',
         'import { users } from "../../../../packages/db/src/schema/auth.ts";',
         "export const used = [eq, projects, users];",
         "",
@@ -46,11 +46,11 @@ describe("table import lint rule", () => {
     expect(out.match(/lint\/style\/noRestrictedImports/g)).toHaveLength(3);
   }, 60_000);
 
-  it("allows repos from @truframe/db and drizzle inside packages/db", () => {
+  it("allows repos from @zerocanvas/db and drizzle inside packages/db", () => {
     expect(
       lint(
         "apps/web/src",
-        'import { forWorkspace } from "@truframe/db";\nexport const used = forWorkspace;\n',
+        'import { forWorkspace } from "@zerocanvas/db";\nexport const used = forWorkspace;\n',
       ),
     ).not.toMatch(/noRestrictedImports/);
     expect(

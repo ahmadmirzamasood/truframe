@@ -14,16 +14,17 @@ type Doc = {
 
 const readDoc = (page: Page) =>
   page.evaluate(() =>
-    (window as unknown as { __truframeDoc: () => unknown }).__truframeDoc(),
+    (window as unknown as { __zerocanvasDoc: () => unknown }).__zerocanvasDoc(),
   ) as Promise<Doc>;
 
 const applyOps = (page: Page, ops: unknown[]) =>
   page.evaluate(
-    (o) => (window as unknown as { __truframeApply: (x: unknown) => unknown }).__truframeApply(o),
+    (o) =>
+      (window as unknown as { __zerocanvasApply: (x: unknown) => unknown }).__zerocanvasApply(o),
     ops,
   );
 
-const heading = (page: Page) => page.locator('[data-tf-frame="desktop"] h1').first();
+const heading = (page: Page) => page.locator('[data-zc-frame="desktop"] h1').first();
 
 async function centerOf(page: Page, locator: ReturnType<Page["locator"]>) {
   const b = await locator.boundingBox();

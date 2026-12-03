@@ -5,7 +5,7 @@ import {
   type Node,
   type ProjectDocument,
   validateDocument,
-} from "@truframe/model";
+} from "@zerocanvas/model";
 import { z } from "zod";
 import { nodeOrFail, pageOfNode, pageOrFail, plainText, subtreeIds } from "./doc.ts";
 import { defineTool, ToolError } from "./tool.ts";

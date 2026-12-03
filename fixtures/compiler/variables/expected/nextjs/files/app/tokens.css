@@ -2,7 +2,7 @@
 
 :root {
   --brand-accent: #ec221f;
-  --font-display-family: var(--tf-font-inter);
+  --font-display-family: var(--zc-font-inter);
   --font-display-size: 64px;
   --font-display-weight: 800;
   --font-display-line-height: 1.05;

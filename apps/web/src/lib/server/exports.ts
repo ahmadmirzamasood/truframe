@@ -6,9 +6,13 @@ import "server-only";
  * renderer (P5-7) and the export worker (P9-7). Until both exist the request stops with
  * `EXPORT_UNAVAILABLE`, after the same checks the real job will use.
  */
-import type { WorkspaceContext } from "@truframe/auth";
-import { limitFor, planForWorkspace } from "@truframe/billing";
-import type { ImageExportInput, ImageExportLimitsDto, ImageExportResult } from "@truframe/protocol";
+import type { WorkspaceContext } from "@zerocanvas/auth";
+import { limitFor, planForWorkspace } from "@zerocanvas/billing";
+import type {
+  ImageExportInput,
+  ImageExportLimitsDto,
+  ImageExportResult,
+} from "@zerocanvas/protocol";
 import { ApiFailure, notFound } from "./api";
 import { parseProjectId } from "./projects";
 

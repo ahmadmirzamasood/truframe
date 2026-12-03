@@ -2,11 +2,11 @@ import "server-only";
 /**
  * Picker proxies (P5-5, INTEGRATIONS): Google Fonts for the canvas, Iconify icons and Unsplash
  * photos. Keys stay here; the browser sees only results. Locally,
- * `TRUFRAME_INTEGRATIONS_MOCK=1` swaps fonts and icons for offline versions, and photos use
+ * `ZEROCANVAS_INTEGRATIONS_MOCK=1` swaps fonts and icons for offline versions, and photos use
  * the samples whenever `UNSPLASH_ACCESS_KEY` is empty.
  */
-import type { WorkspaceContext } from "@truframe/auth";
-import { limitFor, planForWorkspace } from "@truframe/billing";
+import type { WorkspaceContext } from "@zerocanvas/auth";
+import { limitFor, planForWorkspace } from "@zerocanvas/billing";
 import {
   type FontProxy,
   googleFonts,
@@ -17,8 +17,8 @@ import {
   type PhotoSource,
   samplePhotos,
   unsplash,
-} from "@truframe/integrations";
-import type { Asset } from "@truframe/model";
+} from "@zerocanvas/integrations";
+import type { Asset } from "@zerocanvas/model";
 import { ApiFailure, notFound } from "./api";
 import { storeFile } from "./assets";
 import type { ServerContext } from "./context";
@@ -27,7 +27,7 @@ import { parseProjectId } from "./projects";
 function vars(server: ServerContext) {
   const env = server.env as unknown as Record<string, string | undefined>;
   return {
-    mock: server.authEnv.TRUFRAME_ENV === "local" && env.TRUFRAME_INTEGRATIONS_MOCK === "1",
+    mock: server.authEnv.ZEROCANVAS_ENV === "local" && env.ZEROCANVAS_INTEGRATIONS_MOCK === "1",
     unsplashKey: env.UNSPLASH_ACCESS_KEY?.trim() || null,
   };
 }
