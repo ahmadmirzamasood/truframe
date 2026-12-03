@@ -2,8 +2,6 @@
 
 ZeroCanvas is a visual website builder that writes real code. You design on a canvas, and ZeroCanvas turns the design into a Next.js or Astro project that you can read as you work.
 
-It is under development and not yet publicly available.
-
 ## What it does
 
 ### Design
@@ -32,11 +30,3 @@ It is under development and not yet publicly available.
 - Preview your site at Desktop, Tablet and Mobile widths.
 - Leave comments pinned to layers, with mentions and threads.
 - Browse version history, name versions, compare them and restore an earlier one without losing later work.
-
-## Planned
-
-These are not available yet:
-- Temporary links for client review and approval.
-- Publishing to Vercel, directly or through GitHub.
-- Exporting images and downloading the project code.
-- Paid plans.
