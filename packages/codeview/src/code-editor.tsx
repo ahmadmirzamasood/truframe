@@ -75,7 +75,7 @@ const revealed = StateField.define<DecorationSet>({
   },
   provide: (f) => EditorView.decorations.from(f),
 });
-const revealMark = Decoration.mark({ class: "cm-tf-revealed" });
+const revealMark = Decoration.mark({ class: "cm-zc-revealed" });
 
 // A few extra colors over the default style, so TSX attributes and tags read clearly.
 const extraHighlight = HighlightStyle.define([
@@ -98,7 +98,7 @@ const theme = EditorView.theme({
   ".cm-activeLine, .cm-activeLineGutter": {
     backgroundColor: "color-mix(in oklab, var(--muted) 60%, transparent)",
   },
-  ".cm-tf-revealed": {
+  ".cm-zc-revealed": {
     backgroundColor: "color-mix(in oklab, #3b82f6 16%, transparent)",
     outline: "1px solid color-mix(in oklab, #3b82f6 45%, transparent)",
     borderRadius: "2px",

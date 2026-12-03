@@ -1132,7 +1132,7 @@ function Accessibility(props: { ctx: Ctx }) {
 /** Rendered layer sizes from the canvas frames (offset sizes ignore the canvas zoom). */
 const measureOnCanvas: MeasureLayer = (nodeId, bp) => {
   const el = document.querySelector<HTMLElement>(
-    `[data-frame="${bp}"] [data-tf-node="${CSS.escape(nodeId)}"]`,
+    `[data-frame="${bp}"] [data-zc-node="${CSS.escape(nodeId)}"]`,
   );
   return el ? { w: el.offsetWidth, h: el.offsetHeight } : null;
 };

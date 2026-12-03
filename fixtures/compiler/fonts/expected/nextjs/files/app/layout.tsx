@@ -5,13 +5,13 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "600"],
-  variable: "--tf-font-inter",
+  variable: "--zc-font-inter",
 });
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   weight: ["400", "700"],
-  variable: "--tf-font-playfair-display",
+  variable: "--zc-font-playfair-display",
 });
 
 export default function RootLayout({ children }: { children: ReactNode }) {

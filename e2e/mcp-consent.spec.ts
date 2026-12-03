@@ -108,7 +108,7 @@ test("an MCP client connects through consent and edits only the chosen project",
   const editor = await context.newPage();
   await editor.goto(`/p/${projectId}`);
   await expect(
-    editor.locator('[data-tf-frame="desktop"]').getByText("Written over MCP"),
+    editor.locator('[data-zc-frame="desktop"]').getByText("Written over MCP"),
   ).toBeVisible();
   await editor.screenshot({ path: "test-results/mcp/editor-after-mcp-write.png" });
 });

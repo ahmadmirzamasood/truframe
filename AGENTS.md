@@ -14,7 +14,7 @@ ZeroCanvas takes **ideas** from Doop (AGPL-3.0); copying its code would force Ze
 
 ## How to work
 1. **Pick a task** from `docs/project/TASKS.md`: the first unchecked task of the current phase unless the human named one. Mark it `[~] <branch>`.
-2. **Branch** `tf/<task-id>-<slug>`. Never commit to `main`.
+2. **Branch** `zc/<task-id>-<slug>`. Never commit to `main`.
 3. **Plan briefly** in the PR description: what, which files, how you'll prove *Done when*.
 4. **Tests first** for pure logic (model, ops, layout, compiler, billing limits).
 5. **Implement** the smallest change that meets *Done when*.

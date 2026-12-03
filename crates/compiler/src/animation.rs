@@ -1,14 +1,14 @@
 //! Layer animations (PRD F30, ARCHITECTURE §6.1): `animations.css`, the classes on animated
 //! elements and the In view fallback scripts.
 //!
-//! An animated element gets `tf-anim` plus a trigger class, and Tailwind arbitrary properties
-//! for whatever differs from the defaults in `animations.css` (`[--tf-y:24px]`). The keyframes
+//! An animated element gets `zc-anim` plus a trigger class, and Tailwind arbitrary properties
+//! for whatever differs from the defaults in `animations.css` (`[--zc-y:24px]`). The keyframes
 //! animate from those values to the element's own style. Everything sits in
 //! `@media (prefers-reduced-motion: no-preference)`; only transform, opacity and filter move.
 //!
-//! Triggers: `tf-load` plays on load; `tf-loop` alternates forever; `tf-view` (In view, every
+//! Triggers: `zc-load` plays on load; `zc-loop` alternates forever; `zc-view` (In view, every
 //! time) is a scroll-driven `view()` animation where supported, and otherwise waits for the
-//! IntersectionObserver fallback to add `tf-in`; `tf-view-once` (In view, once) always uses the
+//! IntersectionObserver fallback to add `zc-in`; `zc-view-once` (In view, once) always uses the
 //! fallback, because a scroll-driven animation reverses when the visitor scrolls back. The
 //! waiting state is gated on `@media (scripting: enabled)`, so without JavaScript layers just
 //! play on load instead of staying hidden.
@@ -76,34 +76,34 @@ pub fn vars(a: &Animation, delay: f64) -> Vec<(&'static str, String)> {
             out.push((name, format!("{}{unit}", num(v))));
         }
     };
-    push("--tf-opacity", f.opacity, 1.0, "");
-    push("--tf-x", f.x, 0.0, "px");
-    push("--tf-y", f.y, 0.0, "px");
-    push("--tf-scale", f.scale, 1.0, "");
-    push("--tf-rotate", f.rotate, 0.0, "deg");
-    push("--tf-blur", f.blur, 0.0, "px");
-    push("--tf-duration", Some(a.duration), DEFAULT_DURATION, "ms");
-    push("--tf-delay", Some(delay), 0.0, "ms");
+    push("--zc-opacity", f.opacity, 1.0, "");
+    push("--zc-x", f.x, 0.0, "px");
+    push("--zc-y", f.y, 0.0, "px");
+    push("--zc-scale", f.scale, 1.0, "");
+    push("--zc-rotate", f.rotate, 0.0, "deg");
+    push("--zc-blur", f.blur, 0.0, "px");
+    push("--zc-duration", Some(a.duration), DEFAULT_DURATION, "ms");
+    push("--zc-delay", Some(delay), 0.0, "ms");
     let e = ease(a.easing);
     if e != DEFAULT_EASE {
-        out.push(("--tf-ease", e.to_string()));
+        out.push(("--zc-ease", e.to_string()));
     }
     out
 }
 
-/// `tf-anim` and its trigger class, plus `tf-blur` when the from state is blurred.
+/// `zc-anim` and its trigger class, plus `zc-blur` when the from state is blurred.
 pub fn base_classes(a: &Animation) -> Vec<&'static str> {
     let mut out = vec![
-        "tf-anim",
+        "zc-anim",
         match (a.trigger, a.once) {
-            (AnimationTrigger::Load, _) => "tf-load",
-            (AnimationTrigger::Loop, _) => "tf-loop",
-            (AnimationTrigger::InView, true) => "tf-view-once",
-            (AnimationTrigger::InView, false) => "tf-view",
+            (AnimationTrigger::Load, _) => "zc-load",
+            (AnimationTrigger::Loop, _) => "zc-loop",
+            (AnimationTrigger::InView, true) => "zc-view-once",
+            (AnimationTrigger::InView, false) => "zc-view",
         },
     ];
     if a.from.blur.is_some_and(|b| b > 0.0) {
-        out.push("tf-blur");
+        out.push("zc-blur");
     }
     out
 }
@@ -117,7 +117,7 @@ pub fn enabled(a: &Animation, bps: &Breakpoints) -> (bool, bool) {
     )
 }
 
-/// Every class an animated element gets: base classes, `[--tf-*:…]` values and the
+/// Every class an animated element gets: base classes, `[--zc-*:…]` values and the
 /// per-breakpoint switches. `tablet:` covers Mobile too (desktop-first), so Mobile undoes a
 /// Tablet switch-off with `revert-layer`, which falls back to the `animations.css` rule.
 pub fn classes(a: &Animation, delay: f64, bps: &Breakpoints) -> Vec<String> {
@@ -151,58 +151,58 @@ pub fn canvas_vars(a: &Animation, delay: f64) -> String {
 pub fn animations_css() -> String {
     String::from(concat!(
         "/*\n",
-        " * Layer animations. An animated element plays from the values in its --tf-*\n",
+        " * Layer animations. An animated element plays from the values in its --zc-*\n",
         " * properties to its own style. Only transform, opacity and filter animate, and only\n",
         " * for visitors who haven't asked their system for reduced motion.\n",
         " *\n",
-        " * tf-load: on load. tf-loop: back and forth forever. tf-view-once: the first time it\n",
-        " * scrolls into view. tf-view: every time it scrolls into view (driven by scrolling where\n",
+        " * zc-load: on load. zc-loop: back and forth forever. zc-view-once: the first time it\n",
+        " * scrolls into view. zc-view: every time it scrolls into view (driven by scrolling where\n",
         " * the browser supports animation-timeline: view()). In view layers wait for the\n",
-        " * IntersectionObserver script to add tf-in.\n",
+        " * IntersectionObserver script to add zc-in.\n",
         " */\n",
         "@layer base {\n",
         "  @media (prefers-reduced-motion: no-preference) {\n",
-        "    @keyframes tf-in {\n",
+        "    @keyframes zc-in {\n",
         "      from {\n",
-        "        opacity: var(--tf-opacity);\n",
-        "        transform: translate(var(--tf-x), var(--tf-y)) scale(var(--tf-scale))\n",
-        "          rotate(var(--tf-rotate));\n",
+        "        opacity: var(--zc-opacity);\n",
+        "        transform: translate(var(--zc-x), var(--zc-y)) scale(var(--zc-scale))\n",
+        "          rotate(var(--zc-rotate));\n",
         "      }\n",
         "    }\n",
-        "    @keyframes tf-in-blur {\n",
+        "    @keyframes zc-in-blur {\n",
         "      from {\n",
-        "        opacity: var(--tf-opacity);\n",
-        "        transform: translate(var(--tf-x), var(--tf-y)) scale(var(--tf-scale))\n",
-        "          rotate(var(--tf-rotate));\n",
-        "        filter: blur(var(--tf-blur));\n",
+        "        opacity: var(--zc-opacity);\n",
+        "        transform: translate(var(--zc-x), var(--zc-y)) scale(var(--zc-scale))\n",
+        "          rotate(var(--zc-rotate));\n",
+        "        filter: blur(var(--zc-blur));\n",
         "      }\n",
         "    }\n",
-        "    .tf-anim {\n",
-        "      --tf-opacity: 1;\n",
-        "      --tf-x: 0px;\n",
-        "      --tf-y: 0px;\n",
-        "      --tf-scale: 1;\n",
-        "      --tf-rotate: 0deg;\n",
-        "      --tf-blur: 0px;\n",
-        "      --tf-duration: 600ms;\n",
-        "      --tf-delay: 0ms;\n",
-        "      --tf-ease: ease-out;\n",
-        "      animation: tf-in var(--tf-duration) var(--tf-ease) var(--tf-delay) both;\n",
+        "    .zc-anim {\n",
+        "      --zc-opacity: 1;\n",
+        "      --zc-x: 0px;\n",
+        "      --zc-y: 0px;\n",
+        "      --zc-scale: 1;\n",
+        "      --zc-rotate: 0deg;\n",
+        "      --zc-blur: 0px;\n",
+        "      --zc-duration: 600ms;\n",
+        "      --zc-delay: 0ms;\n",
+        "      --zc-ease: ease-out;\n",
+        "      animation: zc-in var(--zc-duration) var(--zc-ease) var(--zc-delay) both;\n",
         "    }\n",
-        "    .tf-anim.tf-blur {\n",
-        "      animation-name: tf-in-blur;\n",
+        "    .zc-anim.zc-blur {\n",
+        "      animation-name: zc-in-blur;\n",
         "    }\n",
-        "    .tf-anim.tf-loop {\n",
+        "    .zc-anim.zc-loop {\n",
         "      animation-direction: alternate;\n",
         "      animation-iteration-count: infinite;\n",
         "    }\n",
         "    @media (scripting: enabled) {\n",
-        "      .tf-anim.tf-view-once:not(.tf-in) {\n",
+        "      .zc-anim.zc-view-once:not(.zc-in) {\n",
         "        animation-play-state: paused;\n",
         "      }\n",
         "    }\n",
         "    @supports (animation-timeline: view()) {\n",
-        "      .tf-anim.tf-view {\n",
+        "      .zc-anim.zc-view {\n",
         "        animation-delay: 0s;\n",
         "        animation-duration: auto;\n",
         "        animation-range: entry 0% entry 100%;\n",
@@ -211,7 +211,7 @@ pub fn animations_css() -> String {
         "    }\n",
         "    @supports not (animation-timeline: view()) {\n",
         "      @media (scripting: enabled) {\n",
-        "        .tf-anim.tf-view:not(.tf-in) {\n",
+        "        .zc-anim.zc-view:not(.zc-in) {\n",
         "          animation-play-state: paused;\n",
         "        }\n",
         "      }\n",
@@ -221,7 +221,7 @@ pub fn animations_css() -> String {
     ))
 }
 
-/// The IntersectionObserver fallback's body: watches In view layers, adds `tf-in` when one
+/// The IntersectionObserver fallback's body: watches In view layers, adds `zc-in` when one
 /// enters, and for "every time" layers rewinds the animation when it leaves. Kept under 1 KB
 /// with the wrapper of either framework (tested).
 pub const OBSERVER_JS: &str = concat!(
@@ -230,13 +230,13 @@ pub const OBSERVER_JS: &str = concat!(
     "  (entries) => {\n",
     "    for (const { target, isIntersecting } of entries) {\n",
     "      const el = target as HTMLElement;\n",
-    "      const once = el.classList.contains(\"tf-view-once\");\n",
+    "      const once = el.classList.contains(\"zc-view-once\");\n",
     "      if (isIntersecting) {\n",
-    "        el.classList.add(\"tf-in\");\n",
+    "        el.classList.add(\"zc-in\");\n",
     "        if (once) io.unobserve(el);\n",
-    "      } else if (!once && el.classList.contains(\"tf-in\")) {\n",
+    "      } else if (!once && el.classList.contains(\"zc-in\")) {\n",
     "        // Rewind, so it plays again next time.\n",
-    "        el.classList.remove(\"tf-in\");\n",
+    "        el.classList.remove(\"zc-in\");\n",
     "        el.style.animation = \"none\";\n",
     "        void el.offsetWidth;\n",
     "        el.style.animation = \"\";\n",
@@ -245,7 +245,7 @@ pub const OBSERVER_JS: &str = concat!(
     "  },\n",
     "  { threshold: 0.15 },\n",
     ");\n",
-    "const selector = view ? \".tf-view-once\" : \".tf-view-once, .tf-view\";\n",
+    "const selector = view ? \".zc-view-once\" : \".zc-view-once, .zc-view\";\n",
     "for (const el of document.querySelectorAll(selector)) io.observe(el);\n",
 );
 
@@ -330,10 +330,10 @@ mod tests {
         assert_eq!(
             classes(&anim(), 0.0, &bps(true, true)),
             [
-                "tf-anim",
-                "tf-view-once",
-                "[--tf-opacity:0]",
-                "[--tf-y:24px]"
+                "zc-anim",
+                "zc-view-once",
+                "[--zc-opacity:0]",
+                "[--zc-y:24px]"
             ]
         );
         let mut a = anim();
@@ -349,15 +349,15 @@ mod tests {
         assert_eq!(
             classes(&a, 150.0, &bps(true, true)),
             [
-                "tf-anim",
-                "tf-loop",
-                "tf-blur",
-                "[--tf-scale:0.9]",
-                "[--tf-rotate:-5deg]",
-                "[--tf-blur:8px]",
-                "[--tf-duration:1200ms]",
-                "[--tf-delay:150ms]",
-                "[--tf-ease:cubic-bezier(0.34,1.56,0.64,1)]",
+                "zc-anim",
+                "zc-loop",
+                "zc-blur",
+                "[--zc-scale:0.9]",
+                "[--zc-rotate:-5deg]",
+                "[--zc-blur:8px]",
+                "[--zc-duration:1200ms]",
+                "[--zc-delay:150ms]",
+                "[--zc-ease:cubic-bezier(0.34,1.56,0.64,1)]",
             ]
         );
     }

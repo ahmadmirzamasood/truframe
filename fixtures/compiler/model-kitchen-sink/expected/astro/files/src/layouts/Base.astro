@@ -18,7 +18,7 @@ const { title, description, noindex = false } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <Font cssVariable="--tf-font-inter" preload />
+    <Font cssVariable="--zc-font-inter" preload />
     <slot name="head" />
   </head>
   <body>
@@ -30,13 +30,13 @@ const { title, description, noindex = false } = Astro.props;
           (entries) => {
             for (const { target, isIntersecting } of entries) {
               const el = target;
-              const once = el.classList.contains("tf-view-once");
+              const once = el.classList.contains("zc-view-once");
               if (isIntersecting) {
-                el.classList.add("tf-in");
+                el.classList.add("zc-in");
                 if (once) io.unobserve(el);
-              } else if (!once && el.classList.contains("tf-in")) {
+              } else if (!once && el.classList.contains("zc-in")) {
                 // Rewind, so it plays again next time.
-                el.classList.remove("tf-in");
+                el.classList.remove("zc-in");
                 el.style.animation = "none";
                 void el.offsetWidth;
                 el.style.animation = "";
@@ -45,7 +45,7 @@ const { title, description, noindex = false } = Astro.props;
           },
           { threshold: 0.15 },
         );
-        const selector = view ? ".tf-view-once" : ".tf-view-once, .tf-view";
+        const selector = view ? ".zc-view-once" : ".zc-view-once, .zc-view";
         for (const el of document.querySelectorAll(selector)) io.observe(el);
       }
     </script>

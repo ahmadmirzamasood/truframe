@@ -644,7 +644,7 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
                     />
                   ) : (
                     <div
-                      data-tf-frame={bp}
+                      data-zc-frame={bp}
                       className="grid h-100 place-items-center p-6 text-center text-sm text-muted-foreground"
                     >
                       {compiled.status === "error"

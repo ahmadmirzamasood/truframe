@@ -82,7 +82,7 @@ test("layers panel: groups, code classes, two-way selection, rename, hide, lock,
 
   // Drag "Call to action" above "Intro": one transaction.
   const ids = () =>
-    sections(page, "Desktop").evaluateAll((els) => els.map((e) => e.getAttribute("data-tf-node")));
+    sections(page, "Desktop").evaluateAll((els) => els.map((e) => e.getAttribute("data-zc-node")));
   const before = await ids();
   const source = top(page, "Desktop").nth(2).locator(":scope > div").first();
   const target = top(page, "Desktop").first().locator(":scope > div").first();

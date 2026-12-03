@@ -111,7 +111,7 @@ pub fn next_elements(els: &[SnippetElement], slot: Slot, page_key: &str) -> (Vec
                 uses_script = true;
                 let mut el = El::new("Script");
                 if !e.attrs.iter().any(|(k, _)| k == "id") {
-                    el = el.attr(Attr::str("id", format!("tf-{page_key}-{prefix}-{}", i + 1)));
+                    el = el.attr(Attr::str("id", format!("zc-{page_key}-{prefix}-{}", i + 1)));
                 }
                 el = el.attr(Attr::str("strategy", strategy));
                 // next/script decides when to load; async and defer don't apply.

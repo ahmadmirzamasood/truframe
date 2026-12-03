@@ -39,9 +39,9 @@ function rendered(
 ): [string, string][] {
   if (typeof el === "string") return out;
   // Inline instances (instances with per-layer overrides) are spanned by component layer id.
-  const id = el.attrs["data-tf-node"] ?? (inline ? el.attrs["data-tf-c"] : undefined);
+  const id = el.attrs["data-zc-node"] ?? (inline ? el.attrs["data-zc-c"] : undefined);
   if (typeof id === "string") out.push([id, el.tag]);
-  const node = el.attrs["data-tf-node"];
+  const node = el.attrs["data-zc-node"];
   const inner = inline || (typeof node === "string" && isInline(node));
   for (const c of el.children) rendered(c, isInline, out, inner);
   return out;
@@ -99,10 +99,10 @@ describe("frame stylesheet", () => {
     const sheet = frameStylesheet(doc, output, "mobile");
     const id = Object.entries(output.css).find(([, c]) => c.mobile)?.[0] as string;
     const desktopAt = sheet.indexOf(
-      `[data-tf-frame="mobile"] [data-tf-node="${id}"]{${output.css[id]?.desktop}}`,
+      `[data-zc-frame="mobile"] [data-zc-node="${id}"]{${output.css[id]?.desktop}}`,
     );
     const mobileAt = sheet.indexOf(
-      `[data-tf-frame="mobile"] [data-tf-node="${id}"]{${output.css[id]?.mobile}}`,
+      `[data-zc-frame="mobile"] [data-zc-node="${id}"]{${output.css[id]?.mobile}}`,
     );
     expect(desktopAt).toBeGreaterThan(0);
     expect(mobileAt).toBeGreaterThan(desktopAt);
@@ -157,8 +157,8 @@ describe("React output", () => {
         breakpoint: "tablet",
       }) as React.ReactElement,
     );
-    expect(html).toMatch(/^<div data-tf-frame="tablet" lang="en" style="width:810px"><style>/);
-    expect(html).toContain(`data-tf-node="${page?.root}"`);
+    expect(html).toMatch(/^<div data-zc-frame="tablet" lang="en" style="width:810px"><style>/);
+    expect(html).toContain(`data-zc-node="${page?.root}"`);
     expect(html).toContain("Launch something people love");
   });
 });

@@ -1,46 +1,46 @@
 {
   "animations": {
     "home-10": {
-      "classes": "tf-anim tf-loop",
+      "classes": "zc-anim zc-loop",
       "mobile": false,
       "tablet": true,
-      "vars": "--tf-scale: 1.04; --tf-duration: 1500ms; --tf-ease: ease-in-out;"
+      "vars": "--zc-scale: 1.04; --zc-duration: 1500ms; --zc-ease: ease-in-out;"
     },
     "home-2": {
-      "classes": "tf-anim tf-load",
+      "classes": "zc-anim zc-load",
       "mobile": true,
       "tablet": true,
-      "vars": "--tf-opacity: 0; --tf-y: 24px;"
+      "vars": "--zc-opacity: 0; --zc-y: 24px;"
     },
     "home-3": {
-      "classes": "tf-anim tf-load",
+      "classes": "zc-anim zc-load",
       "mobile": true,
       "tablet": true,
-      "vars": "--tf-opacity: 0; --tf-y: 24px; --tf-delay: 120ms;"
+      "vars": "--zc-opacity: 0; --zc-y: 24px; --zc-delay: 120ms;"
     },
     "home-4": {
-      "classes": "tf-anim tf-load",
+      "classes": "zc-anim zc-load",
       "mobile": true,
       "tablet": true,
-      "vars": "--tf-opacity: 0; --tf-scale: 0.9; --tf-delay: 240ms;"
+      "vars": "--zc-opacity: 0; --zc-scale: 0.9; --zc-delay: 240ms;"
     },
     "home-7": {
-      "classes": "tf-anim tf-view-once",
+      "classes": "zc-anim zc-view-once",
       "mobile": true,
       "tablet": true,
-      "vars": "--tf-opacity: 0; --tf-y: 24px;"
+      "vars": "--zc-opacity: 0; --zc-y: 24px;"
     },
     "home-8": {
-      "classes": "tf-anim tf-view-once",
+      "classes": "zc-anim zc-view-once",
       "mobile": true,
       "tablet": true,
-      "vars": "--tf-opacity: 0; --tf-y: 24px; --tf-delay: 100ms;"
+      "vars": "--zc-opacity: 0; --zc-y: 24px; --zc-delay: 100ms;"
     },
     "home-9": {
-      "classes": "tf-anim tf-view tf-blur",
+      "classes": "zc-anim zc-view zc-blur",
       "mobile": true,
       "tablet": true,
-      "vars": "--tf-opacity: 0; --tf-blur: 8px;"
+      "vars": "--zc-opacity: 0; --zc-blur: 8px;"
     }
   },
   "assets": [],

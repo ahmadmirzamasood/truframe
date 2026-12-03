@@ -35,7 +35,7 @@ export type CompileOutput = {
 
 /**
  * What the canvas needs to replay a layer's animation (P6A-4): base classes
- * (`tf-anim tf-view-once`), `--tf-*` declarations, and whether it plays at Tablet/Mobile.
+ * (`zc-anim zc-view-once`), `--zc-*` declarations, and whether it plays at Tablet/Mobile.
  */
 export type NodeAnimation = { classes: string; vars: string; tablet: boolean; mobile: boolean };
 

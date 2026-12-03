@@ -23,7 +23,7 @@ export function browserShooter(binding: BrowserRun): Shooter {
       await page.setViewport({ width, height: 800 });
       await page.setContent(html, { waitUntil: "load", timeout: 15_000 });
       if (nodeId) {
-        const el = await page.$(`[data-tf-node="${nodeId.replace(/[^A-Za-z0-9_-]/g, "")}"]`);
+        const el = await page.$(`[data-zc-node="${nodeId.replace(/[^A-Za-z0-9_-]/g, "")}"]`);
         if (el) return new Uint8Array(await el.screenshot({ type: "png" }));
       }
       const height = (await page.evaluate("document.documentElement.scrollHeight")) as number;

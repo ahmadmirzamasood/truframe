@@ -9,7 +9,7 @@ type Doc = {
   variables: Record<string, { name: string; cssName: string; value: Record<string, unknown> }>;
 };
 
-const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"] > [data-tf-frame]`);
+const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"] > [data-zc-frame]`);
 const doc = (page: Page) =>
   page.evaluate(() => (window as unknown as { __zerocanvasDoc: () => Doc }).__zerocanvasDoc());
 /** A custom property as the canvas frame resolves it (from the compiler's tokens.css). */

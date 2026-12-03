@@ -13,13 +13,13 @@ export default function InView() {
       (entries) => {
         for (const { target, isIntersecting } of entries) {
           const el = target as HTMLElement;
-          const once = el.classList.contains("tf-view-once");
+          const once = el.classList.contains("zc-view-once");
           if (isIntersecting) {
-            el.classList.add("tf-in");
+            el.classList.add("zc-in");
             if (once) io.unobserve(el);
-          } else if (!once && el.classList.contains("tf-in")) {
+          } else if (!once && el.classList.contains("zc-in")) {
             // Rewind, so it plays again next time.
-            el.classList.remove("tf-in");
+            el.classList.remove("zc-in");
             el.style.animation = "none";
             void el.offsetWidth;
             el.style.animation = "";
@@ -28,7 +28,7 @@ export default function InView() {
       },
       { threshold: 0.15 },
     );
-    const selector = view ? ".tf-view-once" : ".tf-view-once, .tf-view";
+    const selector = view ? ".zc-view-once" : ".zc-view-once, .zc-view";
     for (const el of document.querySelectorAll(selector)) io.observe(el);
     return () => io.disconnect();
   }, [pathname]);

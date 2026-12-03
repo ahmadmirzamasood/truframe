@@ -29,7 +29,7 @@ async function blur(page: Page) {
 
 /** The animation of the layer whose element matches `selector` in the desktop frame. */
 async function animationOf(page: Page, selector: string): Promise<Animation | undefined> {
-  const id = await frame(page, "desktop").locator(selector).first().getAttribute("data-tf-node");
+  const id = await frame(page, "desktop").locator(selector).first().getAttribute("data-zc-node");
   return page.evaluate((nodeId) => {
     const doc = (
       window as unknown as {

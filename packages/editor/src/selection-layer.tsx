@@ -59,8 +59,8 @@ function measure(world: HTMLElement): Measured {
     const zoom = frame.offsetWidth > 0 ? fr.width / frame.offsetWidth : 1;
     const boxes = new Map<string, Rect>();
     const flows = new Map<string, FlowAxis>();
-    for (const el of frame.querySelectorAll<HTMLElement>("[data-tf-node]")) {
-      const id = el.dataset.tfNode as string;
+    for (const el of frame.querySelectorAll<HTMLElement>("[data-zc-node]")) {
+      const id = el.dataset.zcNode as string;
       const r = el.getBoundingClientRect();
       boxes.set(id, {
         x: (r.left - fr.left) / zoom,
@@ -160,7 +160,7 @@ export function SelectionLayer(props: SelectionLayerProps) {
     const run = () => setMeasured(measure(world));
     run();
     const observer = new ResizeObserver(run);
-    for (const f of world.querySelectorAll("[data-frame] > [data-tf-frame]")) observer.observe(f);
+    for (const f of world.querySelectorAll("[data-frame] > [data-zc-frame]")) observer.observe(f);
     return () => observer.disconnect();
   }, [world, props.renderKey, frames.length]);
 

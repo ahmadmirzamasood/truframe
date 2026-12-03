@@ -20,7 +20,7 @@ async function say(page: Page, text: string) {
   await box.press("Enter");
 }
 
-const frame = (page: Page) => page.locator('[data-tf-frame="desktop"]');
+const frame = (page: Page) => page.locator('[data-zc-frame="desktop"]');
 
 test("a turn edits the page live, and Undo turn reverts it", async ({ page, context }) => {
   await openNewProject(page, context, { name: "Agent site", templateId: "landing" });
@@ -50,7 +50,7 @@ test("the selection goes with the message", async ({ page, context }) => {
   await expect(page.getByLabel("Selected layers the agent will see")).toContainText("Hero");
   await say(page, "make it blue");
   await expect(page.getByTestId("agent-tool").filter({ hasText: "Changed a layer" })).toBeVisible();
-  const hero = page.locator('[data-tf-frame="desktop"] section').first();
+  const hero = page.locator('[data-zc-frame="desktop"] section').first();
   await expect(hero).toHaveCSS("background-color", "rgb(37, 99, 235)");
 });
 

@@ -206,7 +206,7 @@ describe("generated classes against Tailwind v4", () => {
       /@media \(width < 810px\) \{\s*:root \{\s*--brand-accent: #c01b18;\s*--heading-size: 32px;\s*--heading-line-height: 1.2;\s*--heading-letter-spacing: 0em;/,
     );
     expect(tokens).toContain("--color-brand-accent: var(--brand-accent);");
-    expect(tokens).toContain("--tf-font-georgia: Georgia, serif;");
+    expect(tokens).toContain("--zc-font-georgia: Georgia, serif;");
   });
 
   it("puts the layer code class first, guarded against Tailwind names", () => {

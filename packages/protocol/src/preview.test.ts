@@ -24,25 +24,25 @@ describe("usercontentOrigin", () => {
 
 describe("previewFrameMessage", () => {
   it.each([
-    { type: "tf-preview:ready" },
-    { type: "tf-preview:escape" },
-    { type: "tf-preview:navigate", path: "/about" },
-    { type: "tf-preview:navigate", path: "/blog/post?x=1#top" },
-    { type: "tf-preview:open", url: "https://example.com/a" },
-    { type: "tf-preview:open", url: "mailto:hi@example.com" },
+    { type: "zc-preview:ready" },
+    { type: "zc-preview:escape" },
+    { type: "zc-preview:navigate", path: "/about" },
+    { type: "zc-preview:navigate", path: "/blog/post?x=1#top" },
+    { type: "zc-preview:open", url: "https://example.com/a" },
+    { type: "zc-preview:open", url: "mailto:hi@example.com" },
   ])("accepts %o", (m) => {
     expect(previewFrameMessage.safeParse(m).success).toBe(true);
   });
 
   it.each([
     null,
-    "tf-preview:ready",
-    { type: "tf-preview:ready", extra: 1 },
-    { type: "tf-preview:navigate", path: "about" },
-    { type: "tf-preview:navigate", path: "//evil.example" },
-    { type: "tf-preview:open", url: "javascript:alert(1)" },
-    { type: "tf-preview:open", url: "data:text/html,hi" },
-    { type: "tf-preview:render", html: "" },
+    "zc-preview:ready",
+    { type: "zc-preview:ready", extra: 1 },
+    { type: "zc-preview:navigate", path: "about" },
+    { type: "zc-preview:navigate", path: "//evil.example" },
+    { type: "zc-preview:open", url: "javascript:alert(1)" },
+    { type: "zc-preview:open", url: "data:text/html,hi" },
+    { type: "zc-preview:render", html: "" },
   ])("refuses %o", (m) => {
     expect(previewFrameMessage.safeParse(m).success).toBe(false);
   });

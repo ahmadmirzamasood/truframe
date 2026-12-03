@@ -695,7 +695,7 @@ export function compilerFixtures(): Record<string, ProjectDocument> {
             },
           ],
           body: [
-            { tag: "script", attrs: [], text: "window.tfLoaded = true;" },
+            { tag: "script", attrs: [], text: "window.zcLoaded = true;" },
             { tag: "noscript", attrs: [], text: '<img src="https://px.example.com/1.gif" alt="">' },
           ],
         };

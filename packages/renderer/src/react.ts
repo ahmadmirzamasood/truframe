@@ -76,7 +76,7 @@ function frameElement(
   return createElement(
     "div",
     // `lang` as on the site's <html>: browsers pick fallback fonts by language.
-    { "data-tf-frame": breakpoint, lang: doc.settings.lang, style: { width } },
+    { "data-zc-frame": breakpoint, lang: doc.settings.lang, style: { width } },
     createElement("style", null, sheet),
     tree ? toReact(tree) : null,
   );

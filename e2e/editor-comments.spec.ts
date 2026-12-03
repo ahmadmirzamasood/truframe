@@ -24,7 +24,7 @@ const applyOps = (page: Page, ops: unknown[]) =>
     ops,
   );
 
-const heading = (page: Page) => page.locator('[data-tf-frame="desktop"] h1').first();
+const heading = (page: Page) => page.locator('[data-zc-frame="desktop"] h1').first();
 
 async function centerOf(page: Page, locator: ReturnType<Page["locator"]>) {
   const b = await locator.boundingBox();

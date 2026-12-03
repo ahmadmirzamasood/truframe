@@ -18,7 +18,7 @@ const applyOps = (page: Page, ops: unknown[]) =>
       (window as unknown as { __zerocanvasApply: (x: unknown) => unknown }).__zerocanvasApply(o),
     ops,
   );
-const frame = (page: Page) => page.locator('[data-tf-frame="desktop"]');
+const frame = (page: Page) => page.locator('[data-zc-frame="desktop"]');
 
 test("agent revisions, preview, compare, non-destructive restore and undo", async ({
   page,

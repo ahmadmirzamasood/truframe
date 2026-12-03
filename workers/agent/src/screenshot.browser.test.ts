@@ -129,7 +129,7 @@ describe("screenshot HTML", () => {
       pageId: doc.pages[0]?.id as string,
       breakpoint: "mobile",
     });
-    expect(html).toContain('data-tf-frame="mobile"');
+    expect(html).toContain('data-zc-frame="mobile"');
     expect(html).toContain("--");
     expect(html).not.toMatch(/<script/i);
   });

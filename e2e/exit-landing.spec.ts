@@ -13,7 +13,7 @@ import { openNewProject } from "./helpers";
 const OUT = join("test-results", "exit-landing");
 
 const inspector = (page: Page) => page.getByRole("tabpanel", { name: "Inspect" });
-const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"] [data-tf-frame]`);
+const frame = (page: Page, bp: string) => page.locator(`[data-frame="${bp}"] [data-zc-frame]`);
 
 async function insert(page: Page, tool: string) {
   await page

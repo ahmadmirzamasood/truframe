@@ -153,7 +153,7 @@ async function checkAnimations(page: Page, url: string) {
   await page.goto(url);
   // On load: runs, then ends at the layer's own style.
   const slide = await state(page, "slide-up");
-  record("load plays tf-in", Boolean(slide?.names.includes("tf-in")), JSON.stringify(slide?.names));
+  record("load plays zc-in", Boolean(slide?.names.includes("zc-in")), JSON.stringify(slide?.names));
   await expectSoon("load ends at own style", async () => {
     const s = await state(page, "slide-up");
     return (
@@ -161,22 +161,22 @@ async function checkAnimations(page: Page, url: string) {
     );
   });
   const blur = await state(page, "blur-in");
-  record("blur preset uses tf-in-blur", Boolean(blur?.names.includes("tf-in-blur")));
+  record("blur preset uses zc-in-blur", Boolean(blur?.names.includes("zc-in-blur")));
   // In view, once, visible at load.
-  await expectSoon("in view (in view at load) gets tf-in", async () =>
-    Boolean((await state(page, "fade-in"))?.classes.includes("tf-in")),
+  await expectSoon("in view (in view at load) gets zc-in", async () =>
+    Boolean((await state(page, "fade-in"))?.classes.includes("zc-in")),
   );
   // In view, once, below the fold: paused at its from state until scrolled to.
   const card = await state(page, "one");
   record(
     "in view below the fold waits paused",
-    card?.playState === "paused" && card.opacity === 0 && !card.classes.includes("tf-in"),
+    card?.playState === "paused" && card.opacity === 0 && !card.classes.includes("zc-in"),
     JSON.stringify(card),
   );
   await scrollToClass(page, "cards");
   await expectSoon("in view plays when scrolled to", async () => {
     const s = await state(page, "one");
-    return Boolean(s?.classes.includes("tf-in")) && s?.playState === "running";
+    return Boolean(s?.classes.includes("zc-in")) && s?.playState === "running";
   });
   const delays = await page.evaluate(() =>
     Array.from(document.querySelectorAll(".cards > *")).map(
@@ -215,12 +215,12 @@ async function checkAnimations(page: Page, url: string) {
     );
     await scrollToClass(page, "every-time");
     await expectSoon("every time plays when scrolled to (fallback)", async () =>
-      Boolean((await state(page, "every-time"))?.classes.includes("tf-in")),
+      Boolean((await state(page, "every-time"))?.classes.includes("zc-in")),
     );
     await scrollTop(page);
     await expectSoon(
       "every time rewinds when it leaves (fallback)",
-      async () => !(await state(page, "every-time"))?.classes.includes("tf-in"),
+      async () => !(await state(page, "every-time"))?.classes.includes("zc-in"),
     );
   }
   record(
@@ -241,7 +241,7 @@ async function checkAnimations(page: Page, url: string) {
  * Every engine Playwright ships supports `view()`, so "every time" never takes the
  * IntersectionObserver path there. This pass makes Chromium act like a browser without it:
  * `CSS.supports` says no, and the page's `view()` rules are swapped for what
- * `animations.css` gives such browsers (time-based, paused until `tf-in`).
+ * `animations.css` gives such browsers (time-based, paused until `zc-in`).
  */
 async function checkWithoutViewTimeline(browser: Browser, url: string) {
   const saved = current;
@@ -258,8 +258,8 @@ async function checkWithoutViewTimeline(browser: Browser, url: string) {
     document.addEventListener("DOMContentLoaded", () => {
       const style = document.createElement("style");
       style.textContent =
-        ".tf-anim.tf-view{animation-timeline:auto!important;animation-duration:var(--tf-duration)!important;animation-delay:var(--tf-delay)!important;animation-range:normal!important}" +
-        ".tf-anim.tf-view:not(.tf-in){animation-play-state:paused!important}";
+        ".zc-anim.zc-view{animation-timeline:auto!important;animation-duration:var(--zc-duration)!important;animation-delay:var(--zc-delay)!important;animation-range:normal!important}" +
+        ".zc-anim.zc-view:not(.zc-in){animation-play-state:paused!important}";
       document.head.append(style);
     });
   });
@@ -272,18 +272,18 @@ async function checkWithoutViewTimeline(browser: Browser, url: string) {
   await scrollToClass(page, "every-time");
   await expectSoon("every time plays when scrolled to (fallback)", async () => {
     const s = await state(page, "every-time");
-    return Boolean(s?.classes.includes("tf-in")) && s?.playState === "running";
+    return Boolean(s?.classes.includes("zc-in")) && s?.playState === "running";
   });
   // (Ending at the layer's own style is checked on real engines: the "once" layers take the
   // same observer path. Here the injected stylesheet made that step flaky.)
   await scrollTop(page);
   await expectSoon("every time rewinds when it leaves (fallback)", async () => {
     const s = await state(page, "every-time");
-    return !s?.classes.includes("tf-in") && s?.opacity === 0;
+    return !s?.classes.includes("zc-in") && s?.opacity === 0;
   });
   await scrollToClass(page, "every-time");
   await expectSoon("every time plays again (fallback)", async () =>
-    Boolean((await state(page, "every-time"))?.classes.includes("tf-in")),
+    Boolean((await state(page, "every-time"))?.classes.includes("zc-in")),
   );
   await ctx.close();
   current = saved;
@@ -316,11 +316,11 @@ async function checkReducedMotion(browser: Browser, urls: string[]) {
     await page.goto(url);
     const moving = await page.evaluate(
       () =>
-        Array.from(document.querySelectorAll(".tf-anim")).filter(
+        Array.from(document.querySelectorAll(".zc-anim")).filter(
           (e) => e.getAnimations().length > 0 || Number(getComputedStyle(e).opacity) < 1,
         ).length,
     );
-    const total = await page.evaluate(() => document.querySelectorAll(".tf-anim").length);
+    const total = await page.evaluate(() => document.querySelectorAll(".zc-anim").length);
     record(
       `reduced motion: nothing animates (${new URL(url).port})`,
       moving === 0 && total > 0,

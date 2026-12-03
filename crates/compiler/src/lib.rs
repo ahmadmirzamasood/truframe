@@ -49,7 +49,7 @@ pub struct NodeCss {
 }
 
 /// What the canvas needs to replay a layer's animation (P6A-4): its base classes
-/// (`tf-anim tf-view-once`), its `--tf-*` declarations and where it is switched on.
+/// (`zc-anim zc-view-once`), its `--zc-*` declarations and where it is switched on.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct NodeAnimation {
     pub classes: String,

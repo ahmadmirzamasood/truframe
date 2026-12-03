@@ -7,14 +7,14 @@ export default defineConfig({
     {
       provider: fontProviders.google(),
       name: "Inter",
-      cssVariable: "--tf-font-inter",
+      cssVariable: "--zc-font-inter",
       weights: [400, 600],
       subsets: ["latin"],
     },
     {
       provider: fontProviders.google(),
       name: "Playfair Display",
-      cssVariable: "--tf-font-playfair-display",
+      cssVariable: "--zc-font-playfair-display",
       weights: [400, 700],
       subsets: ["latin"],
     },

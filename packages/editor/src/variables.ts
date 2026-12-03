@@ -423,7 +423,7 @@ function declarations(
   const b = base as FontValue | undefined;
   const out: string[] = [];
   if (!b || b.family !== f.family)
-    out.push(`${cssName}-family: var(--tf-font-${kebab(f.family) || "custom"});`);
+    out.push(`${cssName}-family: var(--zc-font-${kebab(f.family) || "custom"});`);
   if (!b || b.size !== f.size) out.push(`${cssName}-size: ${num(f.size)}px;`);
   if (!b || b.weight !== f.weight) out.push(`${cssName}-weight: ${f.weight};`);
   if (!b || b.lineHeight !== f.lineHeight)
