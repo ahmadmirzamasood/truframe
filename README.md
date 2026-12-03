@@ -1,33 +1,42 @@
 # ZeroCanvas
 
-ZeroCanvas is a hosted visual website builder that writes real code. Design on a canvas and watch the code update live (design → code, Code View is read-only), choose Next.js or Astro per project, preview on Desktop/Tablet/Mobile, share temporary links for client approval, and publish to Vercel (through GitHub if connected). An agent with selectable Skills, and external agents over MCP, can design and code too.
+ZeroCanvas is a visual website builder that writes real code. You design on a canvas, and ZeroCanvas turns the design into a Next.js or Astro project that you can read as you work.
 
-## Quick start
+It is under development and not yet publicly available.
 
-Requirements: Node >= 22.18, pnpm 11 (`corepack enable`), Rust (the version in `rust-toolchain.toml` is installed automatically), and `cargo install cargo-deny --locked` for the license check.
+## What it does
 
-```sh
-pnpm i
-cp apps/web/.dev.vars.example apps/web/.dev.vars
-pnpm dev            # web on http://localhost:3000 + all workers on Miniflare (D1, R2, KV, Queues, DO)
-pnpm lint && pnpm typecheck && pnpm test && cargo test
-pnpm e2e            # Playwright; starts `pnpm dev` if it is not running
-```
+### Design
+- Design pages on an infinite canvas with frames, text, images, buttons, icons and embeds.
+- Design for Desktop, Tablet and Mobile side by side. Smaller screens inherit from larger ones until you override them.
+- Lay out pages with stacks (flexbox) and grids.
+- Reuse components with variants and per-instance overrides.
+- Define variables for colors, text styles and spacing, with different values per screen size.
+- Manage pages, layers and assets, including uploads, Google Fonts, icons and Unsplash photos.
+- Add entrance, scroll-in and looping animations that respect reduced-motion settings.
+- Check accessibility as you design: contrast, alt text, heading order and tap target size.
 
-`http://localhost:3000/api/health` reports whether every Cloudflare binding answers. Staging and production setup: `docs/runbooks/cloudflare-setup.md`.
+### Code
+- Choose Next.js or Astro when you create a project, starting from a blank page or a template.
+- Watch the generated code update live as you design.
+- Jump from a layer to its code, and from code back to the layer.
+- Code is styled with Tailwind CSS, and every layer has a readable class name.
+- Sync is one way, from design to code. The code view is read-only.
 
-## Docs
+### Agent
+- Ask the built-in agent to design and edit pages, and guide it with selectable Skills.
+- Undo a whole agent turn in one step.
+- Connect external agents, such as Claude Code, through MCP and choose which projects they can reach.
 
-Only the files that tools expect at the repo root stay there: `README.md`, `AGENTS.md`, `CLAUDE.md` and `LICENSE`. Every other doc lives in [`docs/`](docs/README.md).
+### Review and collaboration
+- Preview your site at Desktop, Tablet and Mobile widths.
+- Leave comments pinned to layers, with mentions and threads.
+- Browse version history, name versions, compare them and restore an earlier one without losing later work.
 
-Coding agents: read `AGENTS.md` first. `CLAUDE.md` imports it.
+## Planned
 
-| Folder | Contents |
-|---|---|
-| [`docs/product/`](docs/product) | What we build: `PRD.md`, `BILLING.md`, `INTEGRATIONS.md` |
-| [`docs/engineering/`](docs/engineering) | How it's built: `ARCHITECTURE.md`, `SECURITY.md` |
-| [`docs/project/`](docs/project) | Where we are: `PLAN.md`, `TASKS.md`, `MEMORY.md` |
-| [`docs/prompts/`](docs/prompts) | One prompt per phase, plus a single-task template |
-| [`docs/runbooks/`](docs/runbooks) | Operations: Cloudflare environments and deploys |
-
-`LICENSE` is proprietary (owner default; see the open questions in `docs/project/MEMORY.md`).
+These are not available yet:
+- Temporary links for client review and approval.
+- Publishing to Vercel, directly or through GitHub.
+- Exporting images and downloading the project code.
+- Paid plans.
