@@ -14,6 +14,7 @@ import {
   type ExportHost,
   type HistoryHost,
   type PickerHost,
+  type PublishHost,
   type SkillOption,
 } from "@zerocanvas/editor";
 import { catalogFont, GOOGLE_FONTS } from "@zerocanvas/integrations";
@@ -252,6 +253,24 @@ function historyHost(
   };
 }
 
+/** Publishing (P9-2) saves the current version first, so the link shows exactly that one. */
+function publishHost(projectId: string, history: HistoryHost): PublishHost {
+  const url = `/api/projects/${projectId}/temp-link`;
+  return {
+    link: () => call(url),
+    async publishLink(input) {
+      const saved = await history.checkpoint();
+      if (!saved.ok) return saved;
+      return call(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...input, revisionId: saved.revisionId }),
+      });
+    },
+    removeLink: () => call(url, { method: "DELETE" }),
+  };
+}
+
 export function ProjectEditor({
   projectId,
   projectName,
@@ -359,6 +378,7 @@ export function ProjectEditor({
       ),
     [projectId, historyListeners],
   );
+  const publish = useMemo(() => publishHost(projectId, history), [projectId, history]);
   const preview = useMemo(
     () => (previewOrigin ? { origin: previewOrigin } : undefined),
     [previewOrigin],
@@ -392,6 +412,7 @@ export function ProjectEditor({
       agent,
       comments,
       history,
+      publish,
     }),
     [
       projectId,
@@ -405,6 +426,7 @@ export function ProjectEditor({
       agent,
       comments,
       history,
+      publish,
     ],
   );
 

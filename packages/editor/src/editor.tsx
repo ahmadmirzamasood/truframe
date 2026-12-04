@@ -61,6 +61,7 @@ const EMPTY_CLASSES: ReadonlyMap<string, string> = new Map();
 const CodeView = lazy(() => import("@zerocanvas/codeview").then((m) => ({ default: m.CodeView })));
 
 import { play } from "./play.ts";
+import { PublishDialog } from "./publish-dialog.tsx";
 import { type EditorView, TopBar } from "./top-bar.tsx";
 import { useCompiled } from "./use-compiled.ts";
 
@@ -215,6 +216,7 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [previewing, setPreviewing] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const closePreview = useCallback(() => setPreviewing(false), []);
 
   // Comments (P8-1): threads, comment mode (click to pin), the pin being written, the open thread.
@@ -366,6 +368,7 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
         openPalette: () => setPaletteOpen(true),
         openShortcuts: () => setSheetOpen(true),
         openPreview: host.preview ? () => setPreviewing(true) : undefined,
+        openPublish: host.publish ? () => setPublishing(true) : undefined,
         playAnimation,
         comments: commentMode,
       }),
@@ -456,6 +459,7 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
         BackLink={Link}
         onOpenCommands={() => setPaletteOpen(true)}
         onPreview={host.preview ? () => setPreviewing(true) : undefined}
+        onPublish={host.publish ? () => setPublishing(true) : undefined}
       />
       {host.sync.lastError ? (
         <p role="alert" className="border-b bg-destructive/10 px-3 py-1.5 text-sm text-destructive">
@@ -789,6 +793,9 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
         </aside>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} />
+      {publishing && host.publish ? (
+        <PublishDialog publish={host.publish} onClose={() => setPublishing(false)} />
+      ) : null}
       <ShortcutSheet open={sheetOpen} onOpenChange={setSheetOpen} commands={commands} />
       {previewing && realDoc && host.preview ? (
         <PreviewOverlay

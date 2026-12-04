@@ -20,8 +20,10 @@
     "port": 8790,
     "inspector_port": 9233
   },
+  // ZEROCANVAS_BUILD_MOCK: builds use a stand-in for the sandbox (src/local-sandbox.ts). Local only.
   "vars": {
-    "ZEROCANVAS_ENV": "local"
+    "ZEROCANVAS_ENV": "local",
+    "ZEROCANVAS_BUILD_MOCK": "1"
   },
   "triggers": {
     "crons": ["17 3 * * *"]

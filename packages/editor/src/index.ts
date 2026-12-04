@@ -16,6 +16,7 @@ export type {
   PhotoOption,
   PickerHost,
   PreviewHost,
+  PublishHost,
   SkillOption,
   SyncSummary,
 } from "./host.ts";

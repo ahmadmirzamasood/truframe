@@ -78,6 +78,8 @@ export function TopBar(props: {
   onOpenCommands: () => void;
   /** Absent where Preview isn't configured. */
   onPreview?: () => void;
+  /** Absent where publishing isn't available. */
+  onPublish?: () => void;
 }) {
   const { host, doc, BackLink } = props;
   const page = doc?.pages.find((p) => p.id === props.pageId);
@@ -213,7 +215,13 @@ export function TopBar(props: {
           <PlayIcon aria-hidden />
           Preview
         </Button>
-        <Button size="sm" className="h-7" disabled title="Coming soon">
+        <Button
+          size="sm"
+          className="h-7"
+          disabled={!props.onPublish || !doc}
+          title={props.onPublish ? undefined : "Publishing isn't configured on this server"}
+          onClick={props.onPublish}
+        >
           Publish
         </Button>
       </div>

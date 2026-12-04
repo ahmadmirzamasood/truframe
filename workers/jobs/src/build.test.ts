@@ -4,7 +4,7 @@ import { createTestDb, insertTestUser, type TestDb } from "@zerocanvas/db/testin
 import type { ProjectDocument } from "@zerocanvas/model";
 import type { BuildResult } from "@zerocanvas/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type BuildDeps, runBuild } from "./build.ts";
+import { asksForCredentials, type BuildDeps, runBuild } from "./build.ts";
 import { readTar, textFile, writeTar } from "./tar.ts";
 
 let t: TestDb;
@@ -137,6 +137,21 @@ describe("build job", () => {
       build.id,
     );
     expect(done).toMatchObject({ status: "failed", error: "ASSET_MISSING" });
+  });
+
+  it("refuses pages that ask for a password or card number", async () => {
+    const bad = [
+      '<input type="password">',
+      "<input name=x TYPE=password>",
+      '<input\n autocomplete="cc-number">',
+    ];
+    for (const html of bad) expect(asksForCredentials(html)).toBe(true);
+    for (const html of [
+      '<input type="email">',
+      "<p>type=password</p>",
+      '<input placeholder="password">',
+    ])
+      expect(asksForCredentials(html)).toBe(false);
   });
 
   it("records why a build failed", async () => {

@@ -51,6 +51,7 @@ export type CommandContext = {
   openShortcuts: () => void;
   /** Absent where Preview isn't configured. */
   openPreview?: () => void;
+  openPublish?: () => void;
   /** ▶ Play the selection's animations on the canvas (P6A-4). */
   playAnimation?: () => void;
   /** Comment mode (P8-1): absent where comments aren't available. */
@@ -344,6 +345,13 @@ export function editorCommands(ctx: CommandContext): Command[] {
       group: "View",
       enabled: () => Boolean(doc && ctx.openPreview),
       run: () => ctx.openPreview?.(),
+    },
+    {
+      id: "publish",
+      title: "Publish",
+      group: "View",
+      enabled: () => Boolean(doc && ctx.openPublish),
+      run: () => ctx.openPublish?.(),
     },
     {
       id: "shortcuts",
