@@ -36,7 +36,7 @@
 - [ ] Sandboxed iframes for all user code; postMessage origin + schema checks both ways.
 - [x] Build container: no secrets, egress allowlist, limits, one build per container. (P9-1: `workers/builder`; T5 in `workers/builder/test/sandbox.container.test.ts`, run in CI)
 - [x] Upload pipeline: sniffing, SVG sanitizer, size limits, sandbox CSP on serve. (P5-4: `packages/integrations/src/assets`, `apps/web/src/lib/server/assets.ts`; T4 green. Files are served from the app origin with `sandbox` CSP and `nosniff` until the usercontent domain exists; moving them there is part of the domain setup.)
-- [ ] Token encryption with key rotation support; no tokens in logs (log redaction middleware).
+- [x] Token encryption with key rotation support; no tokens in logs (log redaction middleware). (P9-6: `packages/integrations/src/secrets`, `packages/protocol/src/redact.ts`; T7 green)
 - [ ] Agent and MCP tool allowlist; no publish/billing/delete-project tools; per-turn budgets.
 - [ ] Webhook signature verification + idempotency.
 - [ ] Rate limits on auth, uploads, agent, MCP, builds, exports.

@@ -42,6 +42,20 @@ export function integrationsRepo(db: Db, workspaceId: string) {
         });
     },
 
+    async list(): Promise<IntegrationRow[]> {
+      return db.select().from(integrations).where(eq(integrations.workspaceId, workspaceId));
+    },
+
+    /** Swaps the sealed value, unless the user changed it meanwhile (key rotation). */
+    async reseal(provider: IntegrationProvider, from: string, to: string): Promise<boolean> {
+      const rows = await db
+        .update(integrations)
+        .set({ encryptedToken: to })
+        .where(and(where(provider), eq(integrations.encryptedToken, from)))
+        .returning({ p: integrations.provider });
+      return rows.length > 0;
+    },
+
     async remove(provider: IntegrationProvider): Promise<boolean> {
       const rows = await db
         .delete(integrations)

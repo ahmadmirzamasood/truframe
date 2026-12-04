@@ -551,6 +551,9 @@ importers:
       '@zerocanvas/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@zerocanvas/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
       '@zerocanvas/model':
         specifier: workspace:*
         version: link:../../packages/model
