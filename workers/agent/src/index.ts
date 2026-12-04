@@ -1,6 +1,8 @@
-import { roomTokenFromProtocols, verifyRoomToken } from "@zerocanvas/protocol";
+import { redactLogs, roomTokenFromProtocols, verifyRoomToken } from "@zerocanvas/protocol";
 import { type AgentSecrets, AgentSession, CLAIMS_HEADER } from "./session.ts";
 import { AgentTools } from "./tools-entry.ts";
+
+redactLogs();
 
 const workerName = "zerocanvas-agent" as const;
 
@@ -30,6 +32,8 @@ export default {
       const png = await browserShooter(env.BROWSER)(html, { width, nodeId });
       return new Response(png, { headers: { "content-type": "image/png" } });
     }
+    if (url.pathname === "/exports/image" && request.method === "POST")
+      return (await import("./export.ts")).exportImage(request, env);
     if (url.pathname === "/exports/code" && request.method === "POST")
       return (await import("./export-code.ts")).exportCode(request, env);
     const match = /^\/sessions\/([A-Za-z0-9-]{1,64})$/.exec(url.pathname);

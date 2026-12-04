@@ -1,30 +1,28 @@
 import "server-only";
 /**
- * Image export (PRD F29 "Export"). The plan's largest scale is checked here, before any
- * rendering starts. Rendering is the export job (ARCHITECTURE "Image export": Browser Run opens
- * the page's preview at the breakpoint width and screenshots it), which needs the preview
- * renderer (P5-7) and the export worker (P9-7). Until both exist the request stops with
- * `EXPORT_UNAVAILABLE`, after the same checks the real job will use.
+ * Image export (PRD F22). The plan's largest scale is checked here, before any rendering starts,
+ * and again by the agent worker, which renders the page (`workers/agent/src/export.ts`).
  */
 import type { WorkspaceContext } from "@zerocanvas/auth";
 import { limitFor, planForWorkspace } from "@zerocanvas/billing";
-import type {
-  ImageExportInput,
-  ImageExportLimitsDto,
-  ImageExportResult,
-} from "@zerocanvas/protocol";
+import type { ImageExportInput, ImageExportLimitsDto } from "@zerocanvas/protocol";
 import { ApiFailure, notFound } from "./api";
 import { parseProjectId } from "./projects";
+import { issueRoomToken } from "./rooms";
+
+/** Browser time costs money, so a workspace can't start exports endlessly. Not a plan limit. */
+const EXPORTS_PER_HOUR = 60;
 
 export function imageExportLimits(ctx: WorkspaceContext): ImageExportLimitsDto {
   return { maxScale: limitFor(planForWorkspace(ctx.workspace), "imageExportMaxScale") };
 }
 
-export async function requestImageExport(
+export async function exportImage(
   ctx: WorkspaceContext,
+  env: Record<string, unknown>,
   projectId: string,
   input: ImageExportInput,
-): Promise<ImageExportResult> {
+): Promise<Response> {
   const project = await ctx.repos.projects.get(parseProjectId(projectId));
   if (!project) throw notFound();
   const { maxScale } = imageExportLimits(ctx);
@@ -35,9 +33,44 @@ export async function requestImageExport(
       403,
       { plan: planForWorkspace(ctx.workspace), limit: "imageExportMaxScale", max: maxScale },
     );
-  throw new ApiFailure(
+  const { token, agentUrl } = await issueRoomToken(ctx, env, project.id);
+  const unavailable = new ApiFailure(
     "EXPORT_UNAVAILABLE",
-    "Image export isn't available yet. It arrives with page previews and the export service.",
-    501,
+    "Image export isn't working right now. Try again in a few minutes.",
+    503,
   );
+  if (!agentUrl) throw unavailable;
+  const hour = new Date().toISOString().slice(0, 13);
+  if (
+    (await ctx.repos.usage.incrementWithinLimit(hour, "image_exports", 1, EXPORTS_PER_HOUR)) ===
+    null
+  )
+    throw new ApiFailure(
+      "RATE_LIMITED",
+      `You can export ${EXPORTS_PER_HOUR} images an hour. Try again later.`,
+      429,
+    );
+  const endpoint = new URL("/exports/image", agentUrl.replace(/^ws/, "http"));
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(input),
+  }).catch(() => null);
+  if (res?.status === 404)
+    throw new ApiFailure("NOT_FOUND", "That page doesn't exist anymore. Reload the editor.", 404);
+  if (res?.status === 422)
+    throw new ApiFailure(
+      "INVALID_INPUT",
+      "That's too large for one image. Use a smaller scale, or export one section.",
+      400,
+    );
+  if (!res?.ok) throw unavailable;
+  return new Response(res.body, {
+    headers: {
+      "content-type": `image/${input.format}`,
+      "content-disposition": "attachment",
+      "x-content-type-options": "nosniff",
+      "cache-control": "no-store",
+    },
+  });
 }
