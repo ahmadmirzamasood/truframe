@@ -9,6 +9,10 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // The default loro-crdt entry loads its WASM with fetch(); the base64 entry inlines it.
+  "alias": {
+    "loro-crdt": "loro-crdt/base64"
+  },
   "observability": {
     "enabled": true
   },
@@ -40,6 +44,15 @@
       "bucket_name": "zerocanvas-dev-files"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "BUILD_SANDBOX",
+        "class_name": "BuildSandbox",
+        "script_name": "zerocanvas-builder-dev"
+      }
+    ]
+  },
   "queues": {
     "producers": [
       {
@@ -52,7 +65,7 @@
         "queue": "zerocanvas-dev-jobs",
         "max_batch_size": 10,
         "max_batch_timeout": 5,
-        "max_retries": 5,
+        "max_retries": 3,
         "dead_letter_queue": "zerocanvas-dev-jobs-dlq"
       }
     ]
@@ -84,6 +97,15 @@
           "bucket_name": "zerocanvas-staging-files"
         }
       ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "BUILD_SANDBOX",
+            "class_name": "BuildSandbox",
+            "script_name": "zerocanvas-builder-staging"
+          }
+        ]
+      },
       "queues": {
         "producers": [
           {
@@ -96,7 +118,7 @@
             "queue": "zerocanvas-staging-jobs",
             "max_batch_size": 10,
             "max_batch_timeout": 5,
-            "max_retries": 5,
+            "max_retries": 3,
             "dead_letter_queue": "zerocanvas-staging-jobs-dlq"
           }
         ]
@@ -128,6 +150,15 @@
           "bucket_name": "zerocanvas-production-files"
         }
       ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "BUILD_SANDBOX",
+            "class_name": "BuildSandbox",
+            "script_name": "zerocanvas-builder-production"
+          }
+        ]
+      },
       "queues": {
         "producers": [
           {
@@ -140,7 +171,7 @@
             "queue": "zerocanvas-production-jobs",
             "max_batch_size": 10,
             "max_batch_timeout": 5,
-            "max_retries": 5,
+            "max_retries": 3,
             "dead_letter_queue": "zerocanvas-production-jobs-dlq"
           }
         ]

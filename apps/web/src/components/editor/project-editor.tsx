@@ -91,6 +91,30 @@ function assetHost(projectId: string): AssetHost {
 }
 
 /** Image export: the server checks the plan's largest scale before rendering (P5-9). */
+/** Saves the generated project as a ZIP (Pro, P9-8). */
+async function downloadCode(
+  projectId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const res = await fetch(`/api/projects/${projectId}/exports/code`, { method: "POST" }).catch(
+    () => null,
+  );
+  const file = res?.ok ? await res.blob().catch(() => null) : null;
+  if (!file) {
+    const body = (await res?.json().catch(() => null)) as { error?: { message?: string } } | null;
+    return {
+      ok: false,
+      message: body?.error?.message ?? "The download didn't finish. Try again.",
+    };
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download =
+    /filename="([^"]+)"/.exec(res?.headers.get("content-disposition") ?? "")?.[1] ?? "project.zip";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  return { ok: true };
+}
+
 function exportHost(projectId: string): ExportHost {
   const endpoint = `/api/projects/${projectId}/exports/image`;
   return {
@@ -364,11 +388,24 @@ export function ProjectEditor({
       pickers,
       preview,
       code: codeAccess,
+      downloadCode: () => downloadCode(projectId),
       agent,
       comments,
       history,
     }),
-    [projectName, state, assets, exports, pickers, preview, codeAccess, agent, comments, history],
+    [
+      projectId,
+      projectName,
+      state,
+      assets,
+      exports,
+      pickers,
+      preview,
+      codeAccess,
+      agent,
+      comments,
+      history,
+    ],
   );
 
   return <DesignEditor host={host} backHref="/dashboard" Link={Link} />;

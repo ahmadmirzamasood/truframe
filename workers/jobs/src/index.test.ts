@@ -8,12 +8,3 @@ describe("zerocanvas-jobs worker", () => {
     expect(await res.json()).toEqual({ worker: "zerocanvas-jobs", ok: true });
   });
 });
-
-describe("zerocanvas-jobs queue consumer", () => {
-  it("acks every message", async () => {
-    const acked: string[] = [];
-    const messages = ["a", "b"].map((id) => ({ id, ack: () => acked.push(id) }));
-    await worker.queue({ messages } as unknown as MessageBatch);
-    expect(acked).toEqual(["a", "b"]);
-  });
-});

@@ -10,7 +10,7 @@ Owner: human with access to the ZeroCanvas Cloudflare account. Agents cannot do 
 | staging | `--env staging` | `zerocanvas-<worker>-staging` | `staging` | `zerocanvas-staging*` |
 | production | `--env production` | `zerocanvas-<worker>-production` | `production` | `zerocanvas-production*` |
 
-Workers: `web` (Next.js via OpenNext, `apps/web`), `realtime`, `agent`, `mcp`, `jobs`, `sites` (`workers/*`).
+Workers: `web` (Next.js via OpenNext, `apps/web`), `realtime`, `agent`, `mcp`, `builder`, `jobs`, `sites` (`workers/*`).
 
 ## Bindings
 
@@ -24,6 +24,7 @@ Workers: `web` (Next.js via OpenNext, `apps/web`), `realtime`, `agent`, `mcp`, `
 | (consumer) | Queue consumer | `zerocanvas-<env>-jobs`, DLQ `zerocanvas-<env>-jobs-dlq` | jobs |
 | `PROJECT_ROOM` | Durable Object `ProjectRoom` | defined in `zerocanvas-realtime-<env>` | realtime, web, agent, mcp |
 | `AGENT_SESSION` | Durable Object `AgentSession` | defined in `zerocanvas-agent-<env>` | agent, web, mcp |
+| `BUILD_SANDBOX` | Durable Object `BuildSandbox` (container) | defined in `zerocanvas-builder-<env>` | jobs |
 | `WORKER_SELF_REFERENCE` | Service | `zerocanvas-web-<env>` | web (OpenNext) |
 | `IMAGES` | Images | account Images | web (`next/image`) |
 | `ASSETS` | Static assets | `.open-next/assets` | web |
@@ -48,10 +49,12 @@ Run from a Linux or macOS shell, or from CI. OpenNext's build does not work on W
 3. Paste the printed D1 `database_id` into every `d1_databases` entry of that env. Paste the KV `id` into every `kv_namespaces` entry. Then commit the change.
 4. Deploy in dependency order, so Durable Object classes exist before anything binds to them:
    ```sh
-   pnpm deploy:staging   # realtime → agent → jobs → mcp → sites → web
+   pnpm deploy:staging   # realtime → agent → builder → jobs → mcp → sites → web
    ```
 5. Smoke test: `curl https://zerocanvas-web-staging.<account-subdomain>.workers.dev/api/health` must return `{"ok":true,...}`.
 6. Preview (P5-7) needs both origins, and they must be on different hosts (cookies are scoped by host, not port; production uses a separate registrable domain, `usercontent.zerocanvas.site`). Set `ZEROCANVAS_APP_ORIGIN` (the app's exact origin, https) in the sites worker's env `vars`, and `ZEROCANVAS_USERCONTENT_URL` (the sites worker's exact origin, https) on the web worker. Until both are set, the Preview button is disabled ("Preview isn't configured on this server") and `/preview` answers 503.
+
+7. Builds (P9-1) run in Cloudflare Containers, which need the Workers Paid plan and Docker on the machine that deploys (`wrangler deploy` builds and pushes the image; GitHub's Ubuntu runners have Docker). Usage is billed per second while a build runs.
 
 ## CI secrets (GitHub environments)
 
@@ -63,7 +66,7 @@ gh variable set CLOUDFLARE_DEPLOY_ENABLED --body true
 
 Add these to each environment:
 
-- `CLOUDFLARE_API_TOKEN`: an API token with Workers Scripts, D1, R2, KV, Queues: Edit and Account Settings: Read, limited to the ZeroCanvas account.
+- `CLOUDFLARE_API_TOKEN`: an API token with Workers Scripts, D1, R2, KV, Queues, Containers: Edit and Account Settings: Read, limited to the ZeroCanvas account.
 - `CLOUDFLARE_ACCOUNT_ID`.
 - Variable `STAGING_URL` (staging environment only): the deployed web URL, used by the post-deploy smoke e2e.
 
