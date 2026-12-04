@@ -104,9 +104,11 @@ export type EditorHost = {
   preview?: PreviewHost;
   /**
    * What the plan allows with generated code (BILLING §2). Copy rules are a soft deterrent
-   * in Code View; export and push are enforced server-side when they exist (P9).
+   * in Code View; export and push are enforced server-side.
    */
   code?: CodeAccess;
+  /** Saves the generated project as a ZIP (Pro, P9-8). */
+  downloadCode?: () => Promise<{ ok: true } | { ok: false; message: string }>;
   /** Absent where the agent isn't configured (no agent worker URL). */
   agent?: AgentHost;
   /** Absent where comments aren't available (tests, previews). */

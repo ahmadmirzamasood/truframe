@@ -2,6 +2,7 @@ import type { Db } from "../client.ts";
 import { assetsRepo } from "./assets.ts";
 import { auditRepo } from "./audit.ts";
 import { type AuthUser, authUsersRepo } from "./auth-users.ts";
+import { buildsRepo } from "./builds.ts";
 import { commentsRepo } from "./comments.ts";
 import { integrationsRepo } from "./integrations.ts";
 import { projectsRepo } from "./projects.ts";
@@ -17,6 +18,7 @@ export {
   type StorageUsage,
 } from "./assets.ts";
 export type { AuditEntry } from "./audit.ts";
+export { BUILD_STALE_MS, BUILDS_BUSY, type Build } from "./builds.ts";
 export type {
   CommentBreakpoint,
   CommentRow,
@@ -52,6 +54,7 @@ export function forWorkspace(db: Db, workspaceId: string) {
     integrations: integrationsRepo(db, workspaceId),
     skills: skillsRepo(db, workspaceId),
     comments: commentsRepo(db, workspaceId),
+    builds: buildsRepo(db, workspaceId),
   };
 }
 

@@ -677,6 +677,7 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
                 selectedNode={liveSelection.at(-1) ?? null}
                 onPickNode={pickNode}
                 access={host.code}
+                onDownload={host.downloadCode}
               />
             </Suspense>
           )}

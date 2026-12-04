@@ -149,6 +149,24 @@ jobs:
           cache-dependency-path: crates/compiler/templates/*/package-lock.json
       - run: node scripts/build-fixtures.ts ${{ matrix.framework }} --dir "$RUNNER_TEMP/generated"
 
+  build-sandbox:
+    name: Build sandbox (T5, build time)
+    # The real build container: no secrets, allowlisted hosts only, killed at the limit, and
+    # generated sites build in under 90 s (P9-1).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run workers/builder/test
+        env:
+          ZEROCANVAS_CONTAINER_TESTS: "1"
+
   canvas-parity:
     name: Canvas parity (renderer vs built site)
     # The canvas renderer and the built Next.js site must look the same at every breakpoint
@@ -224,6 +242,10 @@ jobs:
       - run: pnpm exec vitest run workers/agent/src/screenshot.browser.test.ts
         env:
           ZEROCANVAS_BROWSER_TESTS: "1"
+      # P9-8: exported ZIPs build with `npm i && npm run build`.
+      - run: pnpm exec vitest run workers/agent/src/export-code.integration.test.ts
+        env:
+          ZEROCANVAS_BUILD_TESTS: "1"
       # Phase 4 exit: the landing page e2e/exit-landing.spec.ts built in the UI, compiled and
       # built as a Next.js site, must match the editor's canvas screenshots (≤ 1% of pixels).
       - run: node scripts/parity.ts --doc test-results/exit-landing/doc.json --canvas test-results/exit-landing --dir "$RUNNER_TEMP/exit-site" --report parity-exit
@@ -241,7 +263,8 @@ jobs:
     name: Deploy staging
     # Off until the owner connects Cloudflare: set repository variable CLOUDFLARE_DEPLOY_ENABLED=true.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
-    needs: [lint, typecheck, unit, rust, parity, build, generated, canvas-parity, e2e]
+    needs:
+      [lint, typecheck, unit, rust, parity, build, generated, build-sandbox, canvas-parity, e2e]
     runs-on: ubuntu-latest
     environment:
       name: staging
