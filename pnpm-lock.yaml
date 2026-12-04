@@ -535,6 +535,12 @@ importers:
       '@zerocanvas/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@zerocanvas/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
+      '@zerocanvas/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
     devDependencies:
       wrangler:
         specifier: 4.166.0

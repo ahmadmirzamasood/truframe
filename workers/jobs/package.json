@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@zerocanvas/billing": "workspace:*",
-    "@zerocanvas/db": "workspace:*"
+    "@zerocanvas/db": "workspace:*",
+    "@zerocanvas/integrations": "workspace:*",
+    "@zerocanvas/protocol": "workspace:*"
   },
   "devDependencies": {
     "wrangler": "4.166.0"
