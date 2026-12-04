@@ -83,7 +83,7 @@ const deps = (result: () => BuildResult, compiled = output()): BuildDeps => ({
       return result();
     },
   }),
-  openSnapshot: () => ({}) as ProjectDocument,
+  openSnapshot: () => ({ pages: [{ id: "home", path: "/" }] }) as ProjectDocument,
   compile: () => compiled,
 });
 
@@ -126,7 +126,11 @@ describe("build job", () => {
     );
     const added = [...stored.keys()].filter((k) => !before.has(k));
     const prefix = `ws/${repos.workspaceId}/builds/${build.id}/`;
-    expect(added.sort()).toEqual([`${prefix}build.log`, `${prefix}site/ok.html`]);
+    expect(added.sort()).toEqual([
+      `${prefix}build.log`,
+      `${prefix}pages.json`,
+      `${prefix}site/ok.html`,
+    ]);
   });
 
   it("can't read another workspace's files", async () => {

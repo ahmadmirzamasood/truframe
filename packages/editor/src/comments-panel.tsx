@@ -282,6 +282,14 @@ function ThreadView(
             <li key={c.id} className="group grid gap-0.5 text-sm" data-testid="comment">
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">{c.authorName}</span>
+                {c.guestEmail ? (
+                  <a
+                    href={`mailto:${encodeURIComponent(c.guestEmail)}`}
+                    className="truncate underline-offset-2 hover:underline"
+                  >
+                    {c.guestEmail}
+                  </a>
+                ) : null}
                 <span>{timeAgo(c.createdAt)}</span>
                 {c.editedAt ? <span>(edited)</span> : null}
                 {mine && editing !== c.id ? (

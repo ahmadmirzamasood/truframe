@@ -57,6 +57,8 @@ export type CommentView = {
   id: string;
   authorId: string | null;
   authorName: string;
+  /** Set when a visitor of a temporary link wrote it. */
+  guestEmail: string | null;
   body: string;
   mentions: string[];
   createdAt: number;

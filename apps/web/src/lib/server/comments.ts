@@ -29,6 +29,7 @@ const commentDto = (c: CommentRow): CommentView => ({
   id: c.id,
   authorId: c.authorId,
   authorName: c.authorName,
+  guestEmail: c.guestEmail,
   body: c.body,
   mentions: c.mentions,
   createdAt: c.createdAt.getTime(),

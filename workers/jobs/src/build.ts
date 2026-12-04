@@ -102,6 +102,11 @@ async function buildSite(deps: BuildDeps, build: Build) {
     .build(writeTar(source), { framework: project.framework });
   const prefix = buildPrefix(ws, build.id);
   await files.put(`${prefix}/build.log`, result.log);
+  // So that a comment on the site (P9-3) lands on its page in the editor.
+  await files.put(
+    `${prefix}/pages.json`,
+    JSON.stringify(doc.pages.map((p) => ({ id: p.id, path: p.path }))),
+  );
   if (!result.ok) {
     if (result.code === "UNAVAILABLE") throw new Error("The build sandbox is unavailable");
     throw new BuildFailed(result.code);

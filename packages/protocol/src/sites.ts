@@ -3,11 +3,14 @@
  * write it to KV; the sites worker, which runs on another domain and has no database, reads it.
  */
 import { z } from "zod";
+import { commentBodySchema } from "./comments.ts";
 
 export const siteRecord = z.object({
   workspaceId: z.string(),
   buildId: z.string(),
   passwordHash: z.string().nullable(),
+  /** Set when visitors may comment and approve (P9-3, Pro). */
+  reviewKey: z.string().nullable().default(null),
   /** "Made with ZeroCanvas" (Free). */
   badge: z.boolean(),
   expiresAt: z.number(),
@@ -25,12 +28,12 @@ export async function writeSite(
     expiresAt: Date;
   },
 ): Promise<void> {
-  const { host, buildId, workspaceId, passwordHash, badge } = link;
+  const { host, buildId, workspaceId, passwordHash, reviewKey, badge } = link;
   const expiration = Math.floor(link.expiresAt.getTime() / 1000);
   // KV refuses to store anything that ends within a minute.
   if (!buildId || expiration < Date.now() / 1000 + 60) return;
   const expiresAt = link.expiresAt.getTime();
-  const record: SiteRecord = { workspaceId, buildId, passwordHash, badge, expiresAt };
+  const record: SiteRecord = { workspaceId, buildId, passwordHash, reviewKey, badge, expiresAt };
   await kv.put(siteKey(host), JSON.stringify(record), { expiration });
 }
 
@@ -39,6 +42,8 @@ export const tempLinkInput = z.strictObject({
   days: z.int().min(1).max(366),
   /** Absent keeps the current password; null removes it. */
   password: z.string().min(4, "Use at least 4 characters.").max(200).nullable().optional(),
+  /** Visitors can comment and approve (Pro). */
+  review: z.boolean().default(false),
 });
 export type TempLinkInput = z.infer<typeof tempLinkInput>;
 
@@ -47,13 +52,27 @@ export type TempLinkStatus = {
     url: string;
     expiresAt: string;
     hasPassword: boolean;
+    review: boolean;
+    approved: { by: string; at: string } | null;
     /** A version is online, even while a newer one is building or after it failed. */
     live: boolean;
     /** The latest build. */
     build: { status: "building" } | { status: "ready" } | { status: "failed"; message: string };
   } | null;
-  plan: { maxDays: number; password: boolean };
+  plan: { maxDays: number; password: boolean; review: boolean };
 };
+
+/** What a visitor sends from the site (P9-3). */
+export const reviewInput = z.strictObject({
+  key: z.string().max(100),
+  name: z.string().trim().min(1, "Add your name.").max(80),
+  email: z.email("Add a valid email address.").max(200),
+  /** The page they are on. */
+  path: z.string().max(500),
+  /** A comment, or null to approve the site. */
+  comment: commentBodySchema.nullable(),
+});
+export type ReviewInput = z.infer<typeof reviewInput>;
 
 /** `<slug>-<10 random characters>`; no other name on the domain has this shape. */
 export const SITE_HOST = /^[a-z0-9][a-z0-9-]{0,40}-[a-z0-9]{10}$/;
@@ -95,7 +114,7 @@ async function derive(password: string, salt: string): Promise<string> {
   return hex(await crypto.subtle.deriveBits(params, key, 256));
 }
 
-function same(a: string, b: string): boolean {
+export function same(a: string, b: string): boolean {
   let diff = a.length ^ b.length;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;

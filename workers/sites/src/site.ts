@@ -12,6 +12,9 @@ import {
   takedownKey,
 } from "@zerocanvas/protocol";
 
+import { appOrigin } from "./preview.ts";
+import { REVIEW_PATH, reviewScript, reviewTag } from "./review.ts";
+
 const TYPES: Record<string, string> = {
   html: "text/html; charset=utf-8",
   css: "text/css; charset=utf-8",
@@ -123,6 +126,9 @@ export async function serveSite(request: Request, env: Env, host: string): Promi
 
   const root = `ws/${site.workspaceId}/builds/${site.buildId}/site`;
   const url = new URL(request.url);
+  const app = site.reviewKey ? appOrigin(env) : null;
+  if (app && url.pathname === REVIEW_PATH)
+    return new Response(reviewScript, { headers: headers({ "content-type": TYPES.js ?? "" }) });
   let path: string;
   try {
     path = decodeURIComponent(url.pathname).replace(/^\/+|\/+$/g, "");
@@ -132,18 +138,25 @@ export async function serveSite(request: Request, env: Env, host: string): Promi
   // Next.js writes about.html, Astro about/index.html.
   const tries = path ? [path, `${path}.html`, `${path}/index.html`] : ["index.html"];
   for (const [i, name] of [...tries, "404.html"].entries()) {
-    const file = await env.FILES.get(`${root}/${name}`, { onlyIf: request.headers });
+    // Pages also hold the badge and the feedback box, which change without a new build.
+    const html = name.endsWith(".html");
+    const file = await env.FILES.get(`${root}/${name}`, {
+      onlyIf: html ? new Headers() : request.headers,
+    });
     if (!file) continue;
     if (!("body" in file))
       return new Response(null, { status: 304, headers: headers({ etag: file.httpEtag }) });
     const type = TYPES[name.split(".").pop()?.toLowerCase() ?? ""] ?? "application/octet-stream";
     const res = new Response(file.body, {
       status: i === tries.length ? 404 : 200,
-      headers: headers({ "content-type": type, etag: file.httpEtag }),
+      headers: headers({ "content-type": type, ...(html ? {} : { etag: file.httpEtag }) }),
     });
-    if (!site.badge || type !== TYPES.html) return res;
+    const extra =
+      (site.badge ? badge(url.origin) : "") +
+      (app && site.reviewKey ? reviewTag(app, site.reviewKey) : "");
+    if (!extra || type !== TYPES.html) return res;
     return new HTMLRewriter()
-      .on("body", { element: (e) => void e.append(badge(url.origin), { html: true }) })
+      .on("body", { element: (e) => void e.append(extra, { html: true }) })
       .transform(res);
   }
   return page(404, "Page not found", '<p><a href="/">Go to the home page</a></p>');

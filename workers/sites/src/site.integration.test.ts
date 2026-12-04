@@ -10,6 +10,7 @@ import {
 } from "@zerocanvas/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestHarness } from "wrangler";
+import { REVIEW_PATH } from "./review.ts";
 
 const server = createTestHarness({
   root: join(import.meta.dirname, ".."),
@@ -36,6 +37,7 @@ async function link(over: Partial<SiteRecord> = {}): Promise<string> {
     workspaceId: "ws1",
     buildId: "b1",
     passwordHash: null,
+    reviewKey: null,
     badge: false,
     expiresAt: Date.now() + 3_600_000,
     ...over,
@@ -116,6 +118,17 @@ describe("temporary links (T6)", () => {
     await env.CONFIG.put(takedownKey(host), "");
     expect((await open(host, "/", form("x"))).status).toBe(451);
     expect((await open(await link({ expiresAt: Date.now() - 1 }))).status).toBe(404);
+  });
+
+  it("have a feedback box only when the owner allows it", async () => {
+    const host = await link({ reviewKey: "k1" });
+    expect(await (await open(host)).text()).toContain('data-key="k1"');
+    // A browser must not keep the page from before the box was turned on.
+    expect((await open(host)).headers.get("etag")).toBeNull();
+    expect((await open(host, REVIEW_PATH)).status).toBe(200);
+    const closed = await link();
+    expect(await (await open(closed)).text()).not.toContain("data-key");
+    expect((await open(closed, REVIEW_PATH)).status).toBe(404);
   });
 
   it("carry the badge and the report link on Free only", async () => {

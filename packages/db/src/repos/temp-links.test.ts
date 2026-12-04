@@ -35,6 +35,7 @@ const save = (i: number, host: string, build: string, expiresIn = 60_000, max = 
       host,
       nextBuildId: build,
       passwordHash: null,
+      reviewKey: null,
       badge: true,
       expiresAt: new Date(Date.now() + expiresIn),
     },
@@ -62,7 +63,14 @@ it("is invisible to other workspaces (T1)", async () => {
   expect(await b.tempLinks.get(projectId)).toBeNull();
   expect(await b.tempLinks.activate("b5")).toBeNull();
   expect(await b.tempLinks.remove(projectId)).toBeNull();
-  const taken = { projectId, host: "mine", nextBuildId: "evil", passwordHash: null, badge: false };
+  const taken = {
+    projectId,
+    host: "mine",
+    nextBuildId: "evil",
+    passwordHash: null,
+    reviewKey: null,
+    badge: false,
+  };
   expect(await b.tempLinks.save({ ...taken, expiresAt: new Date(Date.now() + 9e6) }, 9)).toBe(
     LIMIT_REACHED,
   );

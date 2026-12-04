@@ -244,6 +244,8 @@ export const comments = sqliteTable(
     authorId: text("author_id").references(() => users.id, { onDelete: "set null" }),
     /** Shown when the author account is gone (and for temp-link guests in P9-3). */
     authorName: text("author_name").notNull(),
+    /** A visitor of a temporary link (P9-3); null for members. */
+    guestEmail: text("guest_email"),
     body: text("body").notNull(),
     mentions: text("mentions", { mode: "json" }).notNull().$type<string[]>(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
@@ -301,6 +303,10 @@ export const tempLinks = sqliteTable(
     /** The newest build; it replaces `buildId` when it succeeds. */
     nextBuildId: text("next_build_id"),
     passwordHash: text("password_hash"),
+    /** Lets visitors comment and approve (P9-3). It is in the page, so it only keeps others out. */
+    reviewKey: text("review_key"),
+    approvedBy: text("approved_by"),
+    approvedAt: integer("approved_at", { mode: "timestamp_ms" }),
     badge: integer("badge", { mode: "boolean" }).notNull(),
     expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
