@@ -103,8 +103,10 @@ describe("temporary links (T6)", () => {
 
   it("slow down password guessing", async () => {
     const host = await link({ passwordHash: await hashSitePassword("x") });
+    // The limit is 10 a minute, and the minute can turn over once while this runs.
     const codes: number[] = [];
-    for (let i = 0; i < 12; i++) codes.push((await open(host, "/", form("no"))).status);
+    while (codes.length < 21 && !codes.includes(429))
+      codes.push((await open(host, "/", form("no"))).status);
     expect(codes.slice(0, 10)).toEqual(Array(10).fill(401));
     expect(codes.at(-1)).toBe(429);
   }, 30_000);

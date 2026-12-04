@@ -126,7 +126,7 @@ export async function publishTempLink(
   );
   if ("busy" in build)
     throw new ApiFailure(
-      "LIMIT_REACHED",
+      "RATE_LIMITED",
       "Other sites in this workspace are still building. Try again in a minute.",
       429,
     );
