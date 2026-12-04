@@ -135,7 +135,7 @@ function exportHost(projectId: string): ExportHost {
         } | null;
         return { ok: false, message: body?.error?.message ?? "The export failed. Try again." };
       }
-      return { ok: true, url: ((await res.json()) as { url: string }).url };
+      return { ok: true, image: await res.blob() };
     },
   };
 }
