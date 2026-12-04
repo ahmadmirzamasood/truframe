@@ -96,7 +96,7 @@
 - [ ] **P9-5** Vercel integration: OAuth, project create/link to repo, direct deploy fallback, status/log stream, Free = 1 project + badge. *Done when* nightly e2e reaches a live URL both ways.
 - [ ] **P9-6** Token encryption (envelope, rotation) for all integrations; log redaction. *Done when* T7 green.
 - [ ] **P9-7** Image export PNG/JPEG/WebP via Browser Rendering at 1×–4× per plan. *Done when* exports match preview.
-- [ ] **P9-8** ZIP code export (Pro). *Done when* ZIP builds with `npm i && npm run build`.
+- [x] **P9-8** ZIP code export (Pro). *Done when* ZIP builds with `npm i && npm run build`. Download ZIP in Code View; `workers/agent/src/export-code.ts`. Evidence: `export-code.integration.test.ts` (Next.js and Astro projects with an image, unzipped and built in CI; plan checked in the agent worker), e2e `editor-code-read-only.spec.ts` (Free is refused).
 
 ## P10 Billing, hardening, beta
 - [ ] **P10-1** Polar products, checkout, portal, webhooks (verified, idempotent), plan sync, 14-day trial, downgrade read-only rules. *Done when* sandbox e2e + T10.
