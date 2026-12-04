@@ -251,3 +251,35 @@ export const comments = sqliteTable(
   },
   (t) => [index("comments_thread_idx").on(t.threadId, t.createdAt)],
 );
+
+export const BUILD_STATUSES = ["queued", "building", "ready", "failed"] as const;
+export type BuildStatus = (typeof BUILD_STATUSES)[number];
+
+/**
+ * Static builds of a project (ARCHITECTURE §10, P9-1). The site is stored in R2 under
+ * `ws/<workspaceId>/builds/<id>/site/`. Temporary links serve a build.
+ */
+export const builds = sqliteTable(
+  "builds",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    /** The version built (no foreign key: retention may remove the revision later). */
+    revisionId: text("revision_id").notNull(),
+    status: text("status", { enum: BUILD_STATUSES }).notNull(),
+    /** Why it failed (`BuildError` in `@zerocanvas/protocol`). */
+    error: text("error"),
+    files: integer("files"),
+    bytes: integer("bytes"),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("builds_project_idx").on(t.workspaceId, t.projectId, t.createdAt)],
+);

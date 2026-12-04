@@ -14,6 +14,7 @@ const CONFIGS = [
   "workers/agent",
   "workers/mcp",
   "workers/jobs",
+  "workers/builder",
   "workers/sites",
 ];
 const ENVS = ["staging", "production"] as const;
