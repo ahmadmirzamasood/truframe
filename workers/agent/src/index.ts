@@ -1,6 +1,8 @@
-import { roomTokenFromProtocols, verifyRoomToken } from "@zerocanvas/protocol";
+import { redactLogs, roomTokenFromProtocols, verifyRoomToken } from "@zerocanvas/protocol";
 import { type AgentSecrets, AgentSession, CLAIMS_HEADER } from "./session.ts";
 import { AgentTools } from "./tools-entry.ts";
+
+redactLogs();
 
 const workerName = "zerocanvas-agent" as const;
 
