@@ -93,7 +93,7 @@
 - [ ] **P9-2** `workers/sites`: temp links with slug, password, expiry, noindex, badge (Free), takedown flag. *Done when* T6 green.
 - [ ] **P9-3** Client review on temp links: comment widget (name + email), Approve button, owner email. *Done when* e2e passes.
 - [ ] **P9-4** GitHub App: install flow, repo create/select, commit via Git Data API, conflict stop if branch moved. *Done when* e2e on a test repo.
-- [ ] **P9-5** Vercel integration: OAuth, project create/link to repo, direct deploy fallback, status/log stream, Free = 1 project + badge. *Done when* nightly e2e reaches a live URL both ways.
+- [~] zc/P9-5-vercel **P9-5** Vercel integration: OAuth, project create/link to repo, direct deploy fallback, status/log stream, Free = 1 project + badge. *Done when* nightly e2e reaches a live URL both ways. The adapter (`packages/integrations/src/vercel`) and its tests are done. Still to do: the connect routes, the Publish dialog, the publish job and the Free limit and badge (after P9-1 and P9-6 merge), then the nightly e2e (needs the owner's Vercel integration: `docs/runbooks/vercel-setup.md`).
 - [ ] **P9-6** Token encryption (envelope, rotation) for all integrations; log redaction. *Done when* T7 green.
 - [ ] **P9-7** Image export PNG/JPEG/WebP via Browser Rendering at 1×–4× per plan. *Done when* exports match preview.
 - [ ] **P9-8** ZIP code export (Pro). *Done when* ZIP builds with `npm i && npm run build`.

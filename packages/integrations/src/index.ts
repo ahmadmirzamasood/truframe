@@ -4,3 +4,4 @@ export * from "./fonts/index.ts";
 export * from "./icons/index.ts";
 export * from "./photos/index.ts";
 export * from "./secrets/index.ts";
+export * from "./vercel/index.ts";
