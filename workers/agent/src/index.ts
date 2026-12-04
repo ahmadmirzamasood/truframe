@@ -32,6 +32,8 @@ export default {
     }
     if (url.pathname === "/exports/image" && request.method === "POST")
       return (await import("./export.ts")).exportImage(request, env);
+    if (url.pathname === "/exports/code" && request.method === "POST")
+      return (await import("./export-code.ts")).exportCode(request, env);
     const match = /^\/sessions\/([A-Za-z0-9-]{1,64})$/.exec(url.pathname);
     if (!match) return new Response("Not found", { status: 404 });
     if (request.method !== "GET" || request.headers.get("Upgrade") !== "websocket")

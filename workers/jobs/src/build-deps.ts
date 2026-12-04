@@ -1,0 +1,26 @@
+/**
+ * The compiler and Loro for the build job. Imported lazily, so unit tests (Node) never load the
+ * `.wasm` module and the scheduled job doesn't pay for it.
+ */
+import { compile, loadWorkerCompiler } from "@zerocanvas/compiler-wasm/worker";
+import { loroToDocument } from "@zerocanvas/crdt";
+import { createDb, forWorkspace } from "@zerocanvas/db";
+import { LoroDoc } from "loro-crdt";
+import type { BuildDeps } from "./build.ts";
+
+export function buildDeps(env: Env, workspaceId: string): BuildDeps {
+  loadWorkerCompiler();
+  return {
+    repos: forWorkspace(createDb(env.DB), workspaceId),
+    files: env.FILES,
+    sandbox: (buildId) =>
+      env.BUILD_SANDBOX.getByName(buildId) as unknown as ReturnType<BuildDeps["sandbox"]>,
+    openSnapshot(bytes) {
+      const doc = new LoroDoc();
+      doc.import(bytes);
+      return loroToDocument(doc);
+    },
+    compile,
+    sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),
+  };
+}

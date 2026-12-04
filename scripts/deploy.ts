@@ -11,7 +11,7 @@ if (env !== "staging" && env !== "production") {
   process.exit(1);
 }
 
-const ORDER = ["realtime", "agent", "jobs", "mcp", "sites"];
+const ORDER = ["realtime", "agent", "builder", "jobs", "mcp", "sites"];
 const run = (args: string[]) =>
   execFileSync("pnpm", args, { stdio: "inherit", shell: process.platform === "win32" });
 
