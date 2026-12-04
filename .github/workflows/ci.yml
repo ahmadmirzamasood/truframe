@@ -238,8 +238,9 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
       # P7-3: the agent's screenshot tool (local Browser Rendering in the agent worker) matches
-      # the canvas frame. Miniflare downloads its own Chrome on first use.
-      - run: pnpm exec vitest run workers/agent/src/screenshot.browser.test.ts
+      # the canvas frame, and exported images match it too (P9-7). Miniflare downloads its own
+      # Chrome on first use.
+      - run: pnpm exec vitest run workers/agent/src/screenshot.browser.test.ts workers/agent/src/export.integration.test.ts
         env:
           ZEROCANVAS_BROWSER_TESTS: "1"
       # P9-8: exported ZIPs build with `npm i && npm run build`.

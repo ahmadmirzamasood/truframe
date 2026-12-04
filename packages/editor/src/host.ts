@@ -49,6 +49,10 @@ export type ImageExportRequest = {
   breakpoint: "desktop" | "tablet" | "mobile";
   format: "png" | "jpeg" | "webp";
   scale: number;
+  /** JPEG and WebP only. */
+  quality?: number;
+  /** One layer instead of the whole page. */
+  nodeId?: string;
 };
 
 /** Image export (P5-9); the plan's largest scale is enforced server-side. */
@@ -57,7 +61,7 @@ export type ExportHost = {
   maxScale: () => Promise<number | null>;
   image: (
     input: ImageExportRequest,
-  ) => Promise<{ ok: true; url: string } | { ok: false; message: string }>;
+  ) => Promise<{ ok: true; image: Blob } | { ok: false; message: string }>;
 };
 
 type Result<T> = ({ ok: true } & T) | { ok: false; message: string };
