@@ -53,6 +53,7 @@ Run from a Linux or macOS shell, or from CI. OpenNext's build does not work on W
    ```
 5. Smoke test: `curl https://zerocanvas-web-staging.<account-subdomain>.workers.dev/api/health` must return `{"ok":true,...}`.
 6. Preview (P5-7) needs both origins, and they must be on different hosts (cookies are scoped by host, not port; production uses a separate registrable domain, `usercontent.zerocanvas.site`). Set `ZEROCANVAS_APP_ORIGIN` (the app's exact origin, https) in the sites worker's env `vars`, and `ZEROCANVAS_USERCONTENT_URL` (the sites worker's exact origin, https) on the web worker. Until both are set, the Preview button is disabled ("Preview isn't configured on this server") and `/preview` answers 503.
+   Temporary links (P9-2) are subdomains of the same domain. Set `ZEROCANVAS_SITES_DOMAIN` (e.g. `zerocanvas.site`) in the sites worker's env `vars` and `ZEROCANVAS_SITES_URL` (`https://*.zerocanvas.site`) in the web app's, then add a proxied wildcard DNS record and the route `*.zerocanvas.site/*` to the sites worker. Before launch, ask for the domain to be added to the [Public Suffix List](https://publicsuffix.org/submit/), so that one customer's site can't set cookies for another's.
 
 7. Builds (P9-1) run in Cloudflare Containers, which need the Workers Paid plan and Docker on the machine that deploys (`wrangler deploy` builds and pushes the image; GitHub's Ubuntu runners have Docker). Usage is billed per second while a build runs.
 

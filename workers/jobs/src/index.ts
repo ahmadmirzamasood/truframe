@@ -1,6 +1,8 @@
 /** Queue consumer (builds now; publish and exports in P9) and scheduled jobs. */
 import { createDb, forWorkspace } from "@zerocanvas/db";
 import { redactLogs } from "@zerocanvas/protocol";
+// Loro compiles its WASM when it loads, which Workers only allow at startup; build.ts loads later.
+import "loro-crdt";
 import { compactHistory } from "./history.ts";
 import { goLive } from "./live.ts";
 import { handleMessage, type Jobs } from "./queue.ts";
