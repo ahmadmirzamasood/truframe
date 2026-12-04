@@ -242,6 +242,10 @@ jobs:
       - run: pnpm exec vitest run workers/agent/src/screenshot.browser.test.ts
         env:
           ZEROCANVAS_BROWSER_TESTS: "1"
+      # P9-8: exported ZIPs build with `npm i && npm run build`.
+      - run: pnpm exec vitest run workers/agent/src/export-code.integration.test.ts
+        env:
+          ZEROCANVAS_BUILD_TESTS: "1"
       # Phase 4 exit: the landing page e2e/exit-landing.spec.ts built in the UI, compiled and
       # built as a Next.js site, must match the editor's canvas screenshots (≤ 1% of pixels).
       - run: node scripts/parity.ts --doc test-results/exit-landing/doc.json --canvas test-results/exit-landing --dir "$RUNNER_TEMP/exit-site" --report parity-exit
