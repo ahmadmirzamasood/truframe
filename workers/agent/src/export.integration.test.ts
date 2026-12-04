@@ -46,7 +46,7 @@ beforeAll(async () => {
   };
   doc = await room.agentDocument(claims);
 }, 120_000);
-afterAll(() => server.close());
+afterAll(() => server.close(), 120_000);
 
 async function image(input: object, over: Partial<RoomClaims> = {}) {
   const { token } = await signRoomToken({ ...claims, ...over }, secrets.ROOM_TOKEN_SECRET);
