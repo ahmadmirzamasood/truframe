@@ -66,6 +66,7 @@
 
 ## Conventions learned
 - 2026-11-24: Docs live in `docs/`: `product/` (PRD, BILLING, INTEGRATIONS), `engineering/` (ARCHITECTURE, SECURITY), `project/` (PLAN, TASKS, MEMORY), `prompts/`, `runbooks/`. Only `README.md`, `AGENTS.md`, `CLAUDE.md` and `LICENSE` stay at the root, because tools read them there. Reference docs by repo-root path. Index: `docs/README.md`.
+- 2026-12-05: Secrets and logs (P9-6). Store every third-party token with `sealSecret` (`@zerocanvas/integrations`); `INTEGRATIONS_KEY` can list versions (`2:<new> 1:<old>`) and the jobs worker re-seals daily, so it needs the key too. Every worker that holds credentials calls `redactLogs()` when it loads; add new token formats to `packages/protocol/src/redact.ts`.
 - 2026-11-24: `.gitattributes` forces LF everywhere (Windows dev machines have `core.autocrlf=true`; goldens must be byte-identical).
 - 2026-11-24: pnpm 11 enforces `minimumReleaseAge` (~1 day). Pin versions at least a day old instead of adding `minimumReleaseAgeExclude` entries. Install scripts are allowed only via `allowBuilds` in `pnpm-workspace.yaml` (esbuild, workerd).
 - 2026-12-05: ZIP export (P9-8) streams the compiled project straight to the browser; nothing is queued or stored. The web API checks `codeExport`, then the agent worker checks it again from the signed room token. Every workspace is on Free until P10, so test Pro paths with `plan: "pro"` claims. In tests that call workerd, use async `exec` for long commands: `execSync` blocks the event loop and drops the connection.

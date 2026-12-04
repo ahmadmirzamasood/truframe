@@ -15,6 +15,7 @@
     "@zerocanvas/compiler-wasm": "workspace:*",
     "@zerocanvas/crdt": "workspace:*",
     "@zerocanvas/db": "workspace:*",
+    "@zerocanvas/integrations": "workspace:*",
     "@zerocanvas/model": "workspace:*",
     "@zerocanvas/protocol": "workspace:*",
     "loro-crdt": "1.18.0"

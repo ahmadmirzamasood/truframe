@@ -22,12 +22,15 @@ import { createDb, workspacesRepo } from "@zerocanvas/db";
 import {
   type McpGrantProps,
   type McpScope,
+  redactLogs,
   signMcpConsentRequest,
   verifyMcpConsentGrant,
 } from "@zerocanvas/protocol";
 import { type AgentToolsRpc, createZeroCanvasServer } from "./server.ts";
 
 type McpEnv = Env & { ROOM_TOKEN_SECRET: string; OAUTH_PROVIDER: OAuthHelpers };
+
+redactLogs();
 
 const SCOPES = ["read", "write", "offline_access"];
 
