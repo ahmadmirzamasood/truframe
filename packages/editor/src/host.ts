@@ -11,6 +11,8 @@ import type {
   CommentView,
   HistoryLimits,
   RevisionView,
+  TempLinkInput,
+  TempLinkStatus,
 } from "@zerocanvas/protocol";
 
 export type SyncSummary = {
@@ -119,6 +121,16 @@ export type EditorHost = {
   comments?: CommentsHost;
   /** Absent where History isn't available (tests, previews). */
   history?: HistoryHost;
+  /** Absent where publishing isn't available (tests, previews). */
+  publish?: PublishHost;
+};
+
+/** Publishing (P9-2): runs only from a click in the Publish dialog. */
+export type PublishHost = {
+  link: () => Promise<Result<TempLinkStatus>>;
+  /** Puts the current version on the project's temporary link. */
+  publishLink: (input: Omit<TempLinkInput, "revisionId">) => Promise<Result<TempLinkStatus>>;
+  removeLink: () => Promise<Result<object>>;
 };
 
 /** History (P8-2): revisions recorded by the project room, each with a stored snapshot. */

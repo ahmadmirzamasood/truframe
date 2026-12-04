@@ -41,7 +41,7 @@
 - [ ] Webhook signature verification + idempotency.
 - [ ] Rate limits on auth, uploads, agent, MCP, builds, exports.
 - [ ] Turnstile on signup; email verification gating.
-- [ ] Temp link takedown switch and abuse reporting.
+- [x] Temp link takedown switch and abuse reporting. (P9-2: `docs/runbooks/takedown.md`; T6 green. Builds with a password or card field are refused; scanning for other phishing patterns is still to do.)
 - [ ] Audit log for publish, integration connect/disconnect, MCP grants, billing changes, deletions.
 - [ ] Backups: D1 Time Travel enabled; R2 snapshots versioned; restore runbook tested.
 

@@ -283,3 +283,27 @@ export const builds = sqliteTable(
   },
   (t) => [index("builds_project_idx").on(t.workspaceId, t.projectId, t.createdAt)],
 );
+
+/** A project's temporary link (P9-2): one per project, so updating it keeps its address. */
+export const tempLinks = sqliteTable(
+  "temp_links",
+  {
+    projectId: text("project_id")
+      .primaryKey()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    /** The subdomain. */
+    host: text("host").notNull().unique(),
+    /** What visitors see; null until the first build is ready. */
+    buildId: text("build_id"),
+    /** The newest build; it replaces `buildId` when it succeeds. */
+    nextBuildId: text("next_build_id"),
+    passwordHash: text("password_hash"),
+    badge: integer("badge", { mode: "boolean" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("temp_links_workspace_idx").on(t.workspaceId, t.expiresAt)],
+);

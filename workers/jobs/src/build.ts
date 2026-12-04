@@ -42,6 +42,15 @@ class BuildFailed extends Error {
 }
 
 /**
+ * The plain phishing case (SECURITY "Temp links hosting"): a page on our domain that collects
+ * passwords or card numbers. Disguised ones are what reports and takedowns are for.
+ */
+export const asksForCredentials = (html: string): boolean =>
+  /<input\b[^>]*\s(?:type\s*=\s*["']?password|autocomplete\s*=\s*["']?(?:cc-|current-password))/i.test(
+    html,
+  );
+
+/**
  * Runs one queued build. Returns null when there is nothing to do (already built, or taken by
  * another delivery of the same message). Throws when our side failed: the build is back in the
  * queue and the message should be retried.
@@ -103,8 +112,12 @@ async function buildSite(deps: BuildDeps, build: Build) {
   for await (const file of readTar(result.site)) {
     // Paths come out of the sandbox, so they are not trusted.
     if (!/^[^/\\][^\\]*$/.test(file.path) || file.path.split("/").includes("..")) continue;
-    const body = deps.sized ? deps.sized(file.body, file.size) : file.body;
-    await files.put(`${prefix}/site/${file.path}`, body);
+    const key = `${prefix}/site/${file.path}`;
+    if (file.path.endsWith(".html")) {
+      const text = await new Response(file.body).text();
+      if (asksForCredentials(text)) throw new BuildFailed("ASKS_FOR_PASSWORD");
+      await files.put(key, text);
+    } else await files.put(key, deps.sized ? deps.sized(file.body, file.size) : file.body);
     count++;
     bytes += file.size;
   }

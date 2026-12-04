@@ -13,6 +13,8 @@ export const BUILD_ERRORS = {
   ASSET_MISSING: "An image used on the site is missing. Replace it, then try again.",
   BUILD_FAILED: "The site didn't build. Try again, and tell us if it keeps happening.",
   TIMEOUT: "The site took longer than 5 minutes to build, so we stopped it.",
+  ASKS_FOR_PASSWORD:
+    "Temporary links can't host pages that ask for a password or card number. Remove that form, then try again.",
   OUTPUT_TOO_LARGE: "The built site is too large to host. Use smaller images, then try again.",
   UNAVAILABLE: "Builds aren't working right now. Try again in a few minutes.",
 } as const;

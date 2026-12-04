@@ -8,6 +8,7 @@ import { integrationsRepo } from "./integrations.ts";
 import { projectsRepo } from "./projects.ts";
 import { revisionsRepo } from "./revisions.ts";
 import { skillsRepo } from "./skills.ts";
+import { tempLinksRepo } from "./temp-links.ts";
 import { usageRepo } from "./usage.ts";
 import { workspacesRepo } from "./workspaces.ts";
 
@@ -36,6 +37,7 @@ export {
 } from "./projects.ts";
 export { NAMED_LIMIT_REACHED, type NewRevision, type Revision } from "./revisions.ts";
 export { SKILL_LIMIT_REACHED, type SkillRow } from "./skills.ts";
+export type { TempLink } from "./temp-links.ts";
 export type { Membership, Workspace } from "./workspaces.ts";
 
 /**
@@ -55,6 +57,7 @@ export function forWorkspace(db: Db, workspaceId: string) {
     skills: skillsRepo(db, workspaceId),
     comments: commentsRepo(db, workspaceId),
     builds: buildsRepo(db, workspaceId),
+    tempLinks: tempLinksRepo(db, workspaceId),
   };
 }
 

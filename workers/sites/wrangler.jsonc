@@ -20,8 +20,18 @@
   // production set it when their app hostnames exist (docs/runbooks/cloudflare-setup.md).
   "vars": {
     "ZEROCANVAS_ENV": "local",
-    "ZEROCANVAS_APP_ORIGIN": "http://localhost:3000"
+    "ZEROCANVAS_APP_ORIGIN": "http://localhost:3000",
+    // Temporary links are subdomains of this. Staging and production set it with their domain.
+    "ZEROCANVAS_SITES_DOMAIN": "localhost"
   },
+  // Password tries per link and visitor.
+  "ratelimits": [
+    {
+      "name": "PASSWORD_LIMIT",
+      "namespace_id": "9101",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
   "kv_namespaces": [
     {
       "binding": "CONFIG"
@@ -39,6 +49,14 @@
       "vars": {
         "ZEROCANVAS_ENV": "staging"
       },
+      // Password tries per link and visitor.
+      "ratelimits": [
+        {
+          "name": "PASSWORD_LIMIT",
+          "namespace_id": "9102",
+          "simple": { "limit": 10, "period": 60 }
+        }
+      ],
       "kv_namespaces": [
         {
           "binding": "CONFIG"
@@ -56,6 +74,14 @@
       "vars": {
         "ZEROCANVAS_ENV": "production"
       },
+      // Password tries per link and visitor.
+      "ratelimits": [
+        {
+          "name": "PASSWORD_LIMIT",
+          "namespace_id": "9103",
+          "simple": { "limit": 10, "period": 60 }
+        }
+      ],
       "kv_namespaces": [
         {
           "binding": "CONFIG"

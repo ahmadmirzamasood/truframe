@@ -1,7 +1,10 @@
 /** Queue consumer (builds now; publish and exports in P9) and scheduled jobs. */
 import { createDb, forWorkspace } from "@zerocanvas/db";
 import { redactLogs } from "@zerocanvas/protocol";
+// Loro compiles its WASM when it loads, which Workers only allow at startup; build.ts loads later.
+import "loro-crdt";
 import { compactHistory } from "./history.ts";
+import { goLive } from "./live.ts";
 import { handleMessage, type Jobs } from "./queue.ts";
 import { resealIntegrations } from "./reseal.ts";
 
@@ -15,7 +18,9 @@ const jobs = (env: Env): Jobs => ({
       import("./build.ts"),
       import("./build-deps.ts"),
     ]);
-    await runBuild(buildDeps(env, job.workspaceId), job.buildId);
+    const deps = buildDeps(env, job.workspaceId);
+    await runBuild(deps, job.buildId);
+    await goLive(deps.repos, env.CONFIG, job.buildId);
   },
   async giveUp(job) {
     const { builds } = forWorkspace(createDb(env.DB), job.workspaceId);
@@ -24,7 +29,16 @@ const jobs = (env: Env): Jobs => ({
 });
 
 export default {
-  async fetch(): Promise<Response> {
+  async fetch(request, env): Promise<Response> {
+    // Local only: queues don't cross `wrangler dev` processes, so the web app posts jobs here.
+    if (
+      env.ZEROCANVAS_ENV === "local" &&
+      request.method === "POST" &&
+      new URL(request.url).pathname === "/dev/jobs"
+    ) {
+      await env.JOBS.send(await request.json());
+      return Response.json({ ok: true });
+    }
     return Response.json({ worker: workerName, ok: true });
   },
   async queue(batch, env): Promise<void> {
