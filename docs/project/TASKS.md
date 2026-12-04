@@ -95,7 +95,7 @@
 - [ ] **P9-4** GitHub App: install flow, repo create/select, commit via Git Data API, conflict stop if branch moved. *Done when* e2e on a test repo.
 - [ ] **P9-5** Vercel integration: OAuth, project create/link to repo, direct deploy fallback, status/log stream, Free = 1 project + badge. *Done when* nightly e2e reaches a live URL both ways.
 - [ ] **P9-6** Token encryption (envelope, rotation) for all integrations; log redaction. *Done when* T7 green.
-- [ ] **P9-7** Image export PNG/JPEG/WebP via Browser Rendering at 1×–4× per plan. *Done when* exports match preview.
+- [x] **P9-7** Image export PNG/JPEG/WebP via Browser Rendering at 1×–4× per plan. *Done when* exports match preview. Page or one layer, with quality for JPEG and WebP; `workers/agent/src/export.ts`. Evidence: `export.integration.test.ts` (under 1% of pixels differ at each breakpoint, every format and scale, plan limit; browser part runs in CI), e2e `editor-page-extras.spec.ts`.
 - [ ] **P9-8** ZIP code export (Pro). *Done when* ZIP builds with `npm i && npm run build`.
 
 ## P10 Billing, hardening, beta

@@ -30,6 +30,8 @@ export default {
       const png = await browserShooter(env.BROWSER)(html, { width, nodeId });
       return new Response(png, { headers: { "content-type": "image/png" } });
     }
+    if (url.pathname === "/exports/image" && request.method === "POST")
+      return (await import("./export.ts")).exportImage(request, env);
     const match = /^\/sessions\/([A-Za-z0-9-]{1,64})$/.exec(url.pathname);
     if (!match) return new Response("Not found", { status: 404 });
     if (request.method !== "GET" || request.headers.get("Upgrade") !== "websocket")
