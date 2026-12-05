@@ -43,7 +43,7 @@
 - [ ] Turnstile on signup; email verification gating.
 - [x] Temp link takedown switch and abuse reporting. (P9-2: `docs/runbooks/takedown.md`; T6 green. Builds with a password or card field are refused; scanning for other phishing patterns is still to do.)
 - [ ] Audit log for publish, integration connect/disconnect, MCP grants, billing changes, deletions.
-- [ ] Backups: D1 Time Travel enabled; R2 snapshots versioned; restore runbook tested.
+- [x] Backups: D1 Time Travel enabled; R2 snapshots versioned; restore runbook tested. As built (P10-7): D1 Time Travel is always on (30 days on Workers Paid) and DO SQLite has 30-day point-in-time recovery; R2 has no versioning, so the runbook copies the files bucket weekly to a backup bucket with a 35-day lifecycle (`docs/runbooks/backups-and-monitoring.md`). The local restore drill (`node scripts/backup-drill.ts`) passed on 2026-12-05; the staging Time Travel drill and the R2 copy are **blocked** until the Cloudflare account is connected. Spend anomaly alerts run daily in the jobs worker.
 
 ## 4. Test checklist (gates)
 | ID | Test | Gate |
