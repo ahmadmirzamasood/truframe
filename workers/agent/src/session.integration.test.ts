@@ -68,6 +68,7 @@ const claims = (over: Partial<RoomClaims> = {}): Omit<RoomClaims, "v" | "iat" | 
   plan: "free",
   framework: "nextjs",
   templateId: "landing",
+  ev: true,
   ...over,
 });
 
@@ -226,5 +227,16 @@ describe("AgentSession", () => {
     agent.send({ t: "turn", text: "Add a hero section" });
     expect(await agent.next((m) => m.t === "error")).toMatchObject({ code: "FORBIDDEN" });
     agent.ws.close();
+  });
+
+  it("needs a verified email address to run turns", async () => {
+    for (const ev of [false, undefined]) {
+      const agent = await Agent.connect({ ev });
+      agent.send({ t: "turn", text: "Add a hero section" });
+      expect(await agent.next((m) => m.t === "error")).toMatchObject({
+        code: "EMAIL_NOT_VERIFIED",
+      });
+      agent.ws.close();
+    }
   });
 });
