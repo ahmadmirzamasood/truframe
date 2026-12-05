@@ -40,7 +40,10 @@ export function agentRunsRepo(db: Db, workspaceId: string) {
         .select({ n: sql<number>`count(*)` })
         .from(agentRuns)
         .where(
-          and(eq(agentRuns.workspaceId, workspaceId), sql`${agentRuns.expiresAt} > ${now.getTime()}`),
+          and(
+            eq(agentRuns.workspaceId, workspaceId),
+            sql`${agentRuns.expiresAt} > ${now.getTime()}`,
+          ),
         );
       return Number(row?.n ?? 0);
     },

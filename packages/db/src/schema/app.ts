@@ -410,3 +410,22 @@ export const agentRuns = sqliteTable(
   },
   (t) => [index("agent_runs_workspace_idx").on(t.workspaceId, t.expiresAt)],
 );
+
+/**
+ * Top-up packs bought (BILLING §3, P10-2): extra agent credits or MCP calls for the usage
+ * period they were bought in. One row per paid order, so a redelivered webhook grants nothing.
+ */
+export const topups = sqliteTable(
+  "topups",
+  {
+    orderId: text("order_id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    metric: text("metric").notNull(),
+    amount: integer("amount").notNull(),
+    period: text("period").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("topups_workspace_period_idx").on(t.workspaceId, t.period)],
+);

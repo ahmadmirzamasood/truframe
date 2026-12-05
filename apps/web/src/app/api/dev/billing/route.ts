@@ -1,5 +1,5 @@
 import { signWebhook } from "@zerocanvas/billing";
-import { subscriptionPayload } from "@zerocanvas/billing/testing";
+import { orderPayload, subscriptionPayload } from "@zerocanvas/billing/testing";
 import { z } from "zod";
 import { json, notFound, readJson, withWorkspace } from "@/lib/server/api";
 import { billingConfig, MOCK_PRODUCTS } from "@/lib/server/billing";
@@ -9,13 +9,33 @@ export const dynamic = "force-dynamic";
 
 const body = z.strictObject({
   action: z.enum(["pay", "cancel", "revoke"]),
-  product: z.enum(["pro-monthly", "pro-yearly"]).default("pro-monthly"),
+  product: z
+    .enum(["pro-monthly", "pro-yearly", "topup-credits", "topup-mcp"])
+    .default("pro-monthly"),
 });
 
+async function deliver(appUrl: string, secret: string, payload: unknown, now: Date) {
+  const raw = JSON.stringify(payload);
+  const id = `mock_evt_${crypto.randomUUID()}`;
+  const ts = Math.floor(now.getTime() / 1000);
+  const res = await fetch(`${appUrl}/api/billing/webhooks/polar`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "webhook-id": id,
+      "webhook-timestamp": String(ts),
+      "webhook-signature": await signWebhook(secret, id, ts, raw),
+    },
+    body: raw,
+  });
+  return res.status;
+}
+
 /**
- * Local only, with ZEROCANVAS_BILLING_MOCK=1: plays Polar. It sends a signed subscription event
- * to the app's own webhook endpoint, which is the one path that changes a plan, so e2e goes
- * through the same verification and idempotency code as real payments.
+ * Local only, with ZEROCANVAS_BILLING_MOCK=1: plays Polar. It sends a signed subscription or
+ * paid-order event to the app's own webhook endpoint, which is the one path that changes a plan
+ * or grants a top-up, so e2e goes through the same verification and idempotency code as real
+ * payments.
  */
 export const POST = withWorkspace(async (ctx, request) => {
   const { env } = await getServerContext();
@@ -23,11 +43,21 @@ export const POST = withWorkspace(async (ctx, request) => {
   if (!config.mock || !config.webhookSecret) throw notFound();
   const { action, product } = body.parse(await readJson(request));
   const now = new Date();
+  if (product === "topup-credits" || product === "topup-mcp") {
+    if (action !== "pay") throw notFound();
+    const order = orderPayload({
+      type: "order.paid",
+      workspaceId: ctx.workspace.id,
+      orderId: `mock_ord_${crypto.randomUUID()}`,
+      productId: MOCK_PRODUCTS[product],
+      modifiedAt: now,
+    });
+    return json({ delivered: await deliver(config.appUrl, config.webhookSecret, order, now) });
+  }
   const current = await ctx.repos.billing.subscription();
   const start = current?.currentPeriodStart ?? now;
-  const end =
-    current?.currentPeriodEnd ??
-    new Date(now.getTime() + (product === "pro-yearly" ? 365 : 30) * 86_400_000);
+  const days = product === "pro-yearly" ? 365 : 30;
+  const end = current?.currentPeriodEnd ?? new Date(now.getTime() + days * 86_400_000);
   const payload = subscriptionPayload({
     type:
       action === "pay"
@@ -43,26 +73,10 @@ export const POST = withWorkspace(async (ctx, request) => {
       ],
     status: action === "revoke" ? "canceled" : "active",
     periodStart: action === "pay" ? now : start,
-    periodEnd:
-      action === "pay"
-        ? new Date(now.getTime() + (product === "pro-yearly" ? 365 : 30) * 86_400_000)
-        : end,
+    periodEnd: action === "pay" ? new Date(now.getTime() + days * 86_400_000) : end,
     cancelAtPeriodEnd: action === "cancel",
     endedAt: action === "revoke" ? now : null,
     modifiedAt: now,
   });
-  const raw = JSON.stringify(payload);
-  const id = `mock_evt_${crypto.randomUUID()}`;
-  const ts = Math.floor(now.getTime() / 1000);
-  const res = await fetch(`${config.appUrl}/api/billing/webhooks/polar`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "webhook-id": id,
-      "webhook-timestamp": String(ts),
-      "webhook-signature": await signWebhook(config.webhookSecret, id, ts, raw),
-    },
-    body: raw,
-  });
-  return json({ delivered: res.status });
+  return json({ delivered: await deliver(config.appUrl, config.webhookSecret, payload, now) });
 });

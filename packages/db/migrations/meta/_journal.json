@@ -85,6 +85,20 @@
       "when": 1796462899786,
       "tag": "0011_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796465507375,
+      "tag": "0012_topups",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796467459842,
+      "tag": "0013_agent_runs",
+      "breakpoints": true
     }
   ]
 }

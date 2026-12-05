@@ -4,6 +4,9 @@ import Link from "next/link";
 import { SignOutButton } from "@/components/auth/auth-forms";
 import { NewProjectDialog } from "@/components/dashboard/new-project-dialog";
 import { ProjectCard, TrashRow } from "@/components/dashboard/projects";
+import { UsageWarning } from "@/components/dashboard/usage-warning";
+import { billingConfig, usageStatus } from "@/lib/server/billing";
+import { getServerContext } from "@/lib/server/context";
 import { toDto } from "@/lib/server/projects";
 import { requireWorkspace } from "@/lib/server/session";
 
@@ -14,12 +17,17 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Dashboard · ZeroCanvas" };
 
 export default async function DashboardPage() {
-  const { user, workspace, repos } = await requireWorkspace();
+  const ctx = await requireWorkspace();
+  const { user, workspace, repos } = ctx;
+  const { env } = await getServerContext();
   const [projects, trash] = await Promise.all([repos.projects.list(), repos.projects.listTrash()]);
   const now = Date.now();
   const plan = planForWorkspace(workspace);
   const max = limitFor(plan, "projects");
-  const readOnly = await repos.projects.readOnlyIds(max);
+  const [readOnly, usage] = await Promise.all([
+    repos.projects.readOnlyIds(max),
+    usageStatus(ctx, billingConfig(env as unknown as Record<string, unknown>)),
+  ]);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-8 px-4 py-8">
       <header className="flex items-center justify-between gap-4">
@@ -30,6 +38,9 @@ export default async function DashboardPage() {
           </span>
         </div>
         <div className="flex items-center gap-3 text-sm">
+          <Link href="/settings/usage" className="text-muted-foreground hover:text-foreground">
+            Usage
+          </Link>
           <Link href="/settings/billing" className="text-muted-foreground hover:text-foreground">
             {plan === "free" ? "Upgrade" : "Billing"}
           </Link>
@@ -39,6 +50,8 @@ export default async function DashboardPage() {
           <SignOutButton />
         </div>
       </header>
+
+      <UsageWarning usage={usage} />
 
       <section aria-labelledby="projects-heading" className="grid gap-4">
         <div className="flex items-center justify-between gap-4">
