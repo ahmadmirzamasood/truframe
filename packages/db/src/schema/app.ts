@@ -17,6 +17,12 @@ export const workspaces = sqliteTable("workspaces", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  /**
+   * The plan, kept in step with `subscriptions` and `trials` by `billing.apply*` (P10-1).
+   * Pro lapses on its own at `plan_expires_at`, so a lost webhook can't leave Pro on forever.
+   */
+  planId: text("plan_id").notNull().default("free"),
+  planExpiresAt: integer("plan_expires_at", { mode: "timestamp_ms" }),
 });
 
 export const workspaceMembers = sqliteTable(
@@ -344,3 +350,46 @@ export const publishes = sqliteTable(
     index("publishes_run_idx").on(t.workspaceId, t.runId),
   ],
 );
+
+/** A workspace's subscription with the payments provider (P10-1). Webhooks write it. */
+export const subscriptions = sqliteTable("subscriptions", {
+  workspaceId: text("workspace_id")
+    .primaryKey()
+    .references(() => workspaces.id, { onDelete: "cascade" }),
+  provider: text("provider", { enum: ["polar"] }).notNull(),
+  subscriptionId: text("subscription_id").notNull(),
+  customerId: text("customer_id"),
+  /** Our product key (`pro-monthly`, `pro-yearly`), not the provider's id. */
+  productKey: text("product_key").notNull(),
+  status: text("status").notNull(),
+  currentPeriodStart: integer("current_period_start", { mode: "timestamp_ms" }),
+  currentPeriodEnd: integer("current_period_end", { mode: "timestamp_ms" }),
+  cancelAtPeriodEnd: integer("cancel_at_period_end", { mode: "boolean" }).notNull(),
+  endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+  /** The provider's `modified_at` of the newest event applied; older events are ignored. */
+  providerModifiedAt: integer("provider_modified_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+/**
+ * Pro trials, once per account (BILLING §4). Keyed by a hash of the normalized email, so a
+ * deleted and re-created account can't start another; no address is stored.
+ */
+export const trials = sqliteTable("trials", {
+  emailHash: text("email_hash").primaryKey(),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  workspaceId: text("workspace_id").references(() => workspaces.id, { onDelete: "set null" }),
+  startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+  endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+/** Webhook deliveries already handled, by provider event id (idempotency, SECURITY T10). */
+export const webhookEvents = sqliteTable("webhook_events", {
+  id: text("id").primaryKey(),
+  provider: text("provider").notNull(),
+  type: text("type").notNull(),
+  workspaceId: text("workspace_id"),
+  /** applied | ignored | stale */
+  outcome: text("outcome").notNull(),
+  receivedAt: integer("received_at", { mode: "timestamp_ms" }).notNull(),
+});

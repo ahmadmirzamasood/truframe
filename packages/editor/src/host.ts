@@ -104,6 +104,11 @@ export type EditorHost = {
   apply: (ops: Op[], options?: { label?: string }) => { message: string } | null;
   undo: () => void;
   redo: () => void;
+  /**
+   * Set when the plan makes this project read-only (a downgrade left more projects than the
+   * plan allows, BILLING §4). The room refuses changes anyway; this says why and where to go.
+   */
+  readOnly?: { message: string; actionHref: string; actionLabel: string } | null;
   /** Absent where uploads aren't available (tests, previews). */
   assets?: AssetHost;
   /** Absent where image export isn't available. */

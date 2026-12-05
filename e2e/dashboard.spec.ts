@@ -91,7 +91,7 @@ test("Free plan: a fourth project is refused with a clear message", async ({ pag
   await dialog.getByLabel("Name").fill("Four");
   await dialog.getByRole("button", { name: "Create project" }).click();
   await expect(dialog.getByRole("alert")).toHaveText(
-    "The Free plan includes 3 projects. Delete a project you no longer need, or upgrade to Pro when it's available.",
+    "The Free plan includes 3 projects. Delete a project you no longer need, or upgrade to Pro in Settings → Billing.",
   );
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

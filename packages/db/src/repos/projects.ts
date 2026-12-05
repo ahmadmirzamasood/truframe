@@ -54,6 +54,24 @@ export function projectsRepo(db: Db, workspaceId: string) {
         .orderBy(desc(projects.updatedAt));
     },
 
+    /**
+     * After a downgrade (BILLING §4), only the newest `max` active projects stay editable; the
+     * rest are read-only until the user deletes some or upgrades. Nothing is deleted.
+     */
+    async readOnlyIds(max: number): Promise<Set<string>> {
+      if (!Number.isFinite(max)) return new Set();
+      const rows = await db
+        .select({ id: projects.id })
+        .from(projects)
+        .where(and(eq(projects.workspaceId, workspaceId), isNull(projects.deletedAt)))
+        .orderBy(desc(projects.createdAt), desc(projects.id));
+      return new Set(rows.slice(max).map((r) => r.id));
+    },
+
+    async isEditable(id: string, max: number): Promise<boolean> {
+      return !(await this.readOnlyIds(max)).has(id);
+    },
+
     /** Soft-deleted projects that can still be restored. */
     async listTrash(now: Date = new Date()): Promise<Project[]> {
       return db

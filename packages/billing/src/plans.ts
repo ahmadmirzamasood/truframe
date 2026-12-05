@@ -155,8 +155,8 @@ export class LimitError extends Error {
     super(
       `The ${PLANS[plan].name} plan includes ${limit} ${limit === 1 ? one : many}. ` +
         (key === "projects"
-          ? "Delete a project you no longer need, or upgrade to Pro when it's available."
-          : "Upgrade to Pro when it's available."),
+          ? "Delete a project you no longer need, or upgrade to Pro in Settings → Billing."
+          : "Upgrade to Pro in Settings → Billing."),
     );
     this.plan = plan;
     this.key = key;
@@ -172,11 +172,19 @@ export function assertWithinLimit(plan: PlanId, key: LimitKey, current: number, 
 }
 
 /**
- * The plan a workspace is on. Subscriptions arrive in P10; until then every workspace is Free.
- * Kept as one function so P10 changes a single place.
+ * What a workspace row says about its plan. The webhook handler and trials keep these two
+ * columns up to date (`resolvePlan`); reading them needs no extra query.
  */
-export function planForWorkspace(_workspace: { id: string }): PlanId {
-  return "free";
+export type PlanState = { planId: string; planExpiresAt: Date | null };
+
+/**
+ * The plan a workspace is on now. Pro only while `planExpiresAt` is in the future (or unset),
+ * so a missed cancellation webhook still lapses at the end of the paid period plus grace.
+ */
+export function planForWorkspace(workspace: PlanState, now: Date = new Date()): PlanId {
+  if (workspace.planId !== "pro") return "free";
+  if (workspace.planExpiresAt && workspace.planExpiresAt.getTime() <= now.getTime()) return "free";
+  return "pro";
 }
 
 /** Monthly usage period key, e.g. `2026-11` (UTC). P10 switches to billing anniversaries. */

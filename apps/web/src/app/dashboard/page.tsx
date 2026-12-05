@@ -1,5 +1,6 @@
 import { limitFor, PLANS, planForWorkspace } from "@zerocanvas/billing";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SignOutButton } from "@/components/auth/auth-forms";
 import { NewProjectDialog } from "@/components/dashboard/new-project-dialog";
 import { ProjectCard, TrashRow } from "@/components/dashboard/projects";
@@ -18,6 +19,7 @@ export default async function DashboardPage() {
   const now = Date.now();
   const plan = planForWorkspace(workspace);
   const max = limitFor(plan, "projects");
+  const readOnly = await repos.projects.readOnlyIds(max);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-8 px-4 py-8">
       <header className="flex items-center justify-between gap-4">
@@ -28,6 +30,9 @@ export default async function DashboardPage() {
           </span>
         </div>
         <div className="flex items-center gap-3 text-sm">
+          <Link href="/settings/billing" className="text-muted-foreground hover:text-foreground">
+            {plan === "free" ? "Upgrade" : "Billing"}
+          </Link>
           <span data-testid="signed-in-email" className="truncate">
             {user.email}
           </span>
@@ -42,9 +47,11 @@ export default async function DashboardPage() {
               Projects
             </h1>
             <p className="text-xs text-muted-foreground" data-testid="project-usage">
-              {Number.isFinite(max)
-                ? `${projects.length} of ${max} projects · ${PLANS[plan].name} plan`
-                : `${projects.length} projects · ${PLANS[plan].name} plan`}
+              {Number.isFinite(max) && projects.length > max
+                ? `${projects.length} projects · the ${PLANS[plan].name} plan edits the newest ${max}`
+                : Number.isFinite(max)
+                  ? `${projects.length} of ${max} projects · ${PLANS[plan].name} plan`
+                  : `${projects.length} projects · ${PLANS[plan].name} plan`}
             </p>
           </div>
           <NewProjectDialog />
@@ -56,7 +63,7 @@ export default async function DashboardPage() {
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Projects">
             {projects.map((p) => (
-              <ProjectCard key={p.id} project={toDto(p)} />
+              <ProjectCard key={p.id} project={{ ...toDto(p), readOnly: readOnly.has(p.id) }} />
             ))}
           </ul>
         )}

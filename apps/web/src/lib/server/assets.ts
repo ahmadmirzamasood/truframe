@@ -11,8 +11,9 @@ import "server-only";
  *    sniffed type, `nosniff` and a sandbox CSP, so even an SVG can't run script if opened.
  */
 import type { WorkspaceContext } from "@zerocanvas/auth";
+import type { PlanState } from "@zerocanvas/billing";
 import { limitFor, planForWorkspace } from "@zerocanvas/billing";
-import { type AssetRow, forWorkspace } from "@zerocanvas/db";
+import { type AssetRow, forWorkspace, workspacesRepo } from "@zerocanvas/db";
 import {
   cloudflareImages,
   type ImagesBinding,
@@ -36,7 +37,7 @@ import { parseProjectId } from "./projects";
 
 const MB = 1024 * 1024;
 
-function limits(ctx: { workspace: { id: string } }) {
+function limits(ctx: { workspace: PlanState }) {
   const plan = planForWorkspace(ctx.workspace);
   return {
     plan,
@@ -194,7 +195,11 @@ export async function storeFile(
       httpMetadata: { contentType: sniffed.mime },
       sha256: sha,
     });
-  const l = limits({ workspace: { id: c.ws } });
+  // Uploads carry a token, not a session: read the plan from the workspace row now, so a
+  // downgrade since the token was issued applies.
+  const workspace = await workspacesRepo(server.db).get(c.ws);
+  if (!workspace) throw notFound();
+  const l = limits({ workspace });
   const id = newId();
   const name = [...fileName]
     .filter((ch) => ch.charCodeAt(0) >= 32)
