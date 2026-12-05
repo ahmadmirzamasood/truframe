@@ -39,17 +39,21 @@ test("upgrade, cancel and downgrade: only signed webhooks change the plan", asyn
   expect(forged.status()).toBe(403);
 
   // Checkout (hosted by the provider); coming back alone doesn't switch the plan.
+  // In dev a click can land before the freshly compiled page hydrates (it does nothing), and
+  // the next page can take seconds to compile on first visit. Click again only while still on
+  // the same page, so a slow navigation isn't interrupted by a second checkout.
+  const checkoutUrl = /\/dev\/billing\/checkout/;
   await expect(async () => {
-    await page.getByRole("button", { name: "Upgrade monthly" }).click();
-    await expect(page).toHaveURL(/\/dev\/billing\/checkout/, { timeout: 2_000 });
-  }).toPass();
-  // A click before the freshly compiled page hydrates does nothing in dev: retry it.
+    if (!checkoutUrl.test(page.url()))
+      await page.getByRole("button", { name: "Upgrade monthly" }).click({ timeout: 5_000 });
+    await expect(page).toHaveURL(checkoutUrl, { timeout: 15_000 });
+  }).toPass({ timeout: 60_000 });
+  const backUrl = /\/settings\/billing\?checkout=mock_checkout_/;
   await expect(async () => {
-    await page.getByRole("button", { name: "Pay with test card" }).click();
-    await expect(page).toHaveURL(/\/settings\/billing\?checkout=mock_checkout_/, {
-      timeout: 2_000,
-    });
-  }).toPass();
+    if (checkoutUrl.test(page.url()))
+      await page.getByRole("button", { name: "Pay with test card" }).click({ timeout: 5_000 });
+    await expect(page).toHaveURL(backUrl, { timeout: 15_000 });
+  }).toPass({ timeout: 60_000 });
   await expect(page.getByTestId("current-plan")).toHaveText("Pro");
   await expect(page.getByTestId("plan-status")).toContainText("Pro renews on");
   if (shots) await page.screenshot({ path: `${shots}/billing-pro.png`, fullPage: true });
@@ -111,10 +115,12 @@ test("upgrade, cancel and downgrade: only signed webhooks change the plan", asyn
 
 test("14-day trial: once per account, no card", async ({ page }) => {
   await page.goto("/settings/billing");
+  const startTrial = page.getByRole("button", { name: "Start 14-day free trial" });
   await expect(async () => {
-    await page.getByRole("button", { name: "Start 14-day free trial" }).click();
-    await expect(page.getByTestId("current-plan")).toHaveText("Pro", { timeout: 2_000 });
-  }).toPass();
+    if ((await startTrial.isVisible()) && (await startTrial.isEnabled()))
+      await startTrial.click({ timeout: 5_000 });
+    await expect(page.getByTestId("current-plan")).toHaveText("Pro", { timeout: 15_000 });
+  }).toPass({ timeout: 60_000 });
   await expect(page.getByTestId("plan-status")).toContainText("Your Pro trial ends on");
   await page.reload();
   await expect(page.getByRole("button", { name: "Start 14-day free trial" })).toBeHidden();

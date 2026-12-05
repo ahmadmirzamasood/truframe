@@ -118,10 +118,14 @@ test("an MCP client connects through consent and edits only the chosen project",
   await expect(row).toContainText("Read and change · 1 project");
   const shots = process.env.ZEROCANVAS_SCREENSHOTS;
   if (shots) await editor.screenshot({ path: `${shots}/connections.png`, fullPage: true });
+  // A click before hydration does nothing; the first DELETE may wait for a cold compile in dev.
+  // Click again only while the button is idle, so a slow request isn't blocked by a retry.
+  const disconnect = row.getByRole("button", { name: "Disconnect E2E MCP client" });
   await expect(async () => {
-    await row.getByRole("button", { name: "Disconnect E2E MCP client" }).click();
-    await expect(row).toHaveCount(0, { timeout: 2_000 });
-  }).toPass();
+    if ((await row.count()) > 0 && (await disconnect.isEnabled()))
+      await disconnect.click({ timeout: 5_000 });
+    await expect(row).toHaveCount(0, { timeout: 15_000 });
+  }).toPass({ timeout: 60_000 });
   await editor.reload();
   await expect(editor.getByText("No MCP clients are connected.")).toBeVisible();
   const after = await request.post(`${MCP}/mcp`, {
