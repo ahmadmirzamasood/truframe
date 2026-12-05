@@ -81,7 +81,11 @@ async function toGitHub(deps: PublishDeps, run: Publish): Promise<Outcome> {
       movedTo: result.code === "BRANCH_MOVED" ? result.head : undefined,
     };
   const { sha, url, paths } = result;
-  if (!result.changed) await deployUnchanged(deps, run, target.branch, sha);
+  if (!result.changed)
+    await deployUnchanged(deps, run, target.branch, sha).catch((e) => {
+      // The push itself worked. The Vercel tab shows what's wrong there.
+      if (!(e instanceof VercelError)) throw e;
+    });
   return { last: { sha, url, paths } };
 }
 

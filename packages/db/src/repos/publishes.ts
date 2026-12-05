@@ -1,7 +1,7 @@
 import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../client.ts";
 import { uuidv7 } from "../ids.ts";
-import { publishes } from "../schema/index.ts";
+import { projects, publishes } from "../schema/index.ts";
 import { BUILD_STALE_MS } from "./builds.ts";
 
 export type Publish = typeof publishes.$inferSelect;
@@ -57,7 +57,9 @@ export function publishesRepo(db: Db, workspaceId: string) {
         select ${input.projectId}, ${input.provider}, ${workspaceId}, ${JSON.stringify(input.target)},
           ${input.last && JSON.stringify(input.last)}, ${runId}, ${input.revisionId}, 'queued',
           ${input.acceptedHead}, ${input.createdBy}, ${now.getTime()}
-        where (select count(*) from ${publishes} p where p.workspace_id = ${workspaceId}
+        where (select count(*) from ${publishes} p
+          join ${projects} on ${projects.id} = p.project_id and ${projects.deletedAt} is null
+          where p.workspace_id = ${workspaceId}
           and p.provider = ${input.provider} and p.project_id <> ${input.projectId}
           and (p.last is not null or (p.status in ('queued', 'working') and p.updated_at > ${alive}))) < ${max}
         on conflict (project_id, provider) do update set target = excluded.target, last = excluded.last,

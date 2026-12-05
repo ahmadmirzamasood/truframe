@@ -207,5 +207,9 @@ describe("publish job (Vercel)", () => {
     await publish(repo, { last: first.last });
     await publish(repo, { last: first.last });
     expect(cloud.deployments.map((d) => d.sha)).toEqual([first.last?.sha]);
+
+    // Removing ZeroCanvas on Vercel doesn't break publishing to GitHub.
+    await api.disconnect(account as VercelAccount);
+    expect((await publish(repo, { last: first.last })).status).toBe("done");
   });
 });

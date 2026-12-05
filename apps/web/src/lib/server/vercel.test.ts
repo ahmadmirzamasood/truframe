@@ -174,9 +174,13 @@ describe("publishing to Vercel", () => {
     await expect(publish("direct", second)).rejects.toMatchObject({ code: "PLAN_REQUIRED" });
     await expect(publish("github")).rejects.toMatchObject({ code: "PLAN_REQUIRED" });
     expect(jobs).toHaveLength(1);
-    pro();
+    // Deleting the published project makes room.
+    await ctx.repos.projects.softDelete(project.id);
     await publish("direct", second);
-    expect((await row("vercel", second.id))?.target).toMatchObject({ badge: false });
+    pro();
+    const third = await newProject();
+    await publish("direct", third);
+    expect((await row("vercel", third.id))?.target).toMatchObject({ badge: false });
   });
 
   it("links the GitHub repository once, then pushes and follows the commit", async () => {
