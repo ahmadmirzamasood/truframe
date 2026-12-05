@@ -91,4 +91,14 @@ describe("Vercel", () => {
     expect(error).toMatchObject({ status: 403, code: "forbidden" });
     expect(String(error)).not.toContain("vca_secret");
   });
+
+  it("deploys a commit that was pushed before the repository was linked", async () => {
+    const { api, account } = await setup();
+    const repository = "octocat/site";
+    const { projectId } = await api.linkRepository(account, { ...site, repository });
+    const commit = { projectId, repository, branch: "main", sha: "c1" };
+    expect(await api.forCommit(account, commit)).toBeNull();
+    const { id } = await api.deployCommit(account, commit);
+    expect((await api.forCommit(account, commit))?.id).toBe(id);
+  });
 });

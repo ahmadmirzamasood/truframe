@@ -48,7 +48,7 @@ export default async function EditorPage({
       skills={skills}
       me={{ id: user.id, name: user.name }}
       initialThreadId={initialThreadId}
-      openPublish={publish === "github"}
+      openPublish={publish === "github" || publish === "vercel" ? publish : undefined}
     />
   );
 }

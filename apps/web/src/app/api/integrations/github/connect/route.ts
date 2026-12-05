@@ -1,9 +1,9 @@
 import { withWorkspace } from "@/lib/server/api";
 import { connectGitHub } from "@/lib/server/github";
-import { githubDeps } from "@/lib/server/github-deps";
+import { publishDeps } from "@/lib/server/publish-deps";
 
 export const dynamic = "force-dynamic";
 
 export const GET = withWorkspace(async (ctx, request) =>
-  connectGitHub(ctx, await githubDeps(), request),
+  connectGitHub(ctx, await publishDeps(), request),
 );

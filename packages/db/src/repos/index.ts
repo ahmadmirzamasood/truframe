@@ -36,7 +36,7 @@ export {
   type Project,
   RESTORE_WINDOW_MS,
 } from "./projects.ts";
-export { PUBLISH_BUSY, type Publish, type PublishProvider } from "./publishes.ts";
+export { PUBLISH_BUSY, PUBLISH_LIMIT, type Publish, type PublishProvider } from "./publishes.ts";
 export { NAMED_LIMIT_REACHED, type NewRevision, type Revision } from "./revisions.ts";
 export { SKILL_LIMIT_REACHED, type SkillRow } from "./skills.ts";
 export type { TempLink } from "./temp-links.ts";

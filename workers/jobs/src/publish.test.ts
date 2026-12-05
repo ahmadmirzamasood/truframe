@@ -1,8 +1,8 @@
 import { generateKeyPairSync } from "node:crypto";
 import { forWorkspace, type Publish, type WorkspaceRepos, workspacesRepo } from "@zerocanvas/db";
 import { createTestDb, insertTestUser, type TestDb } from "@zerocanvas/db/testing";
-import { githubApp } from "@zerocanvas/integrations";
-import { mockGitHub } from "@zerocanvas/integrations/testing";
+import { githubApp, type VercelAccount, vercel } from "@zerocanvas/integrations";
+import { mockGitHub, mockVercel } from "@zerocanvas/integrations/testing";
 import type { ProjectDocument } from "@zerocanvas/model";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type PublishDeps, runPublish } from "./publish.ts";
@@ -16,6 +16,9 @@ let revisionId: string;
 let code: Record<string, string>;
 let size: number | undefined;
 let hub: ReturnType<typeof mockGitHub>;
+let cloud: ReturnType<typeof mockVercel>;
+let api: ReturnType<typeof vercel>;
+let account: VercelAccount | null;
 let deps: PublishDeps;
 
 beforeAll(async () => {
@@ -49,6 +52,9 @@ beforeEach(async () => {
   code = { "package.json": "{}", "src/pages/index.astro": "<h1>Hi</h1>" };
   size = undefined;
   hub = mockGitHub();
+  cloud = mockVercel();
+  api = vercel({ clientId: "a", clientSecret: "b", slug: "zerocanvas", fetch: cloud.fetch });
+  account = await api.connect({ code: "good", redirectUri: "https://app/cb" });
   await repos.integrations.put("github", { encryptedToken: "sealed", meta: {} });
   deps = {
     repos,
@@ -80,6 +86,8 @@ beforeEach(async () => {
       slug: "zerocanvas",
       fetch: hub.fetch,
     }),
+    vercel: api,
+    vercelAccount: async () => account,
   };
 });
 
@@ -94,9 +102,9 @@ async function publish(repo: { id: number }, change: Partial<Publish> = {}) {
     createdBy: "ann",
     ...change,
   });
-  if ("busy" in run) throw new Error("busy");
+  if (!("runId" in run)) throw new Error("not started");
   await runPublish(deps, run.runId);
-  return (await repos.publishes.get(projectId, "github")) as Publish;
+  return (await repos.publishes.get(projectId, run.provider)) as Publish;
 }
 
 describe("publish job (GitHub)", () => {
@@ -136,7 +144,7 @@ describe("publish job (GitHub)", () => {
     const error = async (change?: Partial<Publish>) => (await publish(repo, change)).error;
     expect(await error({ revisionId: "gone" })).toBe("REVISION_MISSING");
     size = 60 * 1024 * 1024;
-    expect(await error()).toBe("TOO_LARGE");
+    expect(await error()).toBe("OUTPUT_TOO_LARGE");
     size = undefined;
     repo.access.octocat = "read";
     expect(await error()).toBe("NO_ACCESS");
@@ -156,5 +164,52 @@ describe("publish job (GitHub)", () => {
     await runPublish(deps, run.runId);
     await runPublish(deps, run.runId);
     expect(hub.log(repo, "main").filter((m) => m === "Publish from ZeroCanvas")).toHaveLength(1);
+  });
+});
+
+describe("publish job (Vercel)", () => {
+  const site = (badge = false): Partial<Publish> => ({
+    provider: "vercel",
+    target: { project: "site-abc", badge },
+  });
+  const none = { id: 0 };
+
+  it("uploads the code and images, with the badge on Free only", async () => {
+    code = { "src/layouts/Base.astro": "<body><slot /></body>" };
+    const pro = await publish(none, site());
+    expect(pro).toMatchObject({ status: "done", last: { deploymentId: cloud.deployments[0]?.id } });
+    expect(cloud.deployments[0]?.files).toEqual({ ...code, "public/images/a.png": "pixels" });
+    await publish(none, site(true));
+    expect(cloud.deployments[0]?.files["src/layouts/Base.astro"]).toContain("Made with ZeroCanvas");
+  });
+
+  it("asks to connect again once the user removed the integration on Vercel", async () => {
+    await api.disconnect(account as VercelAccount);
+    expect((await publish(none, site())).error).toBe("DISCONNECTED");
+    account = null;
+    expect((await publish(none, site())).error).toBe("DISCONNECTED");
+  });
+
+  it("deploys a linked repository's commit once, when a push changes nothing", async () => {
+    const repo = hub.addRepo();
+    const first = await publish(repo);
+    const { projectId: linked } = await api.linkRepository(account as VercelAccount, {
+      project: "linked",
+      framework: "astro",
+      repository: repo.full_name,
+    });
+    const run = await repos.publishes.start({
+      ...first,
+      provider: "vercel",
+      last: { projectId: linked, repository: repo.full_name },
+    });
+    if ("runId" in run) await repos.publishes.finish(run.runId, { last: run.last ?? {} });
+    await publish(repo, { last: first.last });
+    await publish(repo, { last: first.last });
+    expect(cloud.deployments.map((d) => d.sha)).toEqual([first.last?.sha]);
+
+    // Removing ZeroCanvas on Vercel doesn't break publishing to GitHub.
+    await api.disconnect(account as VercelAccount);
+    expect((await publish(repo, { last: first.last })).status).toBe("done");
   });
 });

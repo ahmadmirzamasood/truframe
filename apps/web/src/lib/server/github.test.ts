@@ -69,6 +69,7 @@ beforeEach(async () => {
     }),
     appUrl: APP,
     secret: "test-key-that-is-long-enough-to-seal-things",
+    queue: async (job) => void jobs.push(job),
   };
   await pro.repos.integrations.remove("github");
   const p = await pro.repos.projects.create({
@@ -101,12 +102,12 @@ async function connect(change: { code?: string; state?: string } = {}) {
 }
 const status = () => githubStatus(pro, deps.github, project.id);
 const push = (change: object = {}, ctx = pro) =>
-  publishToGitHub(
-    ctx,
-    { github: deps.github, queue: async (job) => void jobs.push(job) },
-    project.id,
-    { revisionId: project.revisionId, repoId: 100, branch: "main", ...change },
-  );
+  publishToGitHub(ctx, deps, project.id, {
+    revisionId: project.revisionId,
+    repoId: 100,
+    branch: "main",
+    ...change,
+  });
 
 describe("connecting GitHub", () => {
   it("keeps the repositories the user can push to, and no GitHub credential", async () => {

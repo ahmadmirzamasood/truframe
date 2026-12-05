@@ -13,6 +13,20 @@ export type VercelConfig = {
   fetch?: typeof fetch;
 };
 
+/** From the secrets in docs/runbooks/vercel-setup.md; null until all of them are set. */
+export function vercelConfig(env: Record<string, unknown>): VercelConfig | null {
+  const value = (name: string) => {
+    const v = env[`VERCEL_INTEGRATION_${name}`];
+    return typeof v === "string" ? v : "";
+  };
+  const config = {
+    clientId: value("CLIENT_ID"),
+    clientSecret: value("CLIENT_SECRET"),
+    slug: value("SLUG"),
+  };
+  return Object.values(config).every(Boolean) ? config : null;
+}
+
 /**
  * Only ever the one `connect` returned: our own secret opens any account that installed the
  * integration, so an id from a URL or a request would open someone else's.
@@ -36,6 +50,10 @@ export class VercelError extends Error {
   ) {
     // Never the response body: it can quote the request.
     super(`Vercel answered ${status} (${code}) for ${path}`);
+  }
+  /** The user removed the integration on Vercel. */
+  get disconnected(): boolean {
+    return this.code === "invalid_grant" || this.status === 401;
   }
 }
 
@@ -226,6 +244,22 @@ export function vercel(config: VercelConfig) {
         gitRepository: { type: "github", repo: input.repository },
       });
       return { projectId: made.id };
+    },
+
+    /** Deploys a commit that was there before the repository was linked. */
+    async deployCommit(
+      account: VercelAccount,
+      input: { projectId: string; repository: string; branch: string; sha: string },
+    ): Promise<VercelDeployment> {
+      const [org, repo] = input.repository.split("/");
+      return toDeployment(
+        await json<ApiDeployment>(account, "/v13/deployments", {
+          name: repo,
+          project: input.projectId,
+          target: "production",
+          gitSource: { type: "github", org, repo, ref: input.branch, sha: input.sha },
+        }),
+      );
     },
 
     /** The deployment Vercel started for a commit; null until it has. */

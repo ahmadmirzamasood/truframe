@@ -15,7 +15,7 @@ In Vercel, open Integrations → Integration Console → **Create** and choose a
 
 ## Secrets
 
-The publishing code reads these. Set them as Workers secrets; never commit them or paste them into a chat. The client secret gives access to every account that installed the integration.
+The publishing code reads these. Set all three as Workers secrets on the web app and on the jobs worker, which also needs the same `INTEGRATIONS_KEY`; never commit them or paste them into a chat. The client secret gives access to every account that installed the integration.
 
 | Name | Value |
 |---|---|

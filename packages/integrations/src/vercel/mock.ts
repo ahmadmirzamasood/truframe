@@ -74,6 +74,12 @@ export function mockVercel(teamId: string | null = "team_1") {
       return reply(200);
     }
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
+    if (path === "/v13/deployments" && body.gitSource) {
+      const linked = projects.find((p) => p.id === body.project);
+      const { org, repo, sha } = body.gitSource;
+      if (linked?.repo !== `${org}/${repo}`) return refuse(400, "repo_not_found");
+      return reply(200, add(linked.name, { projectId: linked.id, sha, body }));
+    }
     if (path === "/v13/deployments") {
       const files: Record<string, string> = {};
       for (const f of body.files as { file: string; sha: string }[]) {
