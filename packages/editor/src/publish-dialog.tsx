@@ -59,6 +59,7 @@ export function PublishDialog(props: { publish: PublishHost; onClose: () => void
     void run(() =>
       publish.publishLink({
         days: Number(form.get("days")),
+        review: form.get("review") !== null,
         ...(form.get("noPassword") ? { password: null } : password ? { password } : {}),
       }),
     );
@@ -139,6 +140,15 @@ export function PublishDialog(props: { publish: PublishHost; onClose: () => void
                     </>
                   )}
                 </output>
+                {link.approved ? (
+                  <p className="flex items-center gap-2 font-medium">
+                    <CheckIcon className="size-4" aria-hidden />
+                    Approved by {link.approved.by} on{" "}
+                    {new Date(link.approved.at).toLocaleDateString(undefined, {
+                      dateStyle: "long",
+                    })}
+                  </p>
+                ) : null}
               </section>
             ) : null}
             <div className="grid gap-2">
@@ -180,6 +190,25 @@ export function PublishDialog(props: { publish: PublishHost; onClose: () => void
                   Remove the password
                 </label>
               ) : null}
+            </div>
+            <div className="grid gap-1">
+              <label className="flex items-center gap-2 text-sm font-medium has-disabled:opacity-50">
+                <input
+                  key={String(link?.review)}
+                  type="checkbox"
+                  name="review"
+                  className="size-4"
+                  defaultChecked={link?.review ?? false}
+                  disabled={!status.plan.review}
+                  aria-describedby={status.plan.review ? undefined : "publish-review-note"}
+                />
+                Let visitors comment and approve
+              </label>
+              {status.plan.review ? null : (
+                <p id="publish-review-note" className="text-xs text-muted-foreground">
+                  Comments from visitors are part of Pro.
+                </p>
+              )}
             </div>
             <DialogFooter>
               {link ? (

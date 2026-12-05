@@ -64,6 +64,7 @@ export async function tempLinkStatus(
   const limits = {
     maxDays: limitFor(plan, "tempLinkMaxDays"),
     password: featureFor(plan, "tempLinkPassword"),
+    review: featureFor(plan, "clientReview"),
   };
   const link = await ctx.repos.tempLinks.get(project.id);
   if (!link || !deps.sitesUrl || link.expiresAt.getTime() <= Date.now())
@@ -76,6 +77,11 @@ export async function tempLinkStatus(
       url: deps.sitesUrl.replace("*", link.host),
       expiresAt: link.expiresAt.toISOString(),
       hasPassword: link.passwordHash !== null,
+      review: link.reviewKey !== null,
+      approved:
+        link.approvedBy && link.approvedAt
+          ? { by: link.approvedBy, at: link.approvedAt.toISOString() }
+          : null,
       live: link.buildId !== null,
       build:
         build?.status === "ready" && link.buildId === build.id
@@ -117,6 +123,8 @@ export async function publishTempLink(
     );
   if (input.password && !featureFor(plan, "tempLinkPassword"))
     throw new ApiFailure("PLAN_REQUIRED", "Passwords on temporary links are part of Pro.", 403);
+  if (input.review && !featureFor(plan, "clientReview"))
+    throw new ApiFailure("PLAN_REQUIRED", "Comments from visitors are part of Pro.", 403);
   if (!(await ctx.repos.revisions.get(project.id, input.revisionId))) throw notFound();
 
   const current = await ctx.repos.tempLinks.get(project.id);
@@ -139,6 +147,7 @@ export async function publishTempLink(
         input.password === undefined
           ? (current?.passwordHash ?? null)
           : input.password && (await hashSitePassword(input.password)),
+      reviewKey: input.review ? (current?.reviewKey ?? crypto.randomUUID()) : null,
       badge: featureFor(plan, "badge"),
       expiresAt: new Date(Date.now() + input.days * DAY),
     },

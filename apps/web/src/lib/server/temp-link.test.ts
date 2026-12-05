@@ -91,7 +91,7 @@ beforeEach(() => {
 describe("temporary links", () => {
   it("publishes, keeps the address when publishing again, and removes", async () => {
     const p = await project(free);
-    const input = { revisionId: p.revisionId, days: 7 };
+    const input = { revisionId: p.revisionId, days: 7, review: false };
     const first = await publishTempLink(free, deps, p.id, input);
     expect(first.link).toMatchObject({ live: false, build: { status: "building" } });
     expect(first.link?.url).toMatch(/^https:\/\/my-site-[a-z0-9]{10}\.sites\.test$/);
@@ -110,7 +110,11 @@ describe("temporary links", () => {
     // Free has one link; another project can't have a second.
     const other = await project(free);
     await expect(
-      publishTempLink(free, deps, other.id, { revisionId: other.revisionId, days: 7 }),
+      publishTempLink(free, deps, other.id, {
+        revisionId: other.revisionId,
+        days: 7,
+        review: false,
+      }),
     ).rejects.toMatchObject({ code: "LIMIT_REACHED", status: 403 });
     expect(jobs).toHaveLength(2);
 
@@ -121,19 +125,22 @@ describe("temporary links", () => {
 
   it("keeps to the plan", async () => {
     const p = await project(free);
-    const input = { revisionId: p.revisionId, days: 7 };
+    const input = { revisionId: p.revisionId, days: 7, review: false };
     await expect(publishTempLink(free, deps, p.id, { ...input, days: 8 })).rejects.toMatchObject({
       code: "LIMIT_REACHED",
     });
     await expect(
       publishTempLink(free, deps, p.id, { ...input, password: "secret" }),
     ).rejects.toMatchObject({ code: "PLAN_REQUIRED" });
+    await expect(
+      publishTempLink(free, deps, p.id, { ...input, review: true }),
+    ).rejects.toMatchObject({ code: "PLAN_REQUIRED" });
     expect(jobs).toHaveLength(0);
   });
 
   it("sets a password on the version that is online, keeps it, and removes it (Pro)", async () => {
     const p = await project(pro);
-    const input = { revisionId: p.revisionId, days: 90 };
+    const input = { revisionId: p.revisionId, days: 90, review: false };
     const record = () => JSON.parse([...kv.values()][0] ?? "null") as SiteRecord | null;
     await publishTempLink(pro, deps, p.id, input);
     await built(pro);
@@ -151,7 +158,7 @@ describe("temporary links", () => {
   it("can't touch another workspace's project or versions", async () => {
     const mine = await project(free);
     const theirs = await project(pro);
-    const input = { revisionId: theirs.revisionId, days: 1 };
+    const input = { revisionId: theirs.revisionId, days: 1, review: false };
     for (const id of [mine.id, theirs.id])
       await expect(publishTempLink(free, deps, id, input)).rejects.toMatchObject({ status: 404 });
     await expect(tempLinkStatus(free, deps, theirs.id)).rejects.toMatchObject({ status: 404 });
@@ -163,7 +170,7 @@ describe("temporary links", () => {
     const p = await project(free);
     const down = { ...deps, queue: () => Promise.reject(new Error("down")) };
     await expect(
-      publishTempLink(free, down, p.id, { revisionId: p.revisionId, days: 1 }),
+      publishTempLink(free, down, p.id, { revisionId: p.revisionId, days: 1, review: false }),
     ).rejects.toMatchObject({ code: "PUBLISH_UNAVAILABLE" });
     expect((await tempLinkStatus(free, deps, p.id)).link?.build.status).toBe("failed");
   });

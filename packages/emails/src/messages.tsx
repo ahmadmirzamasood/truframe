@@ -83,3 +83,32 @@ export async function renderCommentEmail(n: CommentNotification): Promise<EmailM
     text: toPlainText(html),
   };
 }
+
+export type ReviewNotification = {
+  to: string;
+  /** The visitor, as they typed it. */
+  name: string;
+  email: string;
+  projectName: string;
+  /** Null when they approved the site. */
+  comment: string | null;
+  url: string;
+};
+
+/** Feedback from someone with a temporary link (P9-3). Everything but `url` is user content. */
+export async function renderReviewEmail(n: ReviewNotification): Promise<EmailMessage> {
+  const project = clip(n.projectName, 80);
+  const heading = `${clip(n.name, 80)} ${n.comment === null ? "approved" : "commented on"} ${project}`;
+  const html = await render(
+    <CommentEmail
+      preview={heading}
+      heading={heading}
+      intro={`${clip(n.name, 80)} (${n.email}) used your temporary link. Anyone with the link can write under any name.`}
+      quote={n.comment === null ? null : clip(n.comment, 500)}
+      url={n.url}
+      action={n.comment === null ? "Open the project" : "Open the comment"}
+      footer="You get these emails because you published this site with comments from visitors turned on."
+    />,
+  );
+  return { to: n.to, subject: heading, html, text: toPlainText(html) };
+}
