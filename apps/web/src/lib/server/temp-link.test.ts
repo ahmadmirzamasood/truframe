@@ -30,13 +30,13 @@ let t: TestDb;
 let free: WorkspaceContext;
 let pro: WorkspaceContext;
 const kv = new Map<string, string>();
-const jobs: JobMessage[] = [];
+const jobs: Extract<JobMessage, { type: "build" }>[] = [];
 const deps = {
   kv: {
     put: async (key: string, value: string) => void kv.set(key, value),
     delete: async (key: string) => void kv.delete(key),
   },
-  queue: async (job: JobMessage) => void jobs.push(job),
+  queue: async (job: JobMessage) => void (job.type === "build" && jobs.push(job)),
   sitesUrl: "https://*.sites.test",
 };
 

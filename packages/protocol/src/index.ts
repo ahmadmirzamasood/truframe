@@ -9,6 +9,7 @@ export * from "./mcp.ts";
 export * from "./pickers.ts";
 export * from "./preview.ts";
 export * from "./projects.ts";
+export * from "./publish.ts";
 export * from "./redact.ts";
 export * from "./room.ts";
 export * from "./sites.ts";

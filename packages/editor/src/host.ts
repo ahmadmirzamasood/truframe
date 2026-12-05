@@ -9,6 +9,8 @@ import type {
   CommentMember,
   CommentThreadView,
   CommentView,
+  GitHubPublishInput,
+  GitHubPublishStatus,
   HistoryLimits,
   RevisionView,
   TempLinkInput,
@@ -64,7 +66,7 @@ export type ExportHost = {
   ) => Promise<{ ok: true; image: Blob } | { ok: false; message: string }>;
 };
 
-type Result<T> = ({ ok: true } & T) | { ok: false; message: string };
+export type Result<T> = ({ ok: true } & T) | { ok: false; message: string };
 
 /** A web font the Typography picker offers, with the weights the family has. */
 export type FontOption = { family: string; weights: number[] };
@@ -131,6 +133,17 @@ export type PublishHost = {
   /** Puts the current version on the project's temporary link. */
   publishLink: (input: Omit<TempLinkInput, "revisionId">) => Promise<Result<TempLinkStatus>>;
   removeLink: () => Promise<Result<object>>;
+  /** Pro: the project's code, in a repository the user owns. */
+  github: {
+    status: () => Promise<Result<GitHubPublishStatus>>;
+    publish: (
+      input: Omit<GitHubPublishInput, "revisionId">,
+    ) => Promise<Result<GitHubPublishStatus>>;
+    connectUrl: string;
+    disconnect: () => Promise<Result<object>>;
+  };
+  /** The tab to open the dialog at, when the editor loads. */
+  openAt?: "github";
 };
 
 /** History (P8-2): revisions recorded by the project room, each with a stored snapshot. */

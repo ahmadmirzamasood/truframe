@@ -254,20 +254,30 @@ function historyHost(
 }
 
 /** Publishing (P9-2) saves the current version first, so the link shows exactly that one. */
-function publishHost(projectId: string, history: HistoryHost): PublishHost {
+function publishHost(projectId: string, history: HistoryHost, openAt?: "github"): PublishHost {
   const url = `/api/projects/${projectId}/temp-link`;
+  const github = `/api/projects/${projectId}/github`;
+  /** Saves the current state as a version and publishes that. */
+  const publish = async <T,>(to: string, input: object) => {
+    const saved = await history.checkpoint();
+    if (!saved.ok) return saved;
+    return call<T>(to, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...input, revisionId: saved.revisionId }),
+    });
+  };
   return {
+    openAt,
     link: () => call(url),
-    async publishLink(input) {
-      const saved = await history.checkpoint();
-      if (!saved.ok) return saved;
-      return call(url, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...input, revisionId: saved.revisionId }),
-      });
-    },
+    publishLink: (input) => publish(url, input),
     removeLink: () => call(url, { method: "DELETE" }),
+    github: {
+      status: () => call(github),
+      publish: (input) => publish(github, input),
+      connectUrl: `/api/integrations/github/connect?project=${projectId}`,
+      disconnect: () => call("/api/integrations/github", { method: "DELETE" }),
+    },
   };
 }
 
@@ -280,6 +290,7 @@ export function ProjectEditor({
   skills,
   me,
   initialThreadId,
+  openPublish,
 }: {
   projectId: string;
   projectName: string;
@@ -294,6 +305,8 @@ export function ProjectEditor({
   /** The signed-in user (comment author). */
   me: { id: string; name: string };
   initialThreadId: string | null;
+  /** Opens the Publish dialog: the user comes back from connecting GitHub. */
+  openPublish: boolean;
 }) {
   const client = useRef<DocClient | null>(null);
   const [state, setState] = useState<DocState | null>(null);
@@ -378,7 +391,10 @@ export function ProjectEditor({
       ),
     [projectId, historyListeners],
   );
-  const publish = useMemo(() => publishHost(projectId, history), [projectId, history]);
+  const publish = useMemo(
+    () => publishHost(projectId, history, openPublish ? "github" : undefined),
+    [projectId, history, openPublish],
+  );
   const preview = useMemo(
     () => (previewOrigin ? { origin: previewOrigin } : undefined),
     [previewOrigin],

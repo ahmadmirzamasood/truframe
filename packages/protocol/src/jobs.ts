@@ -5,6 +5,7 @@ const id = z.uuid();
 
 export const jobMessage = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("build"), workspaceId: id, buildId: id }),
+  z.strictObject({ type: z.literal("publish"), workspaceId: id, runId: id }),
 ]);
 export type JobMessage = z.infer<typeof jobMessage>;
 

@@ -56,7 +56,7 @@ export function EditCodeCallToAction(props: { access: CodeAccess; onDownload?: D
         </p>
         <p className="text-muted-foreground">
           {pro
-            ? "GitHub push will be in the Publish menu once publishing is available."
+            ? "To push the code to GitHub, choose Publish, then GitHub."
             : "Code export and GitHub push are part of Pro. On Free you can view the code and publish one project to Vercel."}
         </p>
         {access.export && onDownload ? (

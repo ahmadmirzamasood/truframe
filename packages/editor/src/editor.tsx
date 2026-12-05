@@ -216,7 +216,7 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [publishing, setPublishing] = useState(false);
+  const [publishing, setPublishing] = useState(host.publish?.openAt !== undefined);
   const closePreview = useCallback(() => setPreviewing(false), []);
 
   // Comments (P8-1): threads, comment mode (click to pin), the pin being written, the open thread.
