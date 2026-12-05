@@ -49,10 +49,35 @@ type UndoEntry = { txId: string; inverse: Op[] };
 
 export class AgentSession extends DurableObject<Env> {
   private abort: AbortController | null = null;
+  /** Set by `purge()`: the conversation is gone and this instance takes no more turns. */
+  private purged = false;
+
+  /**
+   * Account deletion (P10-5, SECURITY T12): stops a running turn, closes the sockets and
+   * deletes the conversation, its model history and undo stack. Called by the web app only.
+   */
+  async purge(): Promise<void> {
+    this.purged = true;
+    this.abort?.abort();
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        ws.close(4404, "This project was deleted");
+      } catch {
+        // Already closed.
+      }
+    }
+    await this.ctx.storage.deleteAll();
+  }
+
+  /** Writes session state, unless the session was purged while a turn was still running. */
+  private async keep(key: string, value: unknown): Promise<void> {
+    if (!this.purged) await this.ctx.storage.put(key, value);
+  }
 
   override async fetch(request: Request): Promise<Response> {
     const claims = JSON.parse(request.headers.get(CLAIMS_HEADER) ?? "null") as RoomClaims | null;
     if (!claims) return new Response("Missing claims", { status: 400 });
+    if (this.purged) return new Response("Project not found", { status: 404 });
     const [client, server] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(claims);
@@ -70,6 +95,7 @@ export class AgentSession extends DurableObject<Env> {
   }
 
   override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    if (this.purged) return;
     const claims = ws.deserializeAttachment() as RoomClaims;
     const raw = typeof message === "string" ? message : new TextDecoder().decode(message);
     if (raw.length > MAX_MESSAGE_BYTES)
@@ -229,15 +255,15 @@ export class AgentSession extends DurableObject<Env> {
           changes = result.ops.length;
           const undo = (await this.ctx.storage.get<UndoEntry[]>("undo")) ?? [];
           undo.push({ txId: turnId, inverse: applied.inverse });
-          await this.ctx.storage.put("undo", undo.slice(-UNDO_DEPTH));
+          await this.keep("undo", undo.slice(-UNDO_DEPTH));
         } else {
           status = "failed";
           message = `The changes couldn't be saved: ${committed.ok ? "" : committed.error.message}`;
         }
       }
-      await this.ctx.storage.put("history", trimHistory(result.history));
+      await this.keep("history", trimHistory(result.history));
       if (assistantText) chat.push({ role: "assistant", text: assistantText });
-      await this.ctx.storage.put("chat", chat.slice(-200));
+      await this.keep("chat", chat.slice(-200));
       this.broadcast({
         t: "turn_end",
         turnId,
@@ -255,7 +281,7 @@ export class AgentSession extends DurableObject<Env> {
           project: claims.pid,
           error: e instanceof Error ? e.name : "unknown",
         });
-      await this.ctx.storage.put("chat", chat.slice(-200));
+      await this.keep("chat", chat.slice(-200));
       this.broadcast({
         t: "turn_end",
         turnId,
@@ -288,7 +314,7 @@ export class AgentSession extends DurableObject<Env> {
       last.inverse,
       "Undid the agent's last turn",
     );
-    if (result.ok) await this.ctx.storage.put("undo", undo);
+    if (result.ok) await this.keep("undo", undo);
     this.broadcast({
       t: "undone",
       ok: result.ok,

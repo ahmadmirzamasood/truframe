@@ -51,6 +51,12 @@ beforeAll(async () => {
   )
     .bind(WS, Date.now())
     .run();
+  // A room seeds itself only for a project that exists in D1 (P10-5).
+  await env.DB.prepare(
+    "INSERT INTO projects (id, workspace_id, name, framework, template_id, created_by, created_at, updated_at) VALUES (?, ?, 'Site', 'nextjs', 'landing', 'owner', ?, ?)",
+  )
+    .bind(claims.pid, WS, Date.now(), Date.now())
+    .run();
   const room = env.PROJECT_ROOM.getByName(claims.pid) as unknown as {
     agentDocument(c: unknown): Promise<ProjectDocument>;
   };

@@ -52,6 +52,8 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…`
 export class ProjectRoom extends DurableObject<Env> {
   private loro: LoroDoc | null = null;
   private readonly sql: SqlStorage;
+  /** Set by `purge()`: this instance's storage is gone and it must not seed itself again. */
+  private purged = false;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -70,10 +72,13 @@ export class ProjectRoom extends DurableObject<Env> {
     );
     if (!parsed.success) return new Response("Missing room claims", { status: 400 });
     const claims = parsed.data;
+    // After purge() the tables are gone too: answer before reading any of them.
+    if (this.purged) return new Response("Project not found", { status: 404 });
     const meta = this.meta();
     if (meta && (meta.projectId !== claims.pid || meta.workspaceId !== claims.ws)) {
       return new Response("This token is for another project", { status: 403 });
     }
+    if (!(await this.exists(claims))) return new Response("Project not found", { status: 404 });
     this.load(claims);
 
     const [client, server] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
@@ -154,6 +159,7 @@ export class ProjectRoom extends DurableObject<Env> {
    * user, on this project only.
    */
   async agentDocument(claims: RoomClaims): Promise<ProjectDocument> {
+    if (!(await this.exists(claims))) throw new Error("Project not found");
     this.assertProject(claims);
     return loroToDocument(this.load(claims));
   }
@@ -165,6 +171,9 @@ export class ProjectRoom extends DurableObject<Env> {
     /** What the turn was asked to do; shown in History. */
     summary?: string,
   ): Promise<{ ok: true } | { ok: false; error: { code: string; message: string } }> {
+    if (!(await this.exists(claims))) {
+      return { ok: false, error: { code: "NOT_FOUND", message: "This project was deleted." } };
+    }
     this.assertProject(claims);
     if (claims.role === "viewer") {
       return {
@@ -178,6 +187,38 @@ export class ProjectRoom extends DurableObject<Env> {
       summary: summary ? clip(summary, 200) : null,
     });
     return result.ok ? { ok: true } : { ok: false, error: result.error };
+  }
+
+  /**
+   * Account deletion (P10-5, SECURITY T12): closes every socket and deletes all of this
+   * room's storage. Only ZeroCanvas workers hold the binding; the web app calls it after
+   * checking the caller owns the project, and before the project's D1 rows go.
+   */
+  async purge(): Promise<void> {
+    this.purged = true;
+    this.loro = null;
+    const sockets = this.ctx.getWebSockets();
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+    for (const ws of sockets) {
+      try {
+        ws.close(4404, "This project was deleted");
+      } catch {
+        // Already closed.
+      }
+    }
+  }
+
+  /**
+   * A room seeds itself from the template the first time it opens, so a fresh room checks
+   * that its project still exists in D1. Otherwise a room token issued before an account was
+   * deleted (valid for up to 5 minutes) could bring a purged room back.
+   */
+  private async exists(claims: RoomClaims): Promise<boolean> {
+    if (this.purged) return false;
+    if (this.meta()) return true;
+    const project = await forWorkspace(createDb(this.env.DB), claims.ws).projects.get(claims.pid);
+    return project !== null;
   }
 
   private assertProject(claims: RoomClaims) {
@@ -236,6 +277,8 @@ export class ProjectRoom extends DurableObject<Env> {
   }
 
   override async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
+    // purge() closed it; echoing the client's reply would close it again, without end.
+    if (this.purged) return;
     try {
       ws.close(code >= 1000 && code < 5000 && code !== 1005 && code !== 1006 ? code : 1000, reason);
     } catch {
@@ -244,6 +287,7 @@ export class ProjectRoom extends DurableObject<Env> {
   }
 
   override async alarm(): Promise<void> {
+    if (this.purged) return;
     if ((this.meta()?.pendingChanges ?? 0) > 0) await this.compact();
   }
 
