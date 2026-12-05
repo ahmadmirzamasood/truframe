@@ -459,9 +459,13 @@ describe("history (P8-2)", () => {
     ).PROJECT_ROOM.getByName(doomed.id) as unknown as {
       purge(): Promise<void>;
       agentDocument(c: unknown): Promise<unknown>;
+      exportDocument(c: unknown): Promise<unknown>;
     };
     const roomClaims = { v: 1, iat: 0, exp: 0, ...claims({ pid: doomed.id }) };
+    // The export reads a room without opening it: null until it has been opened once.
+    expect(await stub.exportDocument(roomClaims)).toBeNull();
     expect(await stub.agentDocument(roomClaims)).toMatchObject({ id: doomed.id });
+    expect(await stub.exportDocument(roomClaims)).toMatchObject({ id: doomed.id });
     // purge() also closes open sockets (code 4404). Not exercised here: once the server closes
     // a socket, the test runner's WebSocket client stops its event loop in this harness.
     await stub.purge();
@@ -469,6 +473,7 @@ describe("history (P8-2)", () => {
     const protocols = `${ROOM_PROTOCOL}, ${await token({ pid: doomed.id })}`;
     expect(await upgrade(`/rooms/${doomed.id}`, protocols)).toBe(404);
     await expect(stub.agentDocument(roomClaims)).rejects.toThrow();
+    expect(await stub.exportDocument(roomClaims)).toBeNull();
 
     // A room that never opened seeds itself only for a project that exists.
     const ghost = "0199a0b2-7c3d-7e4f-8a5b-6c7d8e9f0bad";

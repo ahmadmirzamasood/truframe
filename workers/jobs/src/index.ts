@@ -1,10 +1,11 @@
 /** Queue consumer (builds now; publish and exports in P9) and scheduled jobs. */
-import { createDb, forWorkspace } from "@zerocanvas/db";
+import { createDb, forWorkspace, workspacesRepo } from "@zerocanvas/db";
 import { redactLogs } from "@zerocanvas/protocol";
 // Loro compiles its WASM when it loads, which Workers only allow at startup; build.ts loads later.
 import "loro-crdt";
 import { compactHistory } from "./history.ts";
 import { goLive } from "./live.ts";
+import { purgeWorkspaceFiles } from "./purge.ts";
 import { handleMessage, type Jobs } from "./queue.ts";
 import { resealIntegrations } from "./reseal.ts";
 import { type SpendEnv, watchSpend } from "./spend.ts";
@@ -15,6 +16,17 @@ const workerName = "zerocanvas-jobs" as const;
 
 const jobs = (env: Env): Jobs => ({
   async run(job) {
+    if (job.type === "purge") {
+      const db = createDb(env.DB);
+      const result = await purgeWorkspaceFiles(
+        env.FILES,
+        async (id) => (await workspacesRepo(db).get(id)) !== null,
+        job.workspaceId,
+      );
+      // Ids only: the workspace is gone, and there is nothing else to say about it.
+      console.info("Workspace files purged", { workspaceId: job.workspaceId, ...result });
+      return;
+    }
     const [{ runBuild }, { runPublish }, { buildDeps, publishDeps }] = await Promise.all([
       import("./build.ts"),
       import("./publish.ts"),
@@ -26,6 +38,11 @@ const jobs = (env: Env): Jobs => ({
     await goLive(deps.repos, env.CONFIG, job.buildId);
   },
   async giveUp(job) {
+    if (job.type === "purge") {
+      // The queue retried and failed: an operator deletes the prefix by hand (runbook).
+      console.error("[purge-failed] Workspace files not deleted", { workspaceId: job.workspaceId });
+      return;
+    }
     const { builds, publishes } = forWorkspace(createDb(env.DB), job.workspaceId);
     if (job.type === "publish") await publishes.finish(job.runId, { error: "UNAVAILABLE" });
     else await builds.finish(job.buildId, { error: "UNAVAILABLE" });

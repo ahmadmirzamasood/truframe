@@ -83,8 +83,8 @@ export type WorkspaceRepos = ReturnType<typeof forWorkspace>;
 
 export {
   type AccountInventory,
-  accountRepo,
   type AuthUser,
+  accountRepo,
   authUsersRepo,
   platformStatsRepo,
   trialUsed,

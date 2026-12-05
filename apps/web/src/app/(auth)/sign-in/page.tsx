@@ -38,6 +38,11 @@ export default async function SignInPage(props: {
           {error}
         </p>
       ) : null}
+      {params.deleted ? (
+        <p role="status" className="rounded-md border p-3 text-sm">
+          Your account and everything in it were deleted.
+        </p>
+      ) : null}
       {params.reset ? (
         <p role="status" className="rounded-md border p-3 text-sm">
           Password changed. Sign in with your new password.

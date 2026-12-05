@@ -7,6 +7,7 @@ const ITEMS = [
   { href: "/settings/billing", label: "Billing" },
   { href: "/settings/usage", label: "Usage" },
   { href: "/settings/connections", label: "Connections" },
+  { href: "/settings/account", label: "Account" },
 ] as const;
 
 export function SettingsNav() {

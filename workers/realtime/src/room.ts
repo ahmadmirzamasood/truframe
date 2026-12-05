@@ -190,6 +190,16 @@ export class ProjectRoom extends DurableObject<Env> {
   }
 
   /**
+   * Data export (P10-5): the project's current document, or null for a room that never
+   * opened (the project is still its template). Unlike `agentDocument` it never seeds a room.
+   */
+  async exportDocument(claims: RoomClaims): Promise<ProjectDocument | null> {
+    if (this.purged || !this.meta()) return null;
+    this.assertProject(claims);
+    return loroToDocument(this.load(claims));
+  }
+
+  /**
    * Account deletion (P10-5, SECURITY T12): closes every socket and deletes all of this
    * room's storage. Only ZeroCanvas workers hold the binding; the web app calls it after
    * checking the caller owns the project, and before the project's D1 rows go.

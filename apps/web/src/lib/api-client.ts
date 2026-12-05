@@ -56,6 +56,11 @@ export const billingApi = {
 };
 
 /** Settings → Connections: MCP clients connected to this workspace. */
+export const accountApi = {
+  remove: (confirm: string) =>
+    call<{ workspaces: number; projects: number }>("DELETE", "/api/account", { confirm }),
+};
+
 export const connectionsApi = {
   list: () => call<{ connections: McpConnection[] }>("GET", "/api/mcp/connections"),
   revoke: (id: string) =>

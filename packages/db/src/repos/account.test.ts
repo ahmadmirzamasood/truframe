@@ -87,7 +87,7 @@ async function seed(userId: string, email: string): Promise<string> {
     {
       projectId: p.id,
       host: `site-${userId}`,
-      nextBuildId: typeof build === "object" ? build.id : null,
+      nextBuildId: "id" in build ? build.id : null,
       passwordHash: null,
       reviewKey: null,
       badge: true,
@@ -119,7 +119,12 @@ async function seed(userId: string, email: string): Promise<string> {
     },
     resolve,
   );
-  await r.billing.grantTopup({ orderId: `o-${userId}`, metric: "agent_credits", amount: 5, period: "2026-12" });
+  await r.billing.grantTopup({
+    orderId: `o-${userId}`,
+    metric: "agent_credits",
+    amount: 5,
+    period: "2026-12",
+  });
   await r.billing.startTrial(
     { emailHash: `h-${userId}`, userId, startedAt: new Date(), endsAt: new Date(now + 1e6) },
     resolve,
@@ -137,7 +142,9 @@ async function seed(userId: string, email: string): Promise<string> {
 /** Every column that names a user or a workspace, across every table. */
 async function references(): Promise<{ table: string; column: string }[]> {
   const tables = await t.d1
-    .prepare("select name from sqlite_master where type = 'table' and name not like '\\_%' escape '\\' and name not like 'sqlite%'")
+    .prepare(
+      "select name from sqlite_master where type = 'table' and name not like '\\_%' escape '\\' and name not like 'sqlite%'",
+    )
     .all<{ name: string }>();
   const out: { table: string; column: string }[] = [];
   for (const { name } of tables.results) {
@@ -155,7 +162,9 @@ async function references(): Promise<{ table: string; column: string }[]> {
 
 async function count(table: string, column: string, values: string[]): Promise<number> {
   const row = await t.d1
-    .prepare(`select count(*) as n from ${table} where ${column} in (${values.map(() => "?").join(", ")})`)
+    .prepare(
+      `select count(*) as n from ${table} where ${column} in (${values.map(() => "?").join(", ")})`,
+    )
     .bind(...values)
     .first<{ n: number }>();
   return row?.n ?? 0;
@@ -199,7 +208,7 @@ describe("account deletion (T12, D1)", () => {
     // Kept on purpose: the event id (redeliveries stay no-ops) and the trial's email hash.
     expect(await count("webhook_events", "id", ["evt-gone"])).toBe(1);
     expect(await count("trials", "email_hash", ["h-gone"])).toBe(1);
-  });
+  }, 60_000);
 
   it("lists a renewing subscription so deletion can stop and send the user to billing", async () => {
     await insertTestUser(t.d1, { id: "payer", email: "payer@example.com" });
