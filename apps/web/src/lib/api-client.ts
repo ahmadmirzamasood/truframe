@@ -50,4 +50,7 @@ export const billingApi = {
     call<{ url: string }>("POST", "/api/billing/checkout", { product }),
   portal: () => call<{ url: string }>("POST", "/api/billing/portal", {}),
   trial: () => call<{ endsAt: string }>("POST", "/api/billing/trial", {}),
+  usage: () => call<import("@zerocanvas/protocol").UsageStatus>("GET", "/api/usage"),
+  topup: (pack: "topup-credits" | "topup-mcp") =>
+    call<{ url: string }>("POST", "/api/billing/topup", { pack }),
 };

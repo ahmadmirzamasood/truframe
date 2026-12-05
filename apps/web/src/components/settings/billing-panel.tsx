@@ -6,7 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiRequestError, billingApi } from "@/lib/api-client";
 
-const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+// UTC, so server and browser render the same text (no hydration mismatch).
+const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 
 /** How long to wait for the webhook after checkout before saying it's taking a while. */

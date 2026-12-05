@@ -78,6 +78,7 @@ export function createZeroCanvasServer(ctx: McpContext): McpServer {
       const metered = await meterMcpCall(a.repos.usage, {
         plan: a.plan,
         clientId: ctx.clientId,
+        topups: a.repos.billing,
         tool: "list_projects",
       });
       if (!metered.ok) return error(metered.message);
@@ -122,6 +123,7 @@ export function createZeroCanvasServer(ctx: McpContext): McpServer {
         const metered = await meterMcpCall(a.repos.usage, {
           plan: a.plan,
           clientId: ctx.clientId,
+          topups: a.repos.billing,
           tool: tool.name,
         });
         if (!metered.ok) return error(metered.message);
