@@ -239,4 +239,26 @@ describe("AgentSession", () => {
       agent.ws.close();
     }
   });
+
+  it("runs one agent at a time per Free workspace, across projects (T11)", async () => {
+    // Another turn somewhere in the workspace holds the only Free slot.
+    const runs = forWorkspace(createDb(env.DB as unknown as D1Binding), workspaceId).agentRuns;
+    expect(await runs.acquire("elsewhere", 1)).toBe(true);
+    const agent = await Agent.connect();
+    agent.send({ t: "turn", text: "Add a hero section" });
+    expect(await agent.next((m) => m.t === "turn_end")).toMatchObject({
+      status: "failed",
+      message: expect.stringContaining("one agent at a time"),
+      credits: 0,
+    });
+    // Pro runs three; the refused turn took no slot, and a finished turn frees its own.
+    const pro = await Agent.connect({ plan: "pro" });
+    pro.send({ t: "turn", text: "Add a hero section" });
+    expect(await pro.next((m) => m.t === "turn_end")).toMatchObject({ status: "done" });
+    expect(await runs.active()).toBe(1);
+    await runs.release("elsewhere");
+    expect(await runs.active()).toBe(0);
+    agent.ws.close();
+    pro.ws.close();
+  });
 });
