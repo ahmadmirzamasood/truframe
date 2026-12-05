@@ -1,15 +1,17 @@
 import "server-only";
-import { githubApp, githubConfig } from "@zerocanvas/integrations";
+import { githubApp, githubConfig, vercel, vercelConfig } from "@zerocanvas/integrations";
 import { getServerContext } from "./context";
-import type { ConnectDeps } from "./github";
 import { jobQueue } from "./jobs";
+import type { VercelDeps } from "./vercel";
 
-export async function githubDeps(): Promise<ConnectDeps & { queue: ReturnType<typeof jobQueue> }> {
+export async function publishDeps(): Promise<VercelDeps> {
   const { env, authEnv } = await getServerContext();
   const vars = env as unknown as Record<string, string | undefined>;
-  const config = githubConfig(vars);
+  const github = githubConfig(vars);
+  const onVercel = vercelConfig(vars);
   return {
-    github: config && githubApp(config),
+    github: github && githubApp(github),
+    vercel: onVercel && vercel(onVercel),
     appUrl: new URL(authEnv.BETTER_AUTH_URL).origin,
     secret: vars.INTEGRATIONS_KEY,
     queue: jobQueue(env),

@@ -17,6 +17,7 @@ import {
 import { z } from "zod";
 import { ApiFailure, notFound } from "./api";
 import { parseProjectId } from "./projects";
+import { b64u, cookie, pending, random, redirect, runView } from "./publishing";
 
 type GitHub = ReturnType<typeof githubApp>;
 
@@ -35,71 +36,42 @@ const metaSchema = z.object({
 const unavailable = () =>
   new ApiFailure("INTEGRATION_UNAVAILABLE", "GitHub isn't set up on this server yet.", 503);
 
-function requirePro(ctx: WorkspaceContext) {
+export function requireGitHubPro(ctx: WorkspaceContext) {
   if (!featureFor(planForWorkspace(ctx.workspace), "githubPush"))
     throw new ApiFailure("PLAN_REQUIRED", "Publishing to GitHub is part of Pro.", 403);
 }
 
-async function account(ctx: WorkspaceContext) {
+export async function githubAccount(ctx: WorkspaceContext) {
   const row = await ctx.repos.integrations.get("github");
   return row ? (metaSchema.safeParse(row.meta).data ?? null) : null;
 }
 
-const cookieName = (secure: boolean) => (secure ? "__Host-zc-github" : "zc-github");
-const b64u = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
-const random = () => b64u(crypto.getRandomValues(new Uint8Array(32)));
-
-export type ConnectDeps = {
+export type GitHubDeps = {
   github: GitHub | null;
   appUrl: string;
   /** `INTEGRATIONS_KEY`. */
   secret: string | undefined;
+  queue: (job: JobMessage) => Promise<void>;
 };
-
-const redirect = (location: string, cookie: string) =>
-  new Response(null, {
-    status: 302,
-    headers: { location, "set-cookie": cookie, "cache-control": "no-store" },
-  });
-
-/** The state, PKCE verifier and project of a connection being made, in a cookie only we read. */
-function pending(request: Request, appUrl: string): [string, string, string] | null {
-  const name = cookieName(appUrl.startsWith("https:"));
-  const value = (request.headers.get("cookie") ?? "")
-    .split(/;\s*/)
-    .find((c) => c.startsWith(`${name}=`))
-    ?.slice(name.length + 1)
-    .split(".");
-  return value?.length === 3 ? (value as [string, string, string]) : null;
-}
-
-function cookie(appUrl: string, value: string, maxAge: number) {
-  const secure = appUrl.startsWith("https:");
-  return `${cookieName(secure)}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
-}
 
 const callbackUrl = (appUrl: string) => `${appUrl}/api/integrations/github/callback`;
 
 /** Sends the user to GitHub. GitHub also opens this after an install, without a project. */
 export async function connectGitHub(
   ctx: WorkspaceContext,
-  deps: ConnectDeps,
+  deps: GitHubDeps,
   request: Request,
 ): Promise<Response> {
   if (!deps.github) throw unavailable();
-  requirePro(ctx);
+  requireGitHubPro(ctx);
   const query = new URL(request.url).searchParams;
-  const id = query.get("project") ?? pending(request, deps.appUrl)?.[2];
+  const id = query.get("project") ?? pending(request, deps.appUrl, "github")?.[2];
   // Installed from GitHub's own pages: there is no project to go back to.
-  if (!id) return redirect(`${deps.appUrl}/`, cookie(deps.appUrl, "", 0));
+  if (!id) return redirect(`${deps.appUrl}/`, cookie(deps.appUrl, "github", "", 0));
   const project = await ctx.repos.projects.get(parseProjectId(id));
   if (!project) throw notFound();
   const [state, verifier] = [random(), random()];
-  const next = cookie(deps.appUrl, `${state}.${verifier}.${project.id}`, 900);
+  const next = cookie(deps.appUrl, "github", `${state}.${verifier}.${project.id}`, 900);
   // To choose other repositories; GitHub then opens this again, without a query.
   if (query.has("choose")) return redirect(deps.github.installUrl, next);
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
@@ -116,15 +88,15 @@ export async function connectGitHub(
 /** GitHub sends the user back here. */
 export async function finishGitHub(
   ctx: WorkspaceContext,
-  deps: ConnectDeps,
+  deps: GitHubDeps,
   request: Request,
 ): Promise<Response> {
   if (!deps.github || !deps.secret) throw unavailable();
-  requirePro(ctx);
+  requireGitHubPro(ctx);
   const query = new URL(request.url).searchParams;
-  const [state, verifier = "", projectId = ""] = pending(request, deps.appUrl) ?? [];
+  const [state, verifier = "", projectId = ""] = pending(request, deps.appUrl, "github") ?? [];
   const back = `${deps.appUrl}/${projectId && `p/${parseProjectId(projectId)}?publish=github`}`;
-  const done = cookie(deps.appUrl, "", 0);
+  const done = cookie(deps.appUrl, "github", "", 0);
   // Expired, or not started here: the dialog offers to connect again.
   if (!state || query.get("state") !== state) return redirect(back, done);
   const code = query.get("code");
@@ -136,7 +108,7 @@ export async function finishGitHub(
   if (!connected.repos.length)
     return redirect(
       deps.github.installUrl,
-      cookie(deps.appUrl, `${state}.${verifier}.${projectId}`, 900),
+      cookie(deps.appUrl, "github", `${state}.${verifier}.${projectId}`, 900),
     );
   const repos = connected.repos.map(({ id, installationId, fullName, defaultBranch }) => ({
     id,
@@ -178,7 +150,7 @@ export async function githubStatus(
   const project = await ctx.repos.projects.get(parseProjectId(id));
   if (!project) throw notFound();
   const [connected, run] = await Promise.all([
-    account(ctx),
+    githubAccount(ctx),
     ctx.repos.publishes.get(project.id, "github"),
   ]);
   const target = githubTarget.safeParse(run?.target).data;
@@ -194,31 +166,21 @@ export async function githubStatus(
       })),
     },
     target: target ? { repoId: target.repo.id, branch: target.branch } : null,
-    run:
-      run &&
-      (run.status === "done"
-        ? { state: "done", url: String(run.last?.url), at: run.updatedAt.toISOString() }
-        : run.status === "failed" || ctx.repos.publishes.isDead(run)
-          ? {
-              state: "failed",
-              message: publishErrorMessage(run.error),
-              movedTo: run.movedTo,
-            }
-          : { state: "running" }),
+    run: run && runView(ctx.repos, run),
   };
 }
 
 export async function publishToGitHub(
   ctx: WorkspaceContext,
-  deps: { github: GitHub | null; queue: (job: JobMessage) => Promise<void> },
+  deps: Pick<GitHubDeps, "github" | "queue">,
   id: string,
   input: GitHubPublishInput,
 ): Promise<GitHubPublishStatus> {
   const project = await ctx.repos.projects.get(parseProjectId(id));
   if (!project) throw notFound();
-  requirePro(ctx);
+  requireGitHubPro(ctx);
   if (!deps.github) throw unavailable();
-  const connected = await account(ctx);
+  const connected = await githubAccount(ctx);
   const repo = connected?.repos.find((r) => r.id === input.repoId);
   if (!connected || !repo)
     throw new ApiFailure("INVALID_INPUT", "Choose a repository from the list.", 400);
@@ -240,7 +202,7 @@ export async function publishToGitHub(
     acceptedHead: input.acceptedHead ?? null,
     createdBy: ctx.user.id,
   });
-  if ("busy" in run)
+  if (!("runId" in run))
     throw new ApiFailure("RATE_LIMITED", "This project is already being published.", 429);
   try {
     await deps.queue({ type: "publish", workspaceId: ctx.workspace.id, runId: run.runId });

@@ -15,6 +15,8 @@ import type {
   RevisionView,
   TempLinkInput,
   TempLinkStatus,
+  VercelPublishInput,
+  VercelPublishStatus,
 } from "@zerocanvas/protocol";
 
 export type SyncSummary = {
@@ -142,8 +144,15 @@ export type PublishHost = {
     connectUrl: string;
     disconnect: () => Promise<Result<object>>;
   };
+  /** The site, in the user's own Vercel account. */
+  vercel: {
+    status: () => Promise<Result<VercelPublishStatus>>;
+    publish: (via: VercelPublishInput["via"]) => Promise<Result<VercelPublishStatus>>;
+    connectUrl: string;
+    disconnect: () => Promise<Result<object>>;
+  };
   /** The tab to open the dialog at, when the editor loads. */
-  openAt?: "github";
+  openAt?: "github" | "vercel";
 };
 
 /** History (P8-2): revisions recorded by the project room, each with a stored snapshot. */

@@ -8,6 +8,7 @@ export type Publish = typeof publishes.$inferSelect;
 export type PublishProvider = Publish["provider"];
 
 export const PUBLISH_BUSY = { busy: true } as const;
+export const PUBLISH_LIMIT = { limitReached: true } as const;
 
 /** Where one workspace's projects are published. Every statement filters on `workspaceId`. */
 export function publishesRepo(db: Db, workspaceId: string) {
@@ -37,34 +38,39 @@ export function publishesRepo(db: Db, workspaceId: string) {
       p.updatedAt.getTime() < now - BUILD_STALE_MS,
 
     /**
-     * Queues a run, unless the project's last one is still going. The caller has checked that
-     * the project is in this workspace.
+     * Queues a run, unless the project's last one is still going or `maxProjects` others already
+     * publish to this service. The caller has checked that the project is in this workspace.
      */
     async start(
       input: Pick<
         Publish,
         "projectId" | "provider" | "target" | "last" | "revisionId" | "acceptedHead" | "createdBy"
       >,
+      maxProjects = Number.POSITIVE_INFINITY,
       now = new Date(),
-    ): Promise<Publish | typeof PUBLISH_BUSY> {
-      const set = {
-        ...input,
-        runId: uuidv7(now.getTime()),
-        status: "queued" as const,
-        error: null,
-        movedTo: null,
-        updatedAt: now,
-      };
-      const [row] = await db
-        .insert(publishes)
-        .values({ ...set, workspaceId })
-        .onConflictDoUpdate({
-          target: [publishes.projectId, publishes.provider],
-          set,
-          setWhere: and(eq(publishes.workspaceId, workspaceId), or(sql`not ${running}`, dead(now))),
-        })
-        .returning();
-      return row ?? PUBLISH_BUSY;
+    ): Promise<Publish | typeof PUBLISH_BUSY | typeof PUBLISH_LIMIT> {
+      const runId = uuidv7(now.getTime());
+      const max = Number.isFinite(maxProjects) ? maxProjects : Number.MAX_SAFE_INTEGER;
+      const alive = now.getTime() - BUILD_STALE_MS;
+      const result = await db.run(sql`
+        insert into ${publishes} (project_id, provider, workspace_id, target, last, run_id, revision_id, status, accepted_head, created_by, updated_at)
+        select ${input.projectId}, ${input.provider}, ${workspaceId}, ${JSON.stringify(input.target)},
+          ${input.last && JSON.stringify(input.last)}, ${runId}, ${input.revisionId}, 'queued',
+          ${input.acceptedHead}, ${input.createdBy}, ${now.getTime()}
+        where (select count(*) from ${publishes} p where p.workspace_id = ${workspaceId}
+          and p.provider = ${input.provider} and p.project_id <> ${input.projectId}
+          and (p.last is not null or (p.status in ('queued', 'working') and p.updated_at > ${alive}))) < ${max}
+        on conflict (project_id, provider) do update set target = excluded.target, last = excluded.last,
+          run_id = excluded.run_id, revision_id = excluded.revision_id, status = 'queued', error = null,
+          moved_to = null, accepted_head = excluded.accepted_head, created_by = excluded.created_by,
+          updated_at = excluded.updated_at
+          where workspace_id = ${workspaceId}
+            and (status not in ('queued', 'working') or updated_at <= ${alive})`);
+      const row = await this.get(input.projectId, input.provider);
+      if (result.meta.changes === 1 && row) return row;
+      return row && ["queued", "working"].includes(row.status) && !this.isDead(row, now.getTime())
+        ? PUBLISH_BUSY
+        : PUBLISH_LIMIT;
     },
 
     /** Takes a queued run, so a message delivered twice publishes once. */

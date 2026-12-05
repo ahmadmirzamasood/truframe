@@ -30,6 +30,12 @@ export function mockGitHub(login = "octocat") {
     trees.set(sha, tree);
     return sha;
   };
+  /** As in git, the same content has the same id. */
+  const blobId = (text: string) => {
+    const sha = [...blobs].find(([, t]) => t === text)?.[0] ?? id("b");
+    blobs.set(sha, text);
+    return sha;
+  };
   const sorted = (tree: Record<string, string>) =>
     Object.fromEntries(Object.entries(tree).sort(([a], [b]) => (a < b ? -1 : 1)));
   const descends = (sha: string, from: string): boolean =>
@@ -106,11 +112,7 @@ export function mockGitHub(login = "octocat") {
       repo.branches[name] = body.sha;
       return reply(201, { object: { sha: body.sha } });
     }
-    if (rest === "/git/blobs") {
-      const sha = id("b");
-      blobs.set(sha, atob(body.content));
-      return reply(201, { sha });
-    }
+    if (rest === "/git/blobs") return reply(201, { sha: blobId(atob(body.content)) });
     if (rest === "/git/trees") {
       const tree = { ...trees.get(body.base_tree) };
       for (const e of body.tree as { path: string; sha?: string | null; content?: string }[]) {
@@ -118,12 +120,7 @@ export function mockGitHub(login = "octocat") {
           if (!tree[e.path]) return reply(422);
           delete tree[e.path];
         } else if (e.sha) tree[e.path] = e.sha;
-        else {
-          const known = [...blobs].find(([, text]) => text === e.content)?.[0];
-          const sha = known ?? id("b");
-          blobs.set(sha, e.content ?? "");
-          tree[e.path] = sha;
-        }
+        else tree[e.path] = blobId(e.content ?? "");
       }
       return reply(201, { sha: treeId(sorted(tree)) });
     }

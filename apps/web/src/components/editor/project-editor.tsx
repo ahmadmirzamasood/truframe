@@ -254,9 +254,14 @@ function historyHost(
 }
 
 /** Publishing (P9-2) saves the current version first, so the link shows exactly that one. */
-function publishHost(projectId: string, history: HistoryHost, openAt?: "github"): PublishHost {
+function publishHost(
+  projectId: string,
+  history: HistoryHost,
+  openAt?: PublishHost["openAt"],
+): PublishHost {
   const url = `/api/projects/${projectId}/temp-link`;
   const github = `/api/projects/${projectId}/github`;
+  const vercel = `/api/projects/${projectId}/vercel`;
   /** Saves the current state as a version and publishes that. */
   const publish = async <T,>(to: string, input: object) => {
     const saved = await history.checkpoint();
@@ -277,6 +282,12 @@ function publishHost(projectId: string, history: HistoryHost, openAt?: "github")
       publish: (input) => publish(github, input),
       connectUrl: `/api/integrations/github/connect?project=${projectId}`,
       disconnect: () => call("/api/integrations/github", { method: "DELETE" }),
+    },
+    vercel: {
+      status: () => call(vercel),
+      publish: (via) => publish(vercel, { via }),
+      connectUrl: `/api/integrations/vercel/connect?project=${projectId}`,
+      disconnect: () => call("/api/integrations/vercel", { method: "DELETE" }),
     },
   };
 }
@@ -305,8 +316,8 @@ export function ProjectEditor({
   /** The signed-in user (comment author). */
   me: { id: string; name: string };
   initialThreadId: string | null;
-  /** Opens the Publish dialog: the user comes back from connecting GitHub. */
-  openPublish: boolean;
+  /** Opens the Publish dialog: the user comes back from connecting a service. */
+  openPublish: PublishHost["openAt"];
 }) {
   const client = useRef<DocClient | null>(null);
   const [state, setState] = useState<DocState | null>(null);
@@ -392,7 +403,7 @@ export function ProjectEditor({
     [projectId, historyListeners],
   );
   const publish = useMemo(
-    () => publishHost(projectId, history, openPublish ? "github" : undefined),
+    () => publishHost(projectId, history, openPublish),
     [projectId, history, openPublish],
   );
   const preview = useMemo(

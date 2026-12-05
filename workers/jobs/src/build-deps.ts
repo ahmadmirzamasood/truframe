@@ -5,7 +5,13 @@
 import { compile, loadWorkerCompiler } from "@zerocanvas/compiler-wasm/worker";
 import { loroToDocument } from "@zerocanvas/crdt";
 import { createDb, forWorkspace } from "@zerocanvas/db";
-import { githubApp, githubConfig } from "@zerocanvas/integrations";
+import {
+  githubApp,
+  githubConfig,
+  openVercelAccount,
+  vercel,
+  vercelConfig,
+} from "@zerocanvas/integrations";
 import { LoroDoc } from "loro-crdt";
 import type { BuildDeps } from "./build.ts";
 import { localBuild } from "./local-sandbox.ts";
@@ -34,6 +40,18 @@ export function buildDeps(env: Env, workspaceId: string): BuildDeps {
 }
 
 export function publishDeps(env: Env, workspaceId: string): PublishDeps {
-  const config = githubConfig(env as unknown as Record<string, unknown>);
-  return { ...buildDeps(env, workspaceId), github: config && githubApp(config) };
+  const vars = env as unknown as Record<string, unknown>;
+  const github = githubConfig(vars);
+  const onVercel = vercelConfig(vars);
+  const key = (env as { INTEGRATIONS_KEY?: string }).INTEGRATIONS_KEY;
+  const deps = buildDeps(env, workspaceId);
+  return {
+    ...deps,
+    github: github && githubApp(github),
+    vercel: onVercel && vercel(onVercel),
+    async vercelAccount() {
+      const row = await deps.repos.integrations.get("vercel");
+      return openVercelAccount(row?.encryptedToken, key, workspaceId);
+    },
+  };
 }

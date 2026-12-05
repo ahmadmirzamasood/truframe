@@ -1,6 +1,6 @@
 "use client";
 
-/** Publish dialog (PRD F20): a temporary link for feedback and approval, or GitHub. */
+/** Publish dialog (PRD F20): a temporary link for feedback and approval, Vercel or GitHub. */
 import type { TempLinkStatus } from "@zerocanvas/protocol";
 import { Button } from "@zerocanvas/ui/components/button";
 import {
@@ -19,6 +19,7 @@ import { type FormEvent, useState } from "react";
 import type { PublishHost } from "./host.ts";
 import { GitHubTab } from "./publish-github.tsx";
 import { PublishError, selectClass, usePublish } from "./publish-state.tsx";
+import { VercelTab } from "./publish-vercel.tsx";
 
 const DAYS = [1, 7, 30, 90];
 
@@ -30,16 +31,20 @@ export function PublishDialog(props: { publish: PublishHost; onClose: () => void
         <DialogHeader>
           <DialogTitle>Publish</DialogTitle>
           <DialogDescription>
-            Share the site for feedback, or put its code in your own repository.
+            Share the site for feedback, put it online, or push its code.
           </DialogDescription>
         </DialogHeader>
         <Tabs defaultValue={publish.openAt ?? "link"} className="gap-4">
           <TabsList>
             <TabsTrigger value="link">Temporary link</TabsTrigger>
+            <TabsTrigger value="vercel">Vercel</TabsTrigger>
             <TabsTrigger value="github">GitHub</TabsTrigger>
           </TabsList>
           <TabsContent value="link">
             <LinkTab publish={publish} />
+          </TabsContent>
+          <TabsContent value="vercel">
+            <VercelTab vercel={publish.vercel} />
           </TabsContent>
           <TabsContent value="github">
             <GitHubTab github={publish.github} />
