@@ -1,4 +1,5 @@
 import type { Db } from "../client.ts";
+import { type AccountInventory, accountRepo } from "./account.ts";
 import { AGENT_RUN_LEASE_MS, agentRunsRepo } from "./agent-runs.ts";
 import { assetsRepo } from "./assets.ts";
 import { auditRepo } from "./audit.ts";
@@ -81,7 +82,9 @@ export { AGENT_RUN_LEASE_MS };
 export type WorkspaceRepos = ReturnType<typeof forWorkspace>;
 
 export {
+  type AccountInventory,
   type AuthUser,
+  accountRepo,
   authUsersRepo,
   platformStatsRepo,
   trialUsed,

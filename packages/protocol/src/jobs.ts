@@ -6,6 +6,8 @@ const id = z.uuid();
 export const jobMessage = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("build"), workspaceId: id, buildId: id }),
   z.strictObject({ type: z.literal("publish"), workspaceId: id, runId: id }),
+  /** Account deletion (P10-5): delete a deleted workspace's files under `ws/<id>/` in R2. */
+  z.strictObject({ type: z.literal("purge"), workspaceId: id }),
 ]);
 export type JobMessage = z.infer<typeof jobMessage>;
 

@@ -261,4 +261,20 @@ describe("AgentSession", () => {
     agent.ws.close();
     pro.ws.close();
   });
+  it("purge deletes the conversation and takes no more connections (T12)", async () => {
+    const agent = await Agent.connect({ sub: "leaver" });
+    agent.send({ t: "turn", text: "hello" });
+    await agent.next((m) => m.t === "turn_end");
+    // Closed by the client: a socket the server closes stalls this harness's WebSocket client.
+    agent.ws.close();
+    const stub = (
+      env as unknown as { AGENT_SESSION: DurableObjectNamespace }
+    ).AGENT_SESSION.getByName(`${projectId}:leaver`) as unknown as { purge(): Promise<void> };
+    await stub.purge();
+    const { token } = await signRoomToken(claims({ sub: "leaver" }), SECRET);
+    const res = await server.fetch(`/sessions/${projectId}`, {
+      headers: { Upgrade: "websocket", "Sec-WebSocket-Protocol": `${ROOM_PROTOCOL}, ${token}` },
+    });
+    expect(res.status).toBe(404);
+  });
 });

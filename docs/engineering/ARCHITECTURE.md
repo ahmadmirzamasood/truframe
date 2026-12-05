@@ -261,5 +261,14 @@ All queries are scoped by `workspace_id` through a repository layer; no raw cros
 
 **App headers (P10-4).** `apps/web/src/proxy.ts` runs on every page request (not `/api`, `/_next/static`, `/.well-known`): it makes a nonce, sets the CSP from `apps/web/src/lib/csp.ts` on the request (Next reads the nonce from it) and on the response. Pages render dynamically (`connection()` in the root layout), since a prerendered page can't carry a per-request nonce. `next.config.ts` `headers()` adds the static headers to every response. Room tokens carry `ev` (email verified); publishing, MCP consent and agent turns need it (`requireVerifiedEmail`). `/.well-known/security.txt` and `/security` serve the disclosure contact from `ZEROCANVAS_SECURITY_CONTACT`.
 
+**Account deletion and export (P10-5).** Settings → Account. `DELETE /api/account` (`deleteAccount` in `apps/web/src/lib/server/account.ts`) takes the user's email typed again and refuses while a subscription would still renew (`SUBSCRIPTION_ACTIVE`: cancel in Billing first). It finds the workspaces the user owns with `accountRepo(db, userId)`, the one repo keyed by user that reaches across them, and then works in this order:
+
+1. It revokes the MCP grants in each workspace and deletes the temporary links' KV records. A failure here stops the deletion with nothing deleted.
+2. It deletes the user in one D1 batch. Foreign keys cascade from `users` and `workspaces`; authorship columns in other workspaces are set null; webhook receipts keep their event id without the workspace; the trial's email hash stays so a re-created account gets no second trial.
+3. It calls `purge()` on each project's ProjectRoom and on the user's AgentSession (`<projectId>:<userId>`), which close sockets and `deleteAll()` storage.
+4. It queues `{ type: "purge", workspaceId }`; the jobs worker deletes `ws/<id>/` from R2 a page at a time, and only once the workspace is gone from D1.
+
+Rows go before Durable Object state, so a failed purge leaves unreachable state, logged by id under `[account-delete]` for the operator (runbook), instead of projects reset to their template. A room seeds itself only for a project that exists in D1, so a room token issued before the deletion can't bring a purged room back. `GET /api/account/export` streams one JSON file: the profile, owned workspaces with their skills, integrations (no tokens), usage and audit log, and each project with its document (`ProjectRoom.exportDocument`, which never seeds a room), revisions, comments and asset metadata. 5 an hour per user (`account_exports` counter). Agents and MCP have no tool that reaches either route.
+
 ## 12. Performance budgets
 Canvas 60 fps at 500 layers; compile one page < 30 ms in the worker; design→code < 300 ms p50; op round trip to DO < 150 ms p50 (same region); editor JS < 900 KB gz initial (Code View and the TS service lazy-loaded); compiler WASM < 2.5 MB gz; temp-link build < 90 s p50.

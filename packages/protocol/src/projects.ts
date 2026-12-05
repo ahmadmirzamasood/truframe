@@ -66,6 +66,8 @@ export const API_ERROR_CODES = [
   "ALREADY_SUBSCRIBED",
   "EMAIL_NOT_VERIFIED",
   "TRIAL_USED",
+  "CONFIRMATION_MISMATCH",
+  "SUBSCRIPTION_ACTIVE",
   "INTERNAL",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

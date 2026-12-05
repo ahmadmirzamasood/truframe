@@ -39,11 +39,21 @@ Point-in-time recovery works per object and isn't available in local dev. Restor
 
 R2 can't version objects. Its bucket locks would block the deletes that history retention and account deletion rely on. Instead, make a second bucket and copy the files bucket into it once a week:
 
-1. Create a bucket named `zerocanvas-production-backup`, with a lifecycle rule that deletes objects after 35 days.
+1. Create a bucket named `zerocanvas-production-backup`, with a lifecycle rule that deletes objects after 28 days. Not longer: account deletion promises that data is gone from backups within 30 days (SECURITY "Privacy"). Each weekly copy is a new dated folder, so a file deleted from the files bucket survives only in copies made before, the last of which expires 28 days later. D1 Time Travel and Durable Object recovery keep 30 days, which is the limit.
 2. Create an R2 API token that can read the files bucket and write the backup bucket.
 3. Copy weekly with any S3-compatible tool. For example, rclone (MIT) with an `r2` remote:
    `rclone copy r2:zerocanvas-production-files r2:zerocanvas-production-backup/$(date +%F) --transfers 16`
 4. To restore a file, copy it back to the same key in the files bucket.
+
+## Account deletion: leftovers
+
+Settings → Account deletes an account at once (P10-5): its D1 rows in one batch, then each project's Durable Objects, then a queued job deletes `ws/<workspaceId>/` from R2. The rows go first, so a failure later leaves state nobody can reach rather than projects reset to their template. The web app logs every deletion as `[account-delete]` with counts and, when something failed, the ids:
+
+- `purgeFailed: ["room:<projectId>", "session:<projectId>"]`: that ProjectRoom (or AgentSession, named `<projectId>:<userId>`) still holds its storage. Call its `purge()` from a short admin script with the same bindings as the web app, or let it expire with Durable Object recovery's 30 days if the object is never opened again (rooms refuse to open for a project that isn't in D1).
+- `filesNotQueued: ["<workspaceId>"]`: the purge job wasn't queued. Send `{"type":"purge","workspaceId":"<id>"}` to the jobs queue.
+- `[purge-failed]` from the jobs worker: the queue gave up after its retries. Send the same message again, or delete the prefix with any S3-compatible tool.
+
+The purge job deletes nothing while the workspace still exists in D1, so resending is always safe. Check these logs weekly, so that everything is gone within 30 days.
 
 ## Restore drill
 

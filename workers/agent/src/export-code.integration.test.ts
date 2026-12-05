@@ -81,6 +81,13 @@ beforeAll(async () => {
   )
     .bind(WS, Date.now())
     .run();
+  // A room seeds itself only for a project that exists in D1 (P10-5).
+  for (const c of [claims("nextjs"), claims("astro")])
+    await env.DB.prepare(
+      "INSERT INTO projects (id, workspace_id, name, framework, template_id, created_by, created_at, updated_at) VALUES (?, ?, 'Site', ?, 'landing', 'owner', ?, ?)",
+    )
+      .bind(c.pid, WS, c.framework, Date.now(), Date.now())
+      .run();
   for (const c of [claims("nextjs"), claims("astro")]) {
     const doc = await room(c).agentDocument(c);
     const added = await room(c).agentTransaction(c, "add-image", [
