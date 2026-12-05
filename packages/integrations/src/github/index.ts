@@ -15,6 +15,21 @@ export type GitHubConfig = {
   fetch?: typeof fetch;
 };
 
+/** From the secrets in docs/runbooks/github-app-setup.md; null until all of them are set. */
+export function githubConfig(env: Record<string, unknown>): GitHubConfig | null {
+  const value = (name: string) => {
+    const v = env[`GITHUB_APP_${name}`];
+    return typeof v === "string" ? v : "";
+  };
+  const config = {
+    clientId: value("CLIENT_ID"),
+    clientSecret: value("CLIENT_SECRET"),
+    privateKey: value("PRIVATE_KEY"),
+    slug: value("SLUG"),
+  };
+  return Object.values(config).every(Boolean) ? config : null;
+}
+
 export type GitHubRepo = {
   id: number;
   installationId: number;

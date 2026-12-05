@@ -17,6 +17,7 @@ import {
   writeSite,
 } from "@zerocanvas/protocol";
 import { ApiFailure, notFound } from "./api";
+import { jobQueue } from "./jobs";
 import { parseProjectId } from "./projects";
 
 /** Unfinished builds per workspace: an abuse limit, not a plan limit. */
@@ -35,16 +36,7 @@ export function sitesDeps(env: CloudflareEnv): SitesDeps {
   return {
     kv: env.CONFIG,
     sitesUrl: vars.ZEROCANVAS_SITES_URL,
-    async queue(job) {
-      // Queues don't cross `wrangler dev` processes, so locally the jobs worker takes it over HTTP.
-      const local = vars.ZEROCANVAS_ENV === "local" && vars.ZEROCANVAS_JOBS_URL;
-      if (!local) return void (await env.JOBS.send(job));
-      const res = await fetch(new URL("/dev/jobs", local), {
-        method: "POST",
-        body: JSON.stringify(job),
-      });
-      if (!res.ok) throw new Error("The jobs worker refused the job");
-    },
+    queue: jobQueue(env),
   };
 }
 

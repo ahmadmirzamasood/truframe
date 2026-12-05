@@ -17,13 +17,13 @@ export default async function EditorPage({
   searchParams,
 }: {
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ comment?: string | string[] }>;
+  searchParams: Promise<{ comment?: string | string[]; publish?: string | string[] }>;
 }) {
   const { projectId } = await params;
   if (!isProjectId(projectId)) notFound();
   const { repos, workspace, user } = await requireWorkspace();
   // `?comment=<thread>` from a notification email; only an id-shaped value is passed on.
-  const comment = (await searchParams).comment;
+  const { comment, publish } = await searchParams;
   const initialThreadId =
     typeof comment === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(comment) ? comment : null;
   const project = await repos.projects.get(projectId);
@@ -48,6 +48,7 @@ export default async function EditorPage({
       skills={skills}
       me={{ id: user.id, name: user.name }}
       initialThreadId={initialThreadId}
+      openPublish={publish === "github"}
     />
   );
 }

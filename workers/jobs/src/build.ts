@@ -35,7 +35,7 @@ export const buildPrefix = (workspaceId: string, buildId: string) =>
   `ws/${workspaceId}/builds/${buildId}`;
 
 /** A failure the user can read about; anything else is ours and is retried. */
-class BuildFailed extends Error {
+export class BuildFailed extends Error {
   constructor(readonly code: BuildError) {
     super(code);
   }
@@ -68,25 +68,26 @@ export async function runBuild(deps: BuildDeps, buildId: string): Promise<Build 
   }
 }
 
-async function buildSite(deps: BuildDeps, build: Build) {
-  const { repos, files } = deps;
+/** The generated project at a saved version: its code, and its images from R2. */
+export async function generate(
+  { repos, files, openSnapshot, compile }: Omit<BuildDeps, "sandbox" | "sized">,
+  at: { projectId: string; revisionId: string },
+) {
   const ws = repos.workspaceId;
-  const project = await repos.projects.get(build.projectId);
-  const revision = project && (await repos.revisions.get(project.id, build.revisionId));
+  const project = await repos.projects.get(at.projectId);
+  const revision = project && (await repos.revisions.get(project.id, at.revisionId));
   const snapshot = revision?.snapshotKey && (await files.get(`ws/${ws}/${revision.snapshotKey}`));
   if (!project || !snapshot) throw new BuildFailed("REVISION_MISSING");
 
-  const doc = deps.openSnapshot(new Uint8Array(await snapshot.arrayBuffer()));
-  const output = deps.compile(doc);
-  const source: TarSource[] = Object.entries(output.files).map(([path, text]) =>
-    textFile(path, text),
-  );
+  const doc = openSnapshot(new Uint8Array(await snapshot.arrayBuffer()));
+  const output = compile(doc);
+  const assets: (TarSource & { body: () => Promise<ReadableStream<Uint8Array>> })[] = [];
   for (const asset of output.assets) {
     // The workspace prefix is added here: a document can't name another tenant's files.
     const key = `ws/${ws}/${asset.key}`;
     const size = (await files.head(key))?.size;
     if (size === undefined) throw new BuildFailed("ASSET_MISSING");
-    source.push({
+    assets.push({
       path: asset.path,
       size,
       body: async () => {
@@ -97,10 +98,17 @@ async function buildSite(deps: BuildDeps, build: Build) {
     });
   }
 
+  return { project, doc, code: output.files, assets };
+}
+
+async function buildSite(deps: BuildDeps, build: Build) {
+  const { repos, files } = deps;
+  const { project, doc, code, assets } = await generate(deps, build);
+  const source = [...Object.entries(code).map(([path, text]) => textFile(path, text)), ...assets];
   const result = await deps
     .sandbox(build.id)
     .build(writeTar(source), { framework: project.framework });
-  const prefix = buildPrefix(ws, build.id);
+  const prefix = buildPrefix(repos.workspaceId, build.id);
   await files.put(`${prefix}/build.log`, result.log);
   // So that a comment on the site (P9-3) lands on its page in the editor.
   await files.put(

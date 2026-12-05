@@ -20,7 +20,7 @@ Then generate a **client secret** and a **private key** (a `.pem` file).
 
 ## Secrets
 
-The publishing code reads these. Set them as Workers secrets; never commit them or paste them into a chat.
+The publishing code reads these. Set all four as Workers secrets on the web app and on the jobs worker; never commit them or paste them into a chat.
 
 | Name | Value |
 |---|---|

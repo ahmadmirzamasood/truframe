@@ -313,3 +313,34 @@ export const tempLinks = sqliteTable(
   },
   (t) => [index("temp_links_workspace_idx").on(t.workspaceId, t.expiresAt)],
 );
+
+/** Where a project is published, and its latest run (P9-4, P9-5). One row per service. */
+export const publishes = sqliteTable(
+  "publishes",
+  {
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    provider: text("provider", { enum: ["github", "vercel"] }).notNull(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    /** The repository and branch, or the Vercel project. */
+    target: text("target", { mode: "json" }).notNull().$type<Record<string, unknown>>(),
+    /** What the last successful run left there; null before it, and when the target changes. */
+    last: text("last", { mode: "json" }).$type<Record<string, unknown>>(),
+    runId: text("run_id").notNull(),
+    revisionId: text("revision_id").notNull(),
+    status: text("status", { enum: ["queued", "working", "done", "failed"] }).notNull(),
+    error: text("error"),
+    /** A branch someone else changed: its head, so the user can decide to build on it. */
+    movedTo: text("moved_to"),
+    acceptedHead: text("accepted_head"),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.projectId, t.provider] }),
+    index("publishes_run_idx").on(t.workspaceId, t.runId),
+  ],
+);

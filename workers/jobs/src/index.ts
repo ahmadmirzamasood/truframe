@@ -14,17 +14,20 @@ const workerName = "zerocanvas-jobs" as const;
 
 const jobs = (env: Env): Jobs => ({
   async run(job) {
-    const [{ runBuild }, { buildDeps }] = await Promise.all([
+    const [{ runBuild }, { runPublish }, { buildDeps, publishDeps }] = await Promise.all([
       import("./build.ts"),
+      import("./publish.ts"),
       import("./build-deps.ts"),
     ]);
+    if (job.type === "publish") return runPublish(publishDeps(env, job.workspaceId), job.runId);
     const deps = buildDeps(env, job.workspaceId);
     await runBuild(deps, job.buildId);
     await goLive(deps.repos, env.CONFIG, job.buildId);
   },
   async giveUp(job) {
-    const { builds } = forWorkspace(createDb(env.DB), job.workspaceId);
-    await builds.finish(job.buildId, { error: "UNAVAILABLE" });
+    const { builds, publishes } = forWorkspace(createDb(env.DB), job.workspaceId);
+    if (job.type === "publish") await publishes.finish(job.runId, { error: "UNAVAILABLE" });
+    else await builds.finish(job.buildId, { error: "UNAVAILABLE" });
   },
 });
 
