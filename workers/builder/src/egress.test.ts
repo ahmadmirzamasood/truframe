@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mayFetch, outboundHeaders } from "./egress.ts";
+import { mayFetch, outboundHeaders, withRetry } from "./egress.ts";
 
 describe("build egress allowlist", () => {
   it("allows npm packages and Google Fonts", () => {
@@ -34,5 +34,31 @@ describe("build egress allowlist", () => {
       new Headers({ authorization: "Bearer x", cookie: "a=b", "x-leak": "1", accept: "*/*" }),
     );
     expect([...out.keys()]).toEqual(["accept"]);
+  });
+});
+
+describe("withRetry", () => {
+  const ok = () => new Response("font");
+  const busy = () => new Response("busy", { status: 503 });
+  const lost = () => {
+    throw new Error("Network connection lost");
+  };
+  const run = (...answers: (() => Response)[]) => {
+    let calls = 0;
+    const result = withRetry(async () => (answers[calls++] ?? busy)(), 0);
+    return result.then(
+      (res) => [res.status, calls],
+      (e) => [e.message, calls],
+    );
+  };
+
+  it("tries again after a lost connection or a server error", async () => {
+    expect(await run(lost, busy, ok)).toEqual([200, 3]);
+  });
+
+  it("gives the last answer after three tries, and a refusal at once", async () => {
+    expect(await run(busy, busy, busy, ok)).toEqual([503, 3]);
+    expect(await run(lost, lost, lost, ok)).toEqual(["Network connection lost", 3]);
+    expect(await run(() => new Response("", { status: 404 }), ok)).toEqual([404, 1]);
   });
 });
