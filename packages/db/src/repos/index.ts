@@ -6,6 +6,7 @@ import { billingRepo, trialUsed, webhookEventsRepo } from "./billing.ts";
 import { buildsRepo } from "./builds.ts";
 import { commentsRepo } from "./comments.ts";
 import { integrationsRepo } from "./integrations.ts";
+import { platformStatsRepo } from "./platform.ts";
 import { projectsRepo } from "./projects.ts";
 import { publishesRepo } from "./publishes.ts";
 import { revisionsRepo } from "./revisions.ts";
@@ -76,4 +77,11 @@ export function forWorkspace(db: Db, workspaceId: string) {
 
 export type WorkspaceRepos = ReturnType<typeof forWorkspace>;
 
-export { type AuthUser, authUsersRepo, trialUsed, webhookEventsRepo, workspacesRepo };
+export {
+  type AuthUser,
+  authUsersRepo,
+  platformStatsRepo,
+  trialUsed,
+  webhookEventsRepo,
+  workspacesRepo,
+};

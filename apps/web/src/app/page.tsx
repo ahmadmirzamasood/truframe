@@ -12,7 +12,7 @@ export default function HomePage() {
       </p>
       <div>
         <Button asChild>
-          <a href="/api/health">Check platform status</a>
+          <a href="/status">Check platform status</a>
         </Button>
       </div>
     </main>
