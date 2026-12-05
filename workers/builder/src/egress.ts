@@ -33,3 +33,17 @@ export function outboundHeaders(from: Headers): Headers {
   }
   return out;
 }
+
+/** Up to three tries: a build that can't download one font fails as a whole. */
+export async function withRetry(get: () => Promise<Response>, waitMs = 500): Promise<Response> {
+  for (let left = 2; ; left--) {
+    try {
+      const res = await get();
+      if (res.status < 500 || !left) return res;
+      await res.body?.cancel();
+    } catch (e) {
+      if (!left) throw e;
+    }
+    await new Promise((done) => setTimeout(done, waitMs));
+  }
+}
