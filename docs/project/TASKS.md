@@ -99,7 +99,7 @@
 - [x] **P9-8** ZIP code export (Pro). *Done when* ZIP builds with `npm i && npm run build`. Download ZIP in Code View; `workers/agent/src/export-code.ts`. Evidence: `export-code.integration.test.ts` (Next.js and Astro projects with an image, unzipped and built in CI; plan checked in the agent worker), e2e `editor-code-read-only.spec.ts` (Free is refused).
 
 ## P10 Billing, hardening, beta
-- [ ] **P10-1** Polar products, checkout, portal, webhooks (verified, idempotent), plan sync, 14-day trial, downgrade read-only rules. *Done when* sandbox e2e + T10.
+- [x] **P10-1** Polar products, checkout, portal, webhooks (verified, idempotent), plan sync, 14-day trial, downgrade read-only rules. *Done when* sandbox e2e + T10. Polar behind `BillingProvider` (`packages/billing/src/polar.ts`, plain `fetch`), Settings → Billing (`/settings/billing`), `POST /api/billing/webhooks/polar` as the only path that changes a paid plan, our own 14-day trial (once per email hash, verified email, no card), and the downgrade rule (newest N projects editable, the rest read-only through viewer room tokens and MCP; nothing deleted). T10: `apps/web/src/lib/server/billing.test.ts`; sandbox e2e against the local mock Polar: `e2e/billing.spec.ts`. **Blocked:** the same flow against Polar's real sandbox needs the owner's Polar organization, products, token and webhook (`docs/runbooks/billing-setup.md`).
 - [ ] **P10-2** Usage meters UI and 80%/100% warnings; top-up packs. *Done when* e2e.
 - [ ] **P10-3** Server-side limit audit across ops, jobs, agent, MCP. *Done when* T11 green.
 - [ ] **P10-4** Security review of every `docs/engineering/SECURITY.md` control; fixes; `security.txt`. *Done when* checklist green.

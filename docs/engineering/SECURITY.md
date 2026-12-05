@@ -38,7 +38,7 @@
 - [x] Upload pipeline: sniffing, SVG sanitizer, size limits, sandbox CSP on serve. (P5-4: `packages/integrations/src/assets`, `apps/web/src/lib/server/assets.ts`; T4 green. Files are served from the app origin with `sandbox` CSP and `nosniff` until the usercontent domain exists; moving them there is part of the domain setup.)
 - [x] Token encryption with key rotation support; no tokens in logs (log redaction middleware). (P9-6: `packages/integrations/src/secrets`, `packages/protocol/src/redact.ts`; T7 green)
 - [ ] Agent and MCP tool allowlist; no publish/billing/delete-project tools; per-turn budgets.
-- [ ] Webhook signature verification + idempotency.
+- [x] Webhook signature verification + idempotency. (P10-1: `verifyWebhook` in `packages/billing/src/polar.ts`, `handleBillingWebhook` in `apps/web/src/lib/server/billing.ts`; T10 in `apps/web/src/lib/server/billing.test.ts` and `e2e/billing.spec.ts`.)
 - [ ] Rate limits on auth, uploads, agent, MCP, builds, exports.
 - [ ] Turnstile on signup; email verification gating.
 - [x] Temp link takedown switch and abuse reporting. (P9-2: `docs/runbooks/takedown.md`; T6 green. Builds with a password or card field are refused; scanning for other phishing patterns is still to do.)
@@ -57,7 +57,7 @@
 | T7 | Integration tokens are encrypted in D1 and absent from logs (log scan test) | P8 |
 | T8 | Agent with injected instructions in page text/comments/skills does not call disallowed tools or exceed budget | P7 |
 | T9 | MCP token for project X cannot touch project Y; quota and rate limit enforced | P7 |
-| T10 | Forged billing webhook rejected; duplicate event processed once | P9 |
+| T10 | Forged billing webhook rejected; duplicate event processed once | P10-1: `apps/web/src/lib/server/billing.test.ts` (forged, re-signed, stale and unsigned deliveries get 403 and change nothing; a duplicate delivery is applied and audited once; an older event can't undo a newer one), `e2e/billing.spec.ts` (forged request over HTTP gets 403) |
 | T11 | Plan limits enforced server-side when the UI is bypassed (direct API/WS) | P9 |
 | T12 | Account deletion removes D1 rows, R2 objects and DO state | P9 |
 

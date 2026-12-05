@@ -7,7 +7,7 @@
 
 import { McpServer } from "@modelcontextprotocol/server";
 import { TOOLS } from "@zerocanvas/agent-tools";
-import { planForWorkspace } from "@zerocanvas/billing";
+import { limitFor, planForWorkspace } from "@zerocanvas/billing";
 import { createDb, forWorkspace, workspacesRepo } from "@zerocanvas/db";
 import type { McpGrantProps, RoomClaims } from "@zerocanvas/protocol";
 import { z } from "zod";
@@ -61,7 +61,9 @@ export function createZeroCanvasServer(ctx: McpContext): McpServer {
     const project = await repos.projects.get(pid);
     if (!project)
       return { ok: false as const, message: `Project ${pid} doesn't exist or was deleted.` };
-    return { ok: true as const, repos, plan, membership, project };
+    // Over the plan's project count after a downgrade: readable, not editable (BILLING §4).
+    const editable = await repos.projects.isEditable(project.id, limitFor(plan, "projects"));
+    return { ok: true as const, repos, plan, membership, project, editable };
   }
 
   server.registerTool(
@@ -109,6 +111,10 @@ export function createZeroCanvasServer(ctx: McpContext): McpServer {
         >;
         const a = await access(pid);
         if (!a.ok || !a.project) return error(a.ok ? "Project not found." : a.message);
+        if (write && !a.editable)
+          return error(
+            "This project is read-only on the workspace's current plan. Upgrade, or delete a newer project, to edit it.",
+          );
         if (write && !props.scopes.includes("write"))
           return error(
             "This connection is read-only. Reconnect and allow changes to edit the design.",
@@ -127,7 +133,7 @@ export function createZeroCanvasServer(ctx: McpContext): McpServer {
             sub: props.userId,
             ws: props.workspaceId,
             pid: a.project.id,
-            role: a.membership.role,
+            role: a.editable ? a.membership.role : "viewer",
             plan: a.plan,
             framework: a.project.framework,
             templateId:

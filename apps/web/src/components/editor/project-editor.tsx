@@ -302,6 +302,7 @@ export function ProjectEditor({
   me,
   initialThreadId,
   openPublish,
+  readOnly,
 }: {
   projectId: string;
   projectName: string;
@@ -318,6 +319,8 @@ export function ProjectEditor({
   initialThreadId: string | null;
   /** Opens the Publish dialog: the user comes back from connecting a service. */
   openPublish: PublishHost["openAt"];
+  /** Why the plan makes this project read-only, or null (BILLING §4 downgrade rule). */
+  readOnly: string | null;
 }) {
   const client = useRef<DocClient | null>(null);
   const [state, setState] = useState<DocState | null>(null);
@@ -435,6 +438,9 @@ export function ProjectEditor({
       pickers,
       preview,
       code: codeAccess,
+      readOnly: readOnly
+        ? { message: readOnly, actionHref: "/settings/billing", actionLabel: "See plans" }
+        : null,
       downloadCode: () => downloadCode(projectId),
       agent,
       comments,
@@ -450,6 +456,7 @@ export function ProjectEditor({
       pickers,
       preview,
       codeAccess,
+      readOnly,
       agent,
       comments,
       history,

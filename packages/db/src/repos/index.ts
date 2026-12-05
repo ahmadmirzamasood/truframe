@@ -2,6 +2,7 @@ import type { Db } from "../client.ts";
 import { assetsRepo } from "./assets.ts";
 import { auditRepo } from "./audit.ts";
 import { type AuthUser, authUsersRepo } from "./auth-users.ts";
+import { billingRepo, trialUsed, webhookEventsRepo } from "./billing.ts";
 import { buildsRepo } from "./builds.ts";
 import { commentsRepo } from "./comments.ts";
 import { integrationsRepo } from "./integrations.ts";
@@ -20,6 +21,14 @@ export {
   type StorageUsage,
 } from "./assets.ts";
 export type { AuditEntry } from "./audit.ts";
+export {
+  type PlanResolver,
+  type StoredPlan,
+  type Subscription,
+  type SubscriptionInput,
+  TRIAL_USED,
+  type Trial,
+} from "./billing.ts";
 export { BUILD_STALE_MS, BUILDS_BUSY, type Build } from "./builds.ts";
 export type {
   CommentBreakpoint,
@@ -61,9 +70,10 @@ export function forWorkspace(db: Db, workspaceId: string) {
     builds: buildsRepo(db, workspaceId),
     tempLinks: tempLinksRepo(db, workspaceId),
     publishes: publishesRepo(db, workspaceId),
+    billing: billingRepo(db, workspaceId),
   };
 }
 
 export type WorkspaceRepos = ReturnType<typeof forWorkspace>;
 
-export { type AuthUser, authUsersRepo, workspacesRepo };
+export { type AuthUser, authUsersRepo, trialUsed, webhookEventsRepo, workspacesRepo };

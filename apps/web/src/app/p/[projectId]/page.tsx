@@ -1,11 +1,11 @@
-import { codeAccess, planForWorkspace } from "@zerocanvas/billing";
+import { codeAccess, limitFor, planForWorkspace } from "@zerocanvas/billing";
 import { BUILTIN_SKILLS } from "@zerocanvas/skills";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectEditor } from "@/components/editor/project-editor";
 import { getServerContext } from "@/lib/server/context";
 import { previewOrigin } from "@/lib/server/preview";
-import { isProjectId } from "@/lib/server/projects";
+import { isProjectId, PLAN_READ_ONLY_MESSAGE } from "@/lib/server/projects";
 import { requireWorkspace } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +29,8 @@ export default async function EditorPage({
   const project = await repos.projects.get(projectId);
   if (!project) notFound();
   const { env } = await getServerContext();
+  const plan = planForWorkspace(workspace);
+  const editable = await repos.projects.isEditable(project.id, limitFor(plan, "projects"));
   const agentEnabled = Boolean(
     (env as unknown as { ZEROCANVAS_AGENT_URL?: string }).ZEROCANVAS_AGENT_URL,
   );
@@ -43,7 +45,8 @@ export default async function EditorPage({
       projectId={project.id}
       projectName={project.name}
       previewOrigin={previewOrigin(await getServerContext())}
-      codeAccess={codeAccess(planForWorkspace(workspace))}
+      codeAccess={codeAccess(plan)}
+      readOnly={editable ? null : PLAN_READ_ONLY_MESSAGE}
       agentEnabled={agentEnabled}
       skills={skills}
       me={{ id: user.id, name: user.name }}

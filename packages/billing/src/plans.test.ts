@@ -50,15 +50,22 @@ describe("assertWithinLimit", () => {
     } catch (e) {
       expect(e).toMatchObject({ plan: "free", key: "projects", limit: 3, current: 3 });
       expect((e as Error).message).toBe(
-        "The Free plan includes 3 projects. Delete a project you no longer need, or upgrade to Pro when it's available.",
+        "The Free plan includes 3 projects. Delete a project you no longer need, or upgrade to Pro in Settings → Billing.",
       );
     }
   });
 });
 
 describe("planForWorkspace and usagePeriod", () => {
-  it("defaults every workspace to Free until subscriptions exist", () => {
-    expect(planForWorkspace({ id: "w" })).toBe("free");
+  it("is Pro only while the stored plan hasn't expired", () => {
+    const now = new Date("2026-12-05T12:00:00Z");
+    expect(planForWorkspace({ planId: "free", planExpiresAt: null }, now)).toBe("free");
+    expect(planForWorkspace({ planId: "pro", planExpiresAt: null }, now)).toBe("pro");
+    expect(
+      planForWorkspace({ planId: "pro", planExpiresAt: new Date("2026-12-05T12:00:01Z") }, now),
+    ).toBe("pro");
+    expect(planForWorkspace({ planId: "pro", planExpiresAt: now }, now)).toBe("free");
+    expect(planForWorkspace({ planId: "team", planExpiresAt: null }, now)).toBe("free");
   });
 
   it("uses UTC months", () => {

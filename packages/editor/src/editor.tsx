@@ -83,19 +83,21 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
   const [viewing, setViewing] = useState<{ revision: RevisionView; doc: ProjectDocument } | null>(
     null,
   );
+  const planLock = liveHost.readOnly ?? null;
   const host = useMemo<EditorHost>(
     () =>
-      viewing
+      viewing || planLock
         ? {
             ...liveHost,
-            doc: viewing.doc,
-            apply: () => READ_ONLY,
+            doc: viewing ? viewing.doc : liveHost.doc,
+            apply: () =>
+              viewing ? READ_ONLY : { message: planLock?.message ?? READ_ONLY.message },
             undo: noop,
             redo: noop,
             sync: { ...liveHost.sync, canUndo: false, canRedo: false },
           }
         : liveHost,
-    [liveHost, viewing],
+    [liveHost, viewing, planLock],
   );
   // Unchanged layers keep their identity between versions, so memoized rows skip them and an
   // identical version (the room confirming our own change) doesn't recompile.
@@ -547,7 +549,10 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
         {fontCss ? <link rel="stylesheet" href={fontCss} data-testid="canvas-fonts" /> : null}
         <main aria-label={view === "design" ? "Canvas" : "Code"} className="relative min-h-0">
           {view === "design" ? (
-            <InsertToolbar onInsert={insert} disabled={!doc || !page || Boolean(viewing)} />
+            <InsertToolbar
+              onInsert={insert}
+              disabled={!doc || !page || Boolean(viewing) || Boolean(planLock)}
+            />
           ) : null}
           {viewing ? (
             <div
@@ -573,6 +578,21 @@ export function DesignEditor({ host: liveHost, backHref, Link }: DesignEditorPro
               >
                 Back to current
               </button>
+            </div>
+          ) : null}
+          {planLock && !viewing ? (
+            <div
+              role="status"
+              data-testid="plan-read-only"
+              className="absolute top-3 left-1/2 z-20 flex w-max max-w-[90%] -translate-x-1/2 items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 py-1 pr-1 pl-3 text-xs text-amber-950 shadow-sm"
+            >
+              <span>{planLock.message}</span>
+              <Link
+                href={planLock.actionHref}
+                className="shrink-0 rounded-full bg-amber-600 px-2.5 py-0.5 font-medium text-white hover:bg-amber-700"
+              >
+                {planLock.actionLabel}
+              </Link>
             </div>
           ) : null}
           {view === "design" && main && !viewing ? (
