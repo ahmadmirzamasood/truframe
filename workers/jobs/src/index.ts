@@ -7,6 +7,7 @@ import { compactHistory } from "./history.ts";
 import { goLive } from "./live.ts";
 import { handleMessage, type Jobs } from "./queue.ts";
 import { resealIntegrations } from "./reseal.ts";
+import { type SpendEnv, watchSpend } from "./spend.ts";
 
 redactLogs();
 
@@ -47,10 +48,15 @@ export default {
   async queue(batch, env): Promise<void> {
     await Promise.all(batch.messages.map((m) => handleMessage(m, jobs(env))));
   },
-  /** Daily: history retention by plan (P8-3), and key rotation (P9-6). */
+  /** Daily: history retention by plan (P8-3), spend watch (P10-7) and key rotation (P9-6). */
   async scheduled(_controller, env, ctx): Promise<void> {
     ctx.waitUntil(
       compactHistory(createDb(env.DB), env.FILES).then((r) => console.info("History retention", r)),
+    );
+    ctx.waitUntil(
+      watchSpend(createDb(env.DB), env.CONFIG, env as Env & SpendEnv).then((r) =>
+        console.info("Spend watch", { alerts: r.alerts.length, emailed: r.emailed }),
+      ),
     );
     const { INTEGRATIONS_KEY } = env as Env & { INTEGRATIONS_KEY?: string };
     if (INTEGRATIONS_KEY)

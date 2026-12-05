@@ -1,0 +1,96 @@
+# Backups, restore, spend alerts and status
+
+Owner runbook (P10-7). Everything below needs the Cloudflare account, which isn't connected yet: each live step is **blocked** until the owner runs it. Only the local restore drill has been run (see "Drill log").
+
+## What holds data, and how it's backed up
+
+| Store | What's in it | Backup | Window |
+| --- | --- | --- | --- |
+| D1 (`zerocanvas-<env>`) | Users, workspaces, projects, revisions metadata, billing, audit log | **Time Travel**, always on, no setup | 7 days on Workers Free, 30 days on Workers Paid |
+| Durable Objects (ProjectRoom, AgentSession) | The live Loro document of each project | **SQLite point-in-time recovery**, built in | 30 days |
+| R2 (`zerocanvas-<env>-files`) | Revision snapshots, assets, build output | **No versioning in R2.** Weekly copy to a backup bucket (below) | As long as the backup bucket keeps it |
+| History (in R2 + D1) | Every revision of every project | Restore inside the app (History tab) | The plan's `historyDays` |
+
+Use the Workers Paid plan in production, so D1 keeps 30 days.
+
+## D1: restore with Time Travel
+
+```powershell
+pnpm --filter @zerocanvas/web exec wrangler d1 time-travel info zerocanvas-production
+```
+
+```powershell
+pnpm --filter @zerocanvas/web exec wrangler d1 time-travel info zerocanvas-production --timestamp=2026-12-05T03:00:00Z
+```
+
+```powershell
+pnpm --filter @zerocanvas/web exec wrangler d1 time-travel restore zerocanvas-production --timestamp=2026-12-05T03:00:00Z
+```
+
+- A restore replaces the database in place. It prints a bookmark for the state just before the restore; write it down. To undo the restore, run `restore --bookmark=<that bookmark>`.
+- Everything written after the timestamp is lost. If you only need some rows back, restore into a copy instead: `wrangler d1 export zerocanvas-production --remote --output before.sql` first, then restore, export what you need, and restore the bookmark.
+- Tell users before restoring production. Stop the jobs worker's cron first so it doesn't run between the restore and the check.
+
+## Durable Objects: restore one project's live document
+
+Point-in-time recovery works per object and isn't available in local dev. Restoring needs a short admin script in `workers/realtime` that calls `ctx.storage.getBookmarkForTime(time)` and then `ctx.storage.onNextSessionRestoreBookmark(bookmark)`, followed by `ctx.abort()` so the object restarts on the restored state. That script hasn't been written. For a single project, restoring a revision from the History tab is the safer route: it's non-destructive and undoable.
+
+## R2: weekly copy
+
+R2 can't version objects. Its bucket locks would block the deletes that history retention and account deletion rely on. Instead, make a second bucket and copy the files bucket into it once a week:
+
+1. Create a bucket named `zerocanvas-production-backup`, with a lifecycle rule that deletes objects after 35 days.
+2. Create an R2 API token that can read the files bucket and write the backup bucket.
+3. Copy weekly with any S3-compatible tool. For example, rclone (MIT) with an `r2` remote:
+   `rclone copy r2:zerocanvas-production-files r2:zerocanvas-production-backup/$(date +%F) --transfers 16`
+4. To restore a file, copy it back to the same key in the files bucket.
+
+## Restore drill
+
+Run it locally after each schema migration, and at least once a month:
+
+```powershell
+node scripts/backup-drill.ts
+```
+
+The drill exports the local D1 database, restores it into an empty database in a temporary folder, and checks that every table has the same row count. `wrangler d1 export` writes each CREATE TABLE next to its rows, so a plain re-import fails with "no such table". The script moves every CREATE TABLE ahead of the rows first. Use the same approach to import any production export by hand.
+
+In staging (**blocked**: needs the account), run the drill for real. Note the time, create a test project, restore D1 to the noted time with Time Travel, check that the project is gone, then restore the printed bookmark and check that it's back. Record each run below.
+
+### Drill log
+
+| Date | Where | Result |
+| --- | --- | --- |
+| 2026-12-05 | Local (Miniflare), `node scripts/backup-drill.ts` | 22 tables, 4,923 rows, every count matched; 1.6 MB export; 55 s |
+| — | Staging, Time Travel restore and undo | Blocked: Cloudflare account not connected |
+
+## Spend alerts
+
+**In the app (built).** Every day at 03:17 UTC, the jobs worker adds up the month's agent credits, builds and stored bytes across all workspaces. It logs `[spend-alert]` for each threshold passed, and emails the owner at most once a day. Settings are worker vars and secrets on `zerocanvas-jobs-<env>`:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ZEROCANVAS_ALERT_EMAIL` | (none: log only) | Who gets the email. It also needs `RESEND_API_KEY` and `EMAIL_FROM`. |
+| `SPEND_ALERT_MONTHLY_USD` | 100 | Estimated month-to-date cost |
+| `SPEND_ALERT_DAILY_BUILDS` | 1000 | Builds in the last 24 h, all workspaces |
+| `SPEND_ALERT_WORKSPACE_DAILY_BUILDS` | 200 | Builds in the last 24 h by one workspace (abuse) |
+| `SPEND_ALERT_STORAGE_GB` | 50 | Stored asset bytes |
+
+The cost estimate uses rough unit costs in `workers/jobs/src/spend.ts` (`DEFAULT_COSTS`). Adjust them once real bills arrive.
+
+**At the providers (blocked; owner sets these up):**
+
+- Anthropic Console → Limits: set a monthly spend limit and an email notification at about 80% of it.
+- Cloudflare dashboard → Notifications → "Usage Based Billing": an alert on Workers requests, Durable Objects and R2 storage. This needs a Professional zone plan or higher. Without one, check Billing → Billable usage weekly.
+- Polar: payouts and failed-payment emails are on by default. Check them in the Polar dashboard.
+
+## Status page
+
+- `/status` is a public page showing each part as Working, Not responding or Not set up here: Database, Configuration store, File storage, Live editing, Agent, MCP server, and Previews and sites.
+- `/api/status` gives the same report as JSON. It answers 200 when nothing is down and 503 otherwise, with no error details.
+- Each check times out after 2 seconds. Worker checks call `<worker>/health` using the `ZEROCANVAS_*_URL` vars of the web app.
+
+The page can't report its own outage. Add an outside monitor (**blocked**: owner's account), such as Better Stack, UptimeRobot, or Cloudflare Health Checks on a Pro zone:
+
+- Check `https://<app>/api/status` every minute and alert on anything other than 200.
+- Check `https://<app>/` as well, so a broken status route doesn't hide an outage.
