@@ -1,6 +1,6 @@
 import "server-only";
 import type { WorkspaceContext } from "@zerocanvas/auth";
-import { planForWorkspace } from "@zerocanvas/billing";
+import { limitFor, planForWorkspace } from "@zerocanvas/billing";
 import { roomClaimsSchema, signRoomToken } from "@zerocanvas/protocol";
 import { z } from "zod";
 import { ApiFailure, notFound } from "./api";
@@ -40,13 +40,17 @@ export async function issueRoomToken(
   const project = await ctx.repos.projects.get(parseProjectId(id));
   if (!project) throw notFound();
   const templateId = roomClaimsSchema.shape.templateId.safeParse(project.templateId);
+  const plan = planForWorkspace(ctx.workspace);
+  // Projects past the plan's count after a downgrade open read-only (BILLING §4): the room and
+  // the agent refuse a viewer's changes, so the editor's lock isn't the only check.
+  const editable = await ctx.repos.projects.isEditable(project.id, limitFor(plan, "projects"));
   const { token, expiresAt } = await signRoomToken(
     {
       sub: ctx.user.id,
       ws: ctx.workspace.id,
       pid: project.id,
-      role: ctx.role,
-      plan: planForWorkspace(ctx.workspace),
+      role: editable ? ctx.role : "viewer",
+      plan,
       framework: project.framework,
       templateId: templateId.success ? templateId.data : "blank",
     },

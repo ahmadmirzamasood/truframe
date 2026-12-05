@@ -42,3 +42,12 @@ export const projectsApi = {
   remove: (id: string) => call<One>("DELETE", `/api/projects/${id}`),
   restore: (id: string) => call<One>("POST", `/api/projects/${id}/restore`),
 };
+
+/** Browser client for /api/billing (P10-1). */
+export const billingApi = {
+  status: () => call<import("@zerocanvas/protocol").BillingStatus>("GET", "/api/billing"),
+  checkout: (product: "pro-monthly" | "pro-yearly") =>
+    call<{ url: string }>("POST", "/api/billing/checkout", { product }),
+  portal: () => call<{ url: string }>("POST", "/api/billing/portal", {}),
+  trial: () => call<{ endsAt: string }>("POST", "/api/billing/trial", {}),
+};
