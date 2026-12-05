@@ -4,7 +4,7 @@
  * turn to ProjectRoom as one transaction and keeps the inverses for "undo turn".
  */
 import { DurableObject } from "cloudflare:workers";
-import { PLANS } from "@zerocanvas/billing";
+import { METRICS, PLANS, usagePeriod } from "@zerocanvas/billing";
 import { createDb, forWorkspace } from "@zerocanvas/db";
 import { openSecret } from "@zerocanvas/integrations";
 import type { ProjectDocument } from "@zerocanvas/model";
@@ -157,10 +157,16 @@ export class AgentSession extends DurableObject<Env> {
       const doc = await room.agentDocument(claims);
       const plan = PLANS[claims.plan];
       const repos = forWorkspace(createDb(this.env.DB), claims.ws);
-      const now = new Date();
+      const period = usagePeriod(new Date());
+      // Top-up packs (P10-2) raise this month's allowance.
       const meter = provider.ownKey
         ? ownKeyMeter
-        : creditMeter(repos.usage, now.toISOString().slice(0, 7), plan.limits.agentCreditsPerMonth);
+        : creditMeter(
+            repos.usage,
+            period,
+            plan.limits.agentCreditsPerMonth +
+              (await repos.billing.topupTotal(period, METRICS.agentCredits)),
+          );
       const skills = await resolveSkills(
         msg.skills,
         plan.limits.customSkills > 0 ? (id) => repos.skills.get(id) : null,

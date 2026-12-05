@@ -14,6 +14,9 @@ export type UsageStore = {
   ): Promise<number | null>;
 };
 
+/** Extra allowance bought for this period (top-up packs, P10-2). */
+export type TopupStore = { topupTotal(period: string, metric: string): Promise<number> };
+
 export type MeterResult =
   | { ok: true; cost: number }
   | { ok: false; message: string; retryAfterSeconds?: number };
@@ -27,7 +30,7 @@ async function sha(text: string): Promise<string> {
 
 export async function meterMcpCall(
   usage: UsageStore,
-  input: { plan: PlanId; clientId: string; tool: string; now?: Date },
+  input: { plan: PlanId; clientId: string; tool: string; now?: Date; topups?: TopupStore },
 ): Promise<MeterResult> {
   const now = input.now ?? new Date();
   const limits = PLANS[input.plan].limits;
@@ -45,16 +48,30 @@ export async function meterMcpCall(
       retryAfterSeconds: 60 - now.getUTCSeconds(),
     };
   const cost = input.tool === "screenshot" ? limits.mcpScreenshotCost : 1;
-  const monthly = await usage.incrementWithinLimit(
-    usagePeriod(now),
+  const period = usagePeriod(now);
+  let monthly = await usage.incrementWithinLimit(
+    period,
     METRICS.mcpCalls,
     cost,
     limits.mcpCallsPerMonth,
   );
+  // Top-ups are read only once the plan's allowance is used up, so most calls cost one query.
+  const extra =
+    monthly === null ? ((await input.topups?.topupTotal(period, METRICS.mcpCalls)) ?? 0) : 0;
+  if (monthly === null && extra > 0)
+    monthly = await usage.incrementWithinLimit(
+      period,
+      METRICS.mcpCalls,
+      cost,
+      limits.mcpCallsPerMonth + extra,
+    );
   if (monthly === null)
     return {
       ok: false,
-      message: `This workspace has used its ${limits.mcpCallsPerMonth} MCP calls for the month. They reset next month.`,
+      message:
+        extra > 0
+          ? `This workspace has used its ${limits.mcpCallsPerMonth + extra} MCP calls for the month, top-ups included. They reset next month.`
+          : `This workspace has used its ${limits.mcpCallsPerMonth} MCP calls for the month. They reset next month.`,
     };
   return { ok: true, cost };
 }
