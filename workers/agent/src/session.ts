@@ -150,13 +150,22 @@ export class AgentSession extends DurableObject<Env> {
     const chat = (await this.ctx.storage.get<AgentChatItem[]>("chat")) ?? [];
     chat.push({ role: "user", text: msg.text });
     let assistantText = "";
+    const repos = forWorkspace(createDb(this.env.DB), claims.ws);
+    let leased = false;
     try {
+      const plan = PLANS[claims.plan];
+      // One slot per running turn across the workspace's projects and people (BILLING §3).
+      leased = await repos.agentRuns.acquire(turnId, plan.limits.concurrentAgentRuns);
+      if (!leased)
+        throw new TurnError(
+          plan.limits.concurrentAgentRuns === 1
+            ? `The ${plan.name} plan runs one agent at a time, and another project in this workspace is using it. Try again when it finishes.`
+            : `The ${plan.name} plan runs ${plan.limits.concurrentAgentRuns} agents at a time, and all are busy in this workspace. Try again when one finishes.`,
+        );
       const provider = await this.provider(claims);
       if (typeof provider === "string") throw new TurnError(provider);
       const room = this.room(claims);
       const doc = await room.agentDocument(claims);
-      const plan = PLANS[claims.plan];
-      const repos = forWorkspace(createDb(this.env.DB), claims.ws);
       const now = new Date();
       const meter = provider.ownKey
         ? ownKeyMeter
@@ -246,6 +255,7 @@ export class AgentSession extends DurableObject<Env> {
       });
     } finally {
       this.abort = null;
+      if (leased) await repos.agentRuns.release(turnId).catch(() => {});
     }
   }
 

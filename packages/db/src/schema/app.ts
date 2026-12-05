@@ -393,3 +393,20 @@ export const webhookEvents = sqliteTable("webhook_events", {
   outcome: text("outcome").notNull(),
   receivedAt: integer("received_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+/**
+ * Agent runs in progress, one row per turn (BILLING §3 "max concurrent agent runs", P10-3).
+ * A run takes a lease that expires on its own, so a crashed turn can't hold a slot forever.
+ */
+export const agentRuns = sqliteTable(
+  "agent_runs",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("agent_runs_workspace_idx").on(t.workspaceId, t.expiresAt)],
+);

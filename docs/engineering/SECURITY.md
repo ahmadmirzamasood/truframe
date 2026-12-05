@@ -58,7 +58,7 @@
 | T8 | Agent with injected instructions in page text/comments/skills does not call disallowed tools or exceed budget | P7 |
 | T9 | MCP token for project X cannot touch project Y; quota and rate limit enforced | P7 |
 | T10 | Forged billing webhook rejected; duplicate event processed once | P10-1: `apps/web/src/lib/server/billing.test.ts` (forged, re-signed, stale and unsigned deliveries get 403 and change nothing; a duplicate delivery is applied and audited once; an older event can't undo a newer one), `e2e/billing.spec.ts` (forged request over HTTP gets 403) |
-| T11 | Plan limits enforced server-side when the UI is bypassed (direct API/WS) | P9 |
+| T11 | Plan limits enforced server-side when the UI is bypassed (direct API/WS) | P10-3: `docs/engineering/limit-audit.md` names, for every limit and feature in `plans.ts`, the server code that enforces it and the test that bypasses the UI (direct API, WebSocket, MCP or job); `scripts/lib/limit-audit.test.ts` fails if a key or a named file is missing. The audit found `concurrentAgentRuns` unenforced across projects; now a workspace lease (`packages/db/src/repos/agent-runs.ts`, `workers/agent/src/session.integration.test.ts`) |
 | T12 | Account deletion removes D1 rows, R2 objects and DO state | P9 |
 
 ## 5. Reporting
